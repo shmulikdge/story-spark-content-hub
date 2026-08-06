@@ -20,6 +20,7 @@ import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminAcademyRouteImport } from './routes/admin.academy'
 import { Route as AdminArticlesRouteImport } from './routes/admin.articles'
 import { Route as AdminQuizzesRouteImport } from './routes/admin.quizzes'
+import { Route as AdminServicesRouteImport } from './routes/admin.services'
 import { Route as ArticlesIndexRouteImport } from './routes/articles.index'
 import { Route as ArticlesArticleIdRouteImport } from './routes/articles.$articleId'
 import { Route as ProductProductIdRouteImport } from './routes/product.$productId'
@@ -81,6 +82,11 @@ const AdminQuizzesRoute = AdminQuizzesRouteImport.update({
   path: '/quizzes',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminServicesRoute = AdminServicesRouteImport.update({
+  id: '/services',
+  path: '/services',
+  getParentRoute: () => AdminRoute,
+} as any)
 const ArticlesIndexRoute = ArticlesIndexRouteImport.update({
   id: '/articles/',
   path: '/articles/',
@@ -118,6 +124,7 @@ export interface FileRoutesByFullPath {
   '/admin/academy': typeof AdminAcademyRoute
   '/admin/articles': typeof AdminArticlesRoute
   '/admin/quizzes': typeof AdminQuizzesRoute
+  '/admin/services': typeof AdminServicesRoute
   '/articles/$articleId': typeof ArticlesArticleIdRoute
   '/product/$productId': typeof ProductProductIdRoute
   '/shop/$category': typeof ShopCategoryRoute
@@ -135,6 +142,7 @@ export interface FileRoutesByTo {
   '/admin/academy': typeof AdminAcademyRoute
   '/admin/articles': typeof AdminArticlesRoute
   '/admin/quizzes': typeof AdminQuizzesRoute
+  '/admin/services': typeof AdminServicesRoute
   '/articles/$articleId': typeof ArticlesArticleIdRoute
   '/product/$productId': typeof ProductProductIdRoute
   '/shop/$category': typeof ShopCategoryRoute
@@ -154,6 +162,7 @@ export interface FileRoutesById {
   '/admin/academy': typeof AdminAcademyRoute
   '/admin/articles': typeof AdminArticlesRoute
   '/admin/quizzes': typeof AdminQuizzesRoute
+  '/admin/services': typeof AdminServicesRoute
   '/articles/$articleId': typeof ArticlesArticleIdRoute
   '/product/$productId': typeof ProductProductIdRoute
   '/shop/$category': typeof ShopCategoryRoute
@@ -174,6 +183,7 @@ export interface FileRouteTypes {
     | '/admin/academy'
     | '/admin/articles'
     | '/admin/quizzes'
+    | '/admin/services'
     | '/articles/$articleId'
     | '/product/$productId'
     | '/shop/$category'
@@ -191,6 +201,7 @@ export interface FileRouteTypes {
     | '/admin/academy'
     | '/admin/articles'
     | '/admin/quizzes'
+    | '/admin/services'
     | '/articles/$articleId'
     | '/product/$productId'
     | '/shop/$category'
@@ -209,6 +220,7 @@ export interface FileRouteTypes {
     | '/admin/academy'
     | '/admin/articles'
     | '/admin/quizzes'
+    | '/admin/services'
     | '/articles/$articleId'
     | '/product/$productId'
     | '/shop/$category'
@@ -311,6 +323,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminQuizzesRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/services': {
+      id: '/admin/services'
+      path: '/services'
+      fullPath: '/admin/services'
+      preLoaderRoute: typeof AdminServicesRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/articles/': {
       id: '/articles/'
       path: '/articles'
@@ -353,6 +372,7 @@ interface AdminRouteChildren {
   AdminAcademyRoute: typeof AdminAcademyRoute
   AdminArticlesRoute: typeof AdminArticlesRoute
   AdminQuizzesRoute: typeof AdminQuizzesRoute
+  AdminServicesRoute: typeof AdminServicesRoute
   AdminIndexRoute: typeof AdminIndexRoute
 }
 
@@ -360,6 +380,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminAcademyRoute: AdminAcademyRoute,
   AdminArticlesRoute: AdminArticlesRoute,
   AdminQuizzesRoute: AdminQuizzesRoute,
+  AdminServicesRoute: AdminServicesRoute,
   AdminIndexRoute: AdminIndexRoute,
 }
 

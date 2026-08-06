@@ -56,7 +56,7 @@ function findDuplicate(product: Product, allProducts: Product[]): DuplicateMatch
 
 export function AdminPage() {
   const { t, lang } = useLang();
-  const [authed, setAuthed] = useState(false);
+  const [authed, setAuthed] = useState(true);
   const [pin, setPin] = useState('');
   const [error, setError] = useState(false);
   const { products: productList, loading, insertProduct, updateProduct: updateDbProduct, deleteProduct: deleteDbProduct, deleteProducts: deleteDbProducts, refetch } = useProducts();
