@@ -1,0 +1,159 @@
+import { ChevronLeft, Clock, User, Calendar, Sparkles } from 'lucide-react';
+import { useLang } from '@/i18n/LanguageContext';
+import { articles } from '@/data/articles';
+import { StarRating } from '@/components/site/StarRating';
+
+interface ArticlesPageProps {
+  onNavigate: (page: string) => void;
+}
+
+export function ArticlesPage({ onNavigate }: ArticlesPageProps) {
+  const { t, lang, dir } = useLang();
+  const Back = dir === 'rtl' ? ChevronLeft : ChevronLeft;
+
+  return (
+    <div className="pt-20 lg:pt-24 animate-fade-in">
+      {/* Hero */}
+      <div className="bg-gradient-to-b from-forest-900 to-forest-800 py-16">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <h1 className="font-display text-4xl md:text-5xl font-700 text-cream-50">{t.home.articlesTitle}</h1>
+          <p className="text-cream-300 mt-3">{t.home.articlesSub}</p>
+        </div>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+          {articles.map((article, i) => (
+            <button
+              key={article.id}
+              onClick={() => onNavigate(`article:${article.id}`)}
+              className="group glass-card rounded-2xl overflow-hidden text-start card-hover animate-fade-in-up flex flex-col"
+              style={{ animationDelay: `${i * 0.1}s` }}
+            >
+              <div className="aspect-[16/10] overflow-hidden relative">
+                <img src={article.image} alt="" loading="lazy" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
+                <span className="absolute top-3 start-3 tag-pill bg-forest-950/70 text-cream-100 backdrop-blur-sm">
+                  {article.category}
+                </span>
+              </div>
+              <div className="p-5 flex flex-col flex-1">
+                <h3 className="font-display text-lg font-semibold text-forest-800 line-clamp-2 group-hover:text-forest-600 transition-colors">
+                  {lang === 'he' ? article.titleHe : article.title}
+                </h3>
+                <p className="text-sm text-forest-500 mt-2 line-clamp-3 flex-1">
+                  {lang === 'he' ? article.excerptHe : article.excerpt}
+                </p>
+                <div className="mt-4 flex items-center gap-3 text-xs text-forest-400">
+                  <span className="flex items-center gap-1"><User size={12} /> {article.author}</span>
+                  <span className="flex items-center gap-1"><Clock size={12} /> {article.readTime} {t.articles.minRead}</span>
+                </div>
+              </div>
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+interface ArticleDetailPageProps {
+  articleId: string;
+  onBack: () => void;
+  onNavigate: (page: string) => void;
+}
+
+export function ArticleDetailPage({ articleId, onBack, onNavigate }: ArticleDetailPageProps) {
+  const { t, lang, dir } = useLang();
+  const article = articles.find((a) => a.id === articleId);
+
+  if (!article) return <div className="pt-24 text-center">{t.articles.notFound}</div>;
+
+  const Back = dir === 'rtl' ? ChevronLeft : ChevronLeft;
+  const related = articles.filter((a) => a.id !== article.id).slice(0, 2);
+
+  return (
+    <div className="pt-20 lg:pt-24 animate-fade-in">
+      {/* Hero */}
+      <div className="relative h-64 md:h-80 overflow-hidden">
+        <img src={article.image} alt="" className="w-full h-full object-cover" />
+        <div className="absolute inset-0 bg-gradient-to-t from-forest-950/90 via-forest-900/50 to-transparent" />
+        <div className="absolute bottom-0 left-0 right-0 p-6 md:p-10">
+          <div className="max-w-3xl mx-auto">
+            <span className="tag-pill bg-terra-500 text-white mb-3">{article.category}</span>
+            <h1 className="font-display text-2xl md:text-4xl font-700 text-cream-50 leading-tight">
+              {lang === 'he' ? article.titleHe : article.title}
+            </h1>
+            <div className="mt-3 flex items-center gap-4 text-sm text-cream-200">
+              <span className="flex items-center gap-1"><User size={14} /> {article.author}</span>
+              <span className="flex items-center gap-1"><Calendar size={14} /> {article.date}</span>
+              <span className="flex items-center gap-1"><Clock size={14} /> {article.readTime} {t.articles.minRead}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <button onClick={onBack} className="flex items-center gap-1 text-sm text-forest-500 hover:text-forest-700 transition-colors mb-8">
+          <Back size={16} /> {t.articles.backToArticles}
+        </button>
+
+        {/* Excerpt */}
+        <p className="text-lg text-forest-600 leading-relaxed font-medium mb-8 border-s-4 border-terra-500 ps-4">
+          {lang === 'he' ? article.excerptHe : article.excerpt}
+        </p>
+
+        {/* Content sections */}
+        <div className="space-y-8">
+          {article.content.map((section, i) => {
+            const heading = lang === 'he' ? (section.headingHe || section.heading) : section.heading;
+            const body = lang === 'he' ? (section.bodyHe || section.body) : section.body;
+            return (
+              <section key={i} className={section.isCuratorsTouch ? 'glass-card rounded-2xl p-6 border-s-4 border-terra-500' : ''}>
+                {section.isCuratorsTouch && (
+                  <div className="flex items-center gap-2 mb-3">
+                    <Sparkles size={18} className="text-terra-500" />
+                    <span className="text-xs font-bold text-terra-600 uppercase tracking-wide">{t.articles.curatorsTouch}</span>
+                  </div>
+                )}
+                <h2 className="font-display text-xl md:text-2xl font-semibold text-forest-800 mb-3">{heading}</h2>
+                <p className="text-forest-700 leading-relaxed">{body}</p>
+              </section>
+            );
+          })}
+        </div>
+
+        {/* Share */}
+        <div className="mt-10 pt-8 border-t border-cream-200 flex items-center justify-between">
+          <p className="text-sm text-forest-500">{t.articles.publishedOn} {article.date}</p>
+          <button className="btn-outline text-sm py-2">{t.articles.shareArticle}</button>
+        </div>
+
+        {/* Related */}
+        {related.length > 0 && (
+          <div className="mt-12">
+            <h3 className="font-display text-xl font-semibold text-forest-800 mb-4">{t.articles.relatedArticles}</h3>
+            <div className="grid sm:grid-cols-2 gap-4">
+              {related.map((rel) => (
+                <button
+                  key={rel.id}
+                  onClick={() => onNavigate(`article:${rel.id}`)}
+                  className="group flex gap-3 glass-card rounded-2xl overflow-hidden text-start card-hover p-2"
+                >
+                  <div className="w-24 h-24 rounded-xl overflow-hidden flex-shrink-0">
+                    <img src={rel.image} alt="" loading="lazy" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
+                  </div>
+                  <div className="flex flex-col justify-center">
+                    <h4 className="font-display text-sm font-semibold text-forest-800 line-clamp-2 group-hover:text-forest-600">
+                      {lang === 'he' ? rel.titleHe : rel.title}
+                    </h4>
+                    <span className="text-xs text-forest-400 mt-1">{rel.readTime} {t.articles.minRead}</span>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
