@@ -1,0 +1,168 @@
+// Content model shared by the public site and the admin panel.
+// All rows live in Lovable Cloud (Postgres) and are protected by RLS:
+// everyone can read published rows, only admins can write.
+
+export type ContentStatus = "published" | "draft";
+
+export interface ArticleSection {
+  heading: string;
+  headingHe: string;
+  body: string;
+  bodyHe: string;
+  isCuratorsTouch?: boolean;
+}
+
+export interface ArticleRecord {
+  id: string;
+  legacy_id: string | null;
+  title: string;
+  title_he: string;
+  excerpt: string;
+  excerpt_he: string;
+  author: string;
+  published_date: string;
+  read_time: number;
+  category: string;
+  image: string;
+  content: ArticleSection[];
+  status: ContentStatus;
+  sort_order: number;
+}
+
+export interface VideoRecord {
+  id: string;
+  legacy_id: string | null;
+  title: string;
+  title_he: string;
+  description: string;
+  description_he: string;
+  thumbnail: string;
+  embed_url: string;
+  duration: string;
+  level: "beginner" | "intermediate" | "advanced";
+  category: string;
+  lessons: number;
+  status: ContentStatus;
+  sort_order: number;
+}
+
+export interface QuizOption {
+  id: string;
+  emoji: string;
+  label: string;
+  labelHe: string;
+}
+
+export interface QuizQuestionRecord {
+  id: string;
+  quiz_id: string;
+  question: string;
+  question_he: string;
+  field_key: string;
+  options: QuizOption[];
+  sort_order: number;
+}
+
+export interface QuizRecord {
+  id: string;
+  slug: string | null;
+  title: string;
+  title_he: string;
+  description: string;
+  description_he: string;
+  status: ContentStatus;
+  sort_order: number;
+  quiz_questions?: QuizQuestionRecord[];
+}
+
+export interface ServiceRecord {
+  id: string;
+  legacy_id: string | null;
+  icon: string;
+  title: string;
+  title_he: string;
+  description: string;
+  description_he: string;
+  image: string;
+  features: string[];
+  features_he: string[];
+  cta_url: string;
+  internal_path: string;
+  category: string;
+  rating: number;
+  status: ContentStatus;
+  sort_order: number;
+}
+
+/** Turn any YouTube link (watch, share, embed) into an embeddable URL. */
+export function toYouTubeEmbed(input: string): string {
+  const url = (input || "").trim();
+  if (!url) return "";
+  const patterns = [
+    /youtube\.com\/watch\?v=([\w-]{6,})/,
+    /youtu\.be\/([\w-]{6,})/,
+    /youtube\.com\/embed\/([\w-]{6,})/,
+    /youtube\.com\/shorts\/([\w-]{6,})/,
+  ];
+  for (const re of patterns) {
+    const m = url.match(re);
+    if (m?.[1]) return `https://www.youtube.com/embed/${m[1]}`;
+  }
+  return url;
+}
+
+export function emptyArticle(): Omit<ArticleRecord, "id"> {
+  return {
+    legacy_id: null,
+    title: "",
+    title_he: "",
+    excerpt: "",
+    excerpt_he: "",
+    author: "",
+    published_date: new Date().toISOString().slice(0, 10),
+    read_time: 5,
+    category: "dogs",
+    image: "",
+    content: [{ heading: "", headingHe: "", body: "", bodyHe: "" }],
+    status: "published",
+    sort_order: 0,
+  };
+}
+
+export function emptyVideo(): Omit<VideoRecord, "id"> {
+  return {
+    legacy_id: null,
+    title: "",
+    title_he: "",
+    description: "",
+    description_he: "",
+    thumbnail: "",
+    embed_url: "",
+    duration: "",
+    level: "beginner",
+    category: "dogs",
+    lessons: 1,
+    status: "published",
+    sort_order: 0,
+  };
+}
+
+export function emptyService(): Omit<ServiceRecord, "id"> {
+  return {
+    legacy_id: null,
+    icon: "shield",
+    title: "",
+    title_he: "",
+    description: "",
+    description_he: "",
+    image: "",
+    features: [],
+    features_he: [],
+    cta_url: "",
+    internal_path: "",
+    category: "general",
+    rating: 5,
+    status: "published",
+    sort_order: 0,
+  };
+}
