@@ -93,7 +93,7 @@ export function CommunityPage() {
 
       {/* Success toast */}
       {showSuccess && (
-        <div className="fixed top-24 left-1/2 -translate-x-1/2 z-50 glass-card rounded-full px-6 py-3 animate-fade-in-down">
+        <div className="fixed top-24 inset-x-0 mx-auto w-fit z-50 glass-card rounded-full px-6 py-3 animate-fade-in-down">
           <p className="text-sm font-semibold text-forest-700">{t.community.submitSuccess}</p>
         </div>
       )}

@@ -1,91 +1,93 @@
-import { ShoppingBag, ExternalLink, Eye } from 'lucide-react';
-import type { Product } from '@/types';
-import { useLang } from '@/i18n/LanguageContext';
-import { StarRating } from './StarRating';
-import { Badge } from './Badge';
+import { Link } from "@tanstack/react-router";
+import { ExternalLink, Star } from "lucide-react";
+import { getSubcategory } from "@/data/taxonomy";
+import { discountPercent, formatPrice, safeHttpsUrl } from "@/lib/format";
+import type { Product } from "@/types/product";
 
-interface ProductCardProps {
-  product: Product;
-  onView?: (product: Product) => void;
-  onAddToCart?: (product: Product) => void;
+export function BuyButton({ href, className = "" }: { href: string; className?: string }) {
+  return (
+    <a
+      href={safeHttpsUrl(href)}
+      target="_blank"
+      rel="noopener noreferrer sponsored"
+      className={`btn-accent text-sm ${className}`}
+    >
+      לרכישה ב-AliExpress
+      <ExternalLink size={16} aria-hidden />
+    </a>
+  );
 }
 
-export function ProductCard({ product, onView, onAddToCart }: ProductCardProps) {
-  const { lang, t } = useLang();
-  const name = lang === 'he' ? product.nameHe : product.name;
-  const desc = lang === 'he' ? product.descriptionHe : product.description;
+export function PriceTag({ product, large }: { product: Product; large?: boolean }) {
+  if (product.price === null) {
+    return <span className="text-sm text-forest-500">המחיר מופיע ב-AliExpress</span>;
+  }
+  return (
+    <span className="flex items-baseline gap-2">
+      <span className={`font-bold text-forest-800 ${large ? "text-3xl" : "text-xl"}`}>
+        {formatPrice(product.price)}
+      </span>
+      {discountPercent(product.price, product.originalPrice) > 0 && (
+        <span className="text-sm text-forest-400 line-through">{formatPrice(product.originalPrice!)}</span>
+      )}
+    </span>
+  );
+}
+
+export function ProductCard({ product }: { product: Product }) {
+  const discount = discountPercent(product.price, product.originalPrice);
+  const subLabel = getSubcategory(product.category, product.subcategory)?.label;
 
   return (
-    <div className="group glass-card rounded-2xl overflow-hidden card-hover">
-      {/* Image */}
-      <div className="relative aspect-[4/3] overflow-hidden bg-cream-100">
-        <img
-          src={product.image}
-          alt={name}
-          loading="lazy"
-          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-        />
-        <div className="absolute top-3 start-3 flex flex-col gap-1.5">
-          {product.featured && <Badge variant="accent">{t.misc.featured}</Badge>}
-          {product.isNew && <Badge variant="new">{t.misc.newest}</Badge>}
-          {product.trending && <Badge variant="success">{t.misc.trending}</Badge>}
-        </div>
-        <div className="absolute top-3 end-3">
-          {product.originalPrice && (
-            <Badge variant="error">-{Math.round((1 - product.price / product.originalPrice) * 100)}%</Badge>
-          )}
-        </div>
-        {/* Quick view overlay */}
-        <div className="absolute inset-0 bg-forest-950/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
-          <button
-            onClick={() => onView?.(product)}
-            className="px-4 py-2 rounded-full bg-white/90 text-forest-800 font-semibold text-sm flex items-center gap-2 transform translate-y-2 group-hover:translate-y-0 transition-transform duration-300 hover:bg-white"
-          >
-            <Eye size={16} /> {t.product.viewDetails}
-          </button>
-        </div>
-      </div>
+    <article className="group glass-card rounded-2xl overflow-hidden card-hover flex flex-col h-full">
+      <Link
+        to="/product/$productId"
+        params={{ productId: product.id }}
+        className="relative block aspect-square overflow-hidden bg-cream-100"
+      >
+        {product.imageUrl && (
+          <img
+            src={product.imageUrl}
+            alt={product.title}
+            loading="lazy"
+            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+          />
+        )}
+        {discount > 0 && (
+          <span className="absolute top-3 end-3 tag-pill bg-error-600 text-white">
+            <bdi dir="ltr">-{discount}%</bdi>
+          </span>
+        )}
+      </Link>
 
-      {/* Content */}
-      <div className="p-4">
-        <p className="text-xs text-forest-400 font-medium uppercase tracking-wide mb-1">{product.brand}</p>
-        <h3
-          className="font-display text-base font-semibold text-forest-800 line-clamp-2 cursor-pointer hover:text-forest-600 transition-colors"
-          onClick={() => onView?.(product)}
-        >
-          {name}
+      <div className="p-3 sm:p-4 flex flex-col gap-2 flex-1">
+        {subLabel && <p className="text-xs text-forest-400 font-medium">{subLabel}</p>}
+        <h3 className="font-display text-sm sm:text-base font-semibold text-forest-800 line-clamp-2">
+          <Link to="/product/$productId" params={{ productId: product.id }} className="hover:text-forest-600">
+            {product.title}
+          </Link>
         </h3>
-        <p className="text-sm text-forest-500 mt-1 line-clamp-2">{desc}</p>
-
-        <div className="mt-3">
-          <StarRating rating={product.rating} showValue count={product.reviewCount} />
-        </div>
-
-        <div className="mt-3 flex items-center justify-between">
-          <div className="flex items-baseline gap-2">
-            <span className="text-xl font-bold text-forest-800">${product.price.toFixed(2)}</span>
-            {product.originalPrice && (
-              <span className="text-sm text-forest-400 line-through">${product.originalPrice.toFixed(2)}</span>
-            )}
-          </div>
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => onView?.(product)}
-              className="p-2 rounded-full bg-forest-50 text-forest-600 hover:bg-forest-100 transition-colors"
-              aria-label={t.product.viewDetails}
-            >
-              <ExternalLink size={18} />
-            </button>
-            <button
-              onClick={() => onAddToCart?.(product)}
-              className="p-2 rounded-full bg-forest-600 text-cream-50 hover:bg-forest-700 transition-colors"
-              aria-label={t.product.addToCart}
-            >
-              <ShoppingBag size={18} />
-            </button>
-          </div>
+        {product.rating !== null && (
+          <p className="flex items-center gap-1 text-sm text-forest-600">
+            <Star size={14} className="fill-warning-500 text-warning-500" aria-hidden />
+            {product.rating.toFixed(1)}
+          </p>
+        )}
+        <div className="mt-auto space-y-3">
+          <PriceTag product={product} />
+          <BuyButton href={product.affiliateLink} className="w-full !px-3 !py-2.5" />
         </div>
       </div>
+    </article>
+  );
+}
+
+export function ProductGrid({ products }: { products: Product[] }) {
+  return (
+    <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-5">
+      {products.map((p) => (
+        <ProductCard key={p.id} product={p} />
+      ))}
     </div>
   );
 }

@@ -12,7 +12,6 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { LanguageProvider, useLang } from "@/i18n/LanguageContext";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { useSiteNav } from "@/lib/site-nav";
@@ -85,7 +84,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Nunito+Sans:wght@300;400;600;700;800&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800&display=swap",
       },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
     ],
@@ -112,7 +111,6 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function SiteChrome() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const { dir } = useLang();
   const { onNavigate } = useSiteNav();
   const bare = pathname.startsWith("/admin") || pathname.startsWith("/auth");
 
@@ -120,15 +118,15 @@ function SiteChrome() {
 
   if (bare) {
     return (
-      <div dir="rtl" className="min-h-screen bg-cream-50">
+      <div className="min-h-screen bg-cream-50">
         <Outlet />
       </div>
     );
   }
 
   return (
-    <div dir={dir} className="min-h-screen bg-cream-50 flex flex-col">
-      <Header currentPage={currentPage} onNavigate={onNavigate} cartCount={0} />
+    <div className="min-h-screen bg-cream-50 flex flex-col">
+      <Header currentPage={currentPage} onNavigate={onNavigate} />
       <main className="flex-1">
         <Outlet />
       </main>
@@ -142,10 +140,8 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <LanguageProvider>
-        <SiteChrome />
-        <Toaster />
-      </LanguageProvider>
+      <SiteChrome />
+      <Toaster dir="rtl" />
     </QueryClientProvider>
   );
 }
