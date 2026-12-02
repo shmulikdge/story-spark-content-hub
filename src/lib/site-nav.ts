@@ -1,16 +1,14 @@
 import { useNavigate } from "@tanstack/react-router";
-import type { Product } from "@/types";
+import { PETS } from "@/data/taxonomy";
 
-/**
- * The ported pages navigate with string keys ("shop:dogs", "article:a1", ...).
- * This maps those keys onto real routes.
- */
+/** ניווט לפי מפתח טקסטואלי ("shop:dogs", "article:a1"). */
 export function useSiteNav() {
   const navigate = useNavigate();
 
   const onNavigate = (page: string) => {
-    if (page.startsWith("shop:")) {
-      void navigate({ to: "/shop/$category", params: { category: page.slice(5) } });
+    if (page === "shop" || page.startsWith("shop:")) {
+      const pet = PETS.find((p) => p.id === page.slice(5))?.id;
+      void navigate({ to: "/shop", search: pet ? { pet } : {} });
       return;
     }
     if (page.startsWith("article:")) {
@@ -19,7 +17,6 @@ export function useSiteNav() {
     }
     const map: Record<string, string> = {
       home: "/",
-      shop: "/shop",
       articles: "/articles",
       academy: "/academy",
       services: "/services",
@@ -30,9 +27,5 @@ export function useSiteNav() {
     void navigate({ to: map[page] ?? "/" });
   };
 
-  const onViewProduct = (product: Product) => {
-    void navigate({ to: "/product/$productId", params: { productId: product.id } });
-  };
-
-  return { onNavigate, onViewProduct };
+  return { onNavigate };
 }

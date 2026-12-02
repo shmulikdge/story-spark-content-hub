@@ -77,7 +77,7 @@ export function ArticleDetailPage({ articleId, onBack, onNavigate }: ArticleDeta
       <div className="relative h-64 md:h-80 overflow-hidden">
         <img src={article.image} alt="" className="w-full h-full object-cover" />
         <div className="absolute inset-0 bg-gradient-to-t from-forest-950/90 via-forest-900/50 to-transparent" />
-        <div className="absolute bottom-0 left-0 right-0 p-6 md:p-10">
+        <div className="absolute bottom-0 inset-x-0 p-6 md:p-10">
           <div className="max-w-3xl mx-auto">
             <span className="tag-pill bg-terra-500 text-white mb-3">{article.category}</span>
             <h1 className="font-display text-2xl md:text-4xl font-700 text-cream-50 leading-tight">

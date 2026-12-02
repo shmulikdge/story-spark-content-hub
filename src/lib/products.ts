@@ -1,0 +1,75 @@
+import { supabase } from "@/integrations/supabase/client";
+import type { Tables } from "@/integrations/supabase/types";
+import type { PetId } from "@/data/taxonomy";
+import type { Product, ProductDraft } from "@/types/product";
+
+const PAGE_SIZE = 1000; // המגבלה של Supabase לבקשה אחת
+
+function fromRow(row: Tables<"products">): Product {
+  return {
+    id: row.id,
+    aliexpressProductId: row.aliexpress_product_id,
+    title: row.title,
+    description: row.description ?? "",
+    price: row.price === null ? null : Number(row.price),
+    originalPrice: row.original_price === null ? null : Number(row.original_price),
+    imageUrl: row.image_url ?? "",
+    affiliateLink: row.affiliate_link,
+    rating: row.rating === null ? null : Number(row.rating),
+    category: row.category,
+    subcategory: row.subcategory,
+    petTypes: (row.pet_types ?? []) as PetId[],
+    colors: row.colors ?? [],
+    originalTitle: row.original_title,
+    createdAt: row.created_at,
+  };
+}
+
+export async function fetchProducts(): Promise<Product[]> {
+  const all: Product[] = [];
+  for (let from = 0; ; from += PAGE_SIZE) {
+    const { data, error } = await supabase
+      .from("products")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .order("id")
+      .range(from, from + PAGE_SIZE - 1);
+    if (error) throw error;
+    all.push(...data.map(fromRow));
+    if (data.length < PAGE_SIZE) return all;
+  }
+}
+
+export async function saveProduct(draft: ProductDraft): Promise<void> {
+  const row = {
+    aliexpress_product_id: draft.aliexpressProductId || null,
+    title: draft.title.trim(),
+    description: draft.description.trim() || null,
+    price: draft.price,
+    original_price: draft.originalPrice,
+    image_url: draft.imageUrl.trim() || null,
+    affiliate_link: draft.affiliateLink.trim(),
+    rating: draft.rating,
+    category: draft.category,
+    subcategory: draft.subcategory,
+    pet_types: draft.petTypes,
+    colors: draft.colors,
+    original_title: draft.originalTitle,
+  };
+  const query = draft.id
+    ? supabase.from("products").update(row).eq("id", draft.id)
+    : supabase.from("products").insert(row);
+  // select() כדי לגלות מצב שבו ה-RLS חסם את העדכון בלי להחזיר שגיאה
+  const { data, error } = await query.select("id");
+  if (error) {
+    if (error.code === "23505") throw new Error("מוצר עם מזהה AliExpress זה כבר קיים בקטלוג");
+    throw new Error(error.message);
+  }
+  if (!data.length) throw new Error("השמירה נחסמה. ודאו שאתם מחוברים כמנהל");
+}
+
+export async function deleteProduct(id: string): Promise<void> {
+  const { data, error } = await supabase.from("products").delete().eq("id", id).select("id");
+  if (error) throw new Error(error.message);
+  if (!data.length) throw new Error("המחיקה נחסמה. ודאו שאתם מחוברים כמנהל");
+}
