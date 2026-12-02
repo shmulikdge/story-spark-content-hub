@@ -1,6 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { QuizPage } from "@/pages/QuizPage";
-import { useSiteNav } from "@/lib/site-nav";
 
 export const Route = createFileRoute("/quiz")({
   head: () => ({
@@ -14,10 +13,5 @@ export const Route = createFileRoute("/quiz")({
       },
     ],
   }),
-  component: QuizRoute,
+  component: QuizPage,
 });
-
-function QuizRoute() {
-  const { onViewProduct } = useSiteNav();
-  return <QuizPage onViewProduct={onViewProduct} />;
-}

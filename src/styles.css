@@ -145,8 +145,8 @@
 
 /* ── Site design system (PetBoutique) ─────────────────────────── */
 @theme {
-  --font-sans: "Nunito Sans", system-ui, sans-serif;
-  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Heebo", system-ui, sans-serif;
+  --font-display: "Heebo", system-ui, sans-serif;
 
   --color-forest-50: #f0f7f1;
   --color-forest-100: #dbecde;

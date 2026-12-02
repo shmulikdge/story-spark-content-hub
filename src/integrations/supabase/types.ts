@@ -73,84 +73,57 @@ export type Database = {
       }
       products: {
         Row: {
-          affiliate_url: string | null
-          brand: string | null
+          affiliate_link: string
+          aliexpress_product_id: string | null
           category: string
-          clicks: number | null
-          colors: Json | null
+          colors: string[]
           created_at: string
           description: string | null
-          description_he: string | null
-          featured: boolean | null
           id: string
-          image: string | null
-          in_stock: boolean | null
-          is_new: boolean | null
-          name: string
-          name_he: string
+          image_url: string | null
           original_price: number | null
-          price: number
+          original_title: string | null
+          pet_types: string[]
+          price: number | null
           rating: number | null
-          review_count: number | null
-          source: string | null
-          specs: Json | null
-          subcategory: string | null
-          tags: Json | null
-          trending: boolean | null
+          subcategory: string
+          title: string
           updated_at: string
         }
         Insert: {
-          affiliate_url?: string | null
-          brand?: string | null
-          category?: string
-          clicks?: number | null
-          colors?: Json | null
+          affiliate_link: string
+          aliexpress_product_id?: string | null
+          category: string
+          colors?: string[]
           created_at?: string
           description?: string | null
-          description_he?: string | null
-          featured?: boolean | null
           id?: string
-          image?: string | null
-          in_stock?: boolean | null
-          is_new?: boolean | null
-          name: string
-          name_he?: string
+          image_url?: string | null
           original_price?: number | null
-          price?: number
+          original_title?: string | null
+          pet_types?: string[]
+          price?: number | null
           rating?: number | null
-          review_count?: number | null
-          source?: string | null
-          specs?: Json | null
-          subcategory?: string | null
-          tags?: Json | null
-          trending?: boolean | null
+          subcategory: string
+          title: string
           updated_at?: string
         }
         Update: {
-          affiliate_url?: string | null
-          brand?: string | null
+          affiliate_link?: string
+          aliexpress_product_id?: string | null
           category?: string
-          clicks?: number | null
-          colors?: Json | null
+          colors?: string[]
           created_at?: string
           description?: string | null
-          description_he?: string | null
-          featured?: boolean | null
           id?: string
-          image?: string | null
-          in_stock?: boolean | null
-          is_new?: boolean | null
-          name?: string
-          name_he?: string
+          image_url?: string | null
           original_price?: number | null
-          price?: number
+          original_title?: string | null
+          pet_types?: string[]
+          price?: number | null
           rating?: number | null
-          review_count?: number | null
-          source?: string | null
-          specs?: Json | null
-          subcategory?: string | null
-          tags?: Json | null
-          trending?: boolean | null
+          subcategory?: string
+          title?: string
           updated_at?: string
         }
         Relationships: []

@@ -68,7 +68,7 @@ function AdminDashboard() {
 
       <div className="mt-8 rounded-2xl bg-white border border-cream-200 p-6">
         <h2 className="font-display text-lg font-semibold text-forest-800">איך זה עובד</h2>
-        <ul className="mt-3 space-y-2 text-sm text-forest-600 list-disc pr-5">
+        <ul className="mt-3 space-y-2 text-sm text-forest-600 list-disc ps-5">
           <li>כל שינוי נשמר ישירות במסד הנתונים ומופיע מיד באתר הציבורי.</li>
           <li>רק משתמשים עם הרשאת מנהל יכולים ליצור, לערוך או למחוק תוכן.</li>
           <li>תוכן במצב "טיוטה" אינו מוצג לגולשים.</li>

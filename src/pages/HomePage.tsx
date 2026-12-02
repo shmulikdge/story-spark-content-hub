@@ -1,32 +1,21 @@
-import { ArrowRight, Sparkles, Star, Users, BookOpen, Package, PlayCircle, ChevronLeft } from 'lucide-react';
+import { ArrowRight, Sparkles, PlayCircle, ChevronLeft } from 'lucide-react';
 import { useLang } from '@/i18n/LanguageContext';
-import { categories } from '@/data/categories';
+import { PetTabs } from '@/components/catalog/PetTabs';
+import { useProducts } from '@/hooks/useProducts';
 import { articles } from '@/data/articles';
 import { videoCourses } from '@/data/videos';
 import { initialCommunityPosts } from '@/data/services';
-import { ProductCard } from '@/components/site/ProductCard';
+import { ProductGrid } from '@/components/site/ProductCard';
 import { LivePoll } from '@/components/home/LivePoll';
-import { StarRating } from '@/components/site/StarRating';
-import type { Product } from '@/types';
 
 interface HomePageProps {
   onNavigate: (page: string) => void;
-  onViewProduct: (product: Product) => void;
-  products: Product[];
 }
 
-export function HomePage({ onNavigate, onViewProduct, products }: HomePageProps) {
+export function HomePage({ onNavigate }: HomePageProps) {
+  const { products } = useProducts();
   const { t, lang, dir } = useLang();
-  const featured = products.filter((p) => p.featured);
-  const trending = products.filter((p) => p.trending);
   const Arrow = dir === 'rtl' ? ChevronLeft : ArrowRight;
-
-  const stats = [
-    { icon: Package, value: '500+', label: t.home.statsProducts },
-    { icon: BookOpen, value: '50+', label: t.home.statsArticles },
-    { icon: Users, value: '12K+', label: t.home.statsMembers },
-    { icon: Star, value: '4.8', label: t.home.statsRating },
-  ];
 
   return (
     <div className="animate-fade-in">
@@ -39,7 +28,7 @@ export function HomePage({ onNavigate, onViewProduct, products }: HomePageProps)
             alt=""
             className="w-full h-full object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-forest-950/80 via-forest-900/60 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-l from-forest-950/80 via-forest-900/60 to-transparent" />
           <div className="absolute inset-0 bg-gradient-to-t from-cream-50 via-transparent to-transparent" />
         </div>
 
@@ -57,7 +46,7 @@ export function HomePage({ onNavigate, onViewProduct, products }: HomePageProps)
               {t.home.heroSubtitle}
             </p>
             <div className="mt-8 flex flex-wrap gap-4 animate-fade-in-up" style={{ animationDelay: '0.2s' }}>
-              <button onClick={() => onNavigate('shop:bath-grooming')} className="btn-accent text-base">
+              <button onClick={() => onNavigate('shop')} className="btn-accent text-base">
                 {t.home.heroCta}
                 <Arrow size={18} />
               </button>
@@ -66,70 +55,33 @@ export function HomePage({ onNavigate, onViewProduct, products }: HomePageProps)
               </button>
             </div>
 
-            {/* Stats */}
-            <div className="mt-12 grid grid-cols-2 sm:grid-cols-4 gap-4 animate-fade-in-up" style={{ animationDelay: '0.3s' }}>
-              {stats.map((stat, i) => {
-                const Icon = stat.icon;
-                return (
-                  <div key={i} className="glass-card-dark rounded-2xl p-4">
-                    <Icon className="text-terra-400 mb-2" size={20} />
-                    <p className="font-display text-2xl font-700 text-cream-50">{stat.value}</p>
-                    <p className="text-xs text-cream-300">{stat.label}</p>
-                  </div>
-                );
-              })}
-            </div>
           </div>
         </div>
       </section>
 
-      {/* Categories */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <div className="text-center mb-10">
-          <h2 className="section-title">{t.home.shopByCategory}</h2>
-          <p className="section-subtitle">{t.home.shopByCategorySub}</p>
+      {/* Pets */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div className="text-center mb-8">
+          <h2 className="section-title">למי קונים היום?</h2>
+          <p className="section-subtitle">בחרו חיה ועברו ישר לקטגוריות שלה</p>
         </div>
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
-          {categories.map((cat, i) => (
-            <button
-              key={cat.id}
-              onClick={() => onNavigate(`shop:${cat.id}`)}
-              className="group relative aspect-[3/4] rounded-2xl overflow-hidden card-hover animate-fade-in-up"
-              style={{ animationDelay: `${i * 0.05}s` }}
-            >
-              <img src={cat.image} alt={cat.emoji} loading="lazy" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
-              <div className="absolute inset-0 bg-gradient-to-t from-forest-950/80 via-forest-900/20 to-transparent" />
-              <div className="absolute bottom-0 left-0 right-0 p-4 text-center">
-                <span className="text-3xl block mb-1">{cat.emoji}</span>
-                <h3 className="font-display text-sm font-semibold text-cream-50">
-                  {t.catLabel(cat.id)}
-                </h3>
-                <p className="text-xs text-cream-300 mt-0.5">{cat.subcategories.length} {t.misc.subcategories}</p>
-              </div>
+        <div className="flex justify-center [&>nav]:max-w-full">
+          <PetTabs products={products} />
+        </div>
+      </section>
+
+      {/* Newest products */}
+      {products.length > 0 && (
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+          <div className="flex items-end justify-between mb-8">
+            <h2 className="section-title">חדשים בחנות</h2>
+            <button onClick={() => onNavigate('shop')} className="btn-ghost text-sm">
+              {t.home.viewAll} <Arrow size={16} />
             </button>
-          ))}
-        </div>
-      </section>
-
-      {/* Featured Products */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <div className="flex items-end justify-between mb-10">
-          <div>
-            <h2 className="section-title">{t.home.featuredProducts}</h2>
-            <p className="section-subtitle">{t.home.featuredProductsSub}</p>
           </div>
-          <button onClick={() => onNavigate('shop:dogs')} className="btn-ghost text-sm hidden sm:flex">
-            {t.home.viewAll} <Arrow size={16} />
-          </button>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {featured.slice(0, 4).map((product, i) => (
-            <div key={product.id} className="animate-fade-in-up" style={{ animationDelay: `${i * 0.08}s` }}>
-              <ProductCard product={product} onView={onViewProduct} />
-            </div>
-          ))}
-        </div>
-      </section>
+          <ProductGrid products={products.slice(0, 8)} />
+        </section>
+      )}
 
       {/* Live Poll + Community Preview */}
       <section className="bg-gradient-to-b from-cream-100 to-cream-50 py-16">
@@ -156,7 +108,7 @@ export function HomePage({ onNavigate, onViewProduct, products }: HomePageProps)
                   <div key={post.id} className="group relative aspect-square rounded-xl overflow-hidden cursor-pointer" onClick={() => onNavigate('community')}>
                     <img src={post.image} alt={post.petName} loading="lazy" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
                     <div className="absolute inset-0 bg-gradient-to-t from-forest-950/80 to-transparent" />
-                    <div className="absolute bottom-0 left-0 right-0 p-2">
+                    <div className="absolute bottom-0 inset-x-0 p-2">
                       <p className="text-xs font-bold text-cream-50">{post.petName}</p>
                       <p className="text-xs text-cream-300 truncate">{post.title}</p>
                     </div>
@@ -249,23 +201,6 @@ export function HomePage({ onNavigate, onViewProduct, products }: HomePageProps)
               {t.home.academyCta} <Arrow size={18} />
             </button>
           </div>
-        </div>
-      </section>
-
-      {/* Trending strip */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <div className="flex items-end justify-between mb-10">
-          <div>
-            <h2 className="section-title">{t.misc.trending}</h2>
-            <p className="section-subtitle">{t.home.featuredProductsSub}</p>
-          </div>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {trending.map((product, i) => (
-            <div key={product.id} className="animate-fade-in-up" style={{ animationDelay: `${i * 0.08}s` }}>
-              <ProductCard product={product} onView={onViewProduct} />
-            </div>
-          ))}
         </div>
       </section>
     </div>

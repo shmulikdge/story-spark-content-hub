@@ -59,7 +59,7 @@ function AdminServices() {
           <EmptyState text="אין עדיין שירותים." />
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-sm text-right">
+            <table className="w-full text-sm text-start">
               <thead className="bg-cream-100 text-forest-600">
                 <tr>
                   <th className="px-4 py-3 font-semibold">שירות</th>

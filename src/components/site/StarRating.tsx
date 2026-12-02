@@ -27,10 +27,10 @@ export function StarRating({ rating, size = 'sm', showValue = false, count }: St
         })}
       </div>
       {showValue && (
-        <span className="text-sm font-semibold text-forest-700 ml-1">{rating.toFixed(1)}</span>
+        <span className="text-sm font-semibold text-forest-700 ms-1">{rating.toFixed(1)}</span>
       )}
       {count !== undefined && (
-        <span className="text-xs text-forest-400 ml-1">({count})</span>
+        <span className="text-xs text-forest-400 ms-1">({count})</span>
       )}
     </div>
   );

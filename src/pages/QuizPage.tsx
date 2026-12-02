@@ -2,44 +2,34 @@ import { useState } from 'react';
 import { ChevronLeft, ChevronRight, Check, RotateCcw, Sparkles } from 'lucide-react';
 import { useLang } from '@/i18n/LanguageContext';
 import { useProducts } from '@/hooks/useProducts';
-import { ProductCard } from '@/components/site/ProductCard';
-import type { Product, CategoryId } from '@/types';
+import { ProductGrid } from '@/components/site/ProductCard';
+import { PETS, type PetId } from '@/data/taxonomy';
+import { forPet } from '@/lib/catalog';
 
-interface QuizPageProps {
-  onViewProduct: (product: Product) => void;
-}
-
-export function QuizPage({ onViewProduct }: QuizPageProps) {
+export function QuizPage() {
   const { t, lang, dir } = useLang();
   const { products } = useProducts();
   const [step, setStep] = useState(0);
-  const [answers, setAnswers] = useState<{ pet?: CategoryId; need?: string; budget?: string }>({});
+  const [answers, setAnswers] = useState<{ pet?: PetId; need?: string; budget?: string }>({});
   const [showResults, setShowResults] = useState(false);
 
   const Arrow = dir === 'rtl' ? ChevronLeft : ChevronRight;
   const BackArrow = dir === 'rtl' ? ChevronRight : ChevronLeft;
 
-  const petOptions: { id: CategoryId; emoji: string; label: string }[] = [
-    { id: 'dogs', emoji: '🐶', label: t.catLabel('dogs') },
-    { id: 'cats', emoji: '🐱', label: t.catLabel('cats') },
-    { id: 'rodents', emoji: '🐹', label: t.catLabel('rodents') },
-    { id: 'fish', emoji: '🐠', label: t.catLabel('fish') },
-    { id: 'birds', emoji: '🦜', label: t.catLabel('birds') },
-  ];
-
+  const petOptions = PETS;
 
   const needOptions = [
     { id: 'food', emoji: '🍖', label: lang === 'he' ? 'מזון וחטיפים' : 'Food & Treats' },
     { id: 'toys', emoji: '🎾', label: lang === 'he' ? 'צעצועים ומשחק' : 'Toys & Play' },
     { id: 'beds', emoji: '🛏️', label: lang === 'he' ? 'מיטות ונוחות' : 'Beds & Comfort' },
     { id: 'grooming', emoji: '🧴', label: lang === 'he' ? 'טיפוח והיגיינה' : 'Grooming & Care' },
-    { id: 'walking', emoji: '🦮', label: lang === 'he' ? 'טיולים ופעילות' : 'Walking & Activity' },
+    { id: 'travel', emoji: '🦮', label: 'טיולים ונסיעות' },
   ];
 
   const budgetOptions = [
-    { id: 'low', emoji: '💰', label: t.quiz.budgetLow, range: [0, 25] },
-    { id: 'mid', emoji: '💎', label: t.quiz.budgetMid, range: [25, 60] },
-    { id: 'high', emoji: '👑', label: t.quiz.budgetHigh, range: [60, 1000] },
+    { id: 'low', emoji: '💰', label: 'עד 50 ₪', range: [0, 50] },
+    { id: 'mid', emoji: '💎', label: '50–150 ₪', range: [50, 150] },
+    { id: 'high', emoji: '👑', label: 'מעל 150 ₪', range: [150, Infinity] },
   ];
 
   const steps = [
@@ -49,7 +39,7 @@ export function QuizPage({ onViewProduct }: QuizPageProps) {
   ];
 
   const handleSelect = (stepIdx: number, value: string) => {
-    if (stepIdx === 0) setAnswers((a) => ({ ...a, pet: value as CategoryId }));
+    if (stepIdx === 0) setAnswers((a) => ({ ...a, pet: value as PetId }));
     if (stepIdx === 1) setAnswers((a) => ({ ...a, need: value }));
     if (stepIdx === 2) setAnswers((a) => ({ ...a, budget: value }));
   };
@@ -72,19 +62,12 @@ export function QuizPage({ onViewProduct }: QuizPageProps) {
     setShowResults(false);
   };
 
-  // Match products
-  const matchedProducts = showResults ? (() => {
-    let result = products.filter((p) => p.category === answers.pet);
-    if (answers.need) {
-      const needFiltered = result.filter((p) => p.subcategory === answers.need || p.tags.includes(answers.need!));
-      if (needFiltered.length > 0) result = needFiltered;
-    }
-    if (answers.budget) {
-      const budget = budgetOptions.find((b) => b.id === answers.budget);
-      if (budget) result = result.filter((p) => p.price >= budget.range[0] && p.price <= budget.range[1]);
-    }
-    return result.length > 0 ? result.slice(0, 6) : products.filter((p) => p.category === answers.pet).slice(0, 6);
-  })() : [];
+  // רק מוצרים שבאמת מתאימים לכל התשובות
+  const range = budgetOptions.find((b) => b.id === answers.budget)?.range;
+  const matchedProducts = forPet(products, answers.pet)
+    .filter((p) => p.category === answers.need)
+    .filter((p) => !range || (p.price !== null && p.price >= range[0]! && p.price <= range[1]!))
+    .slice(0, 6);
 
   if (showResults) {
     return (
@@ -103,13 +86,11 @@ export function QuizPage({ onViewProduct }: QuizPageProps) {
         </div>
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {matchedProducts.map((product, i) => (
-              <div key={product.id} className="animate-fade-in-up" style={{ animationDelay: `${i * 0.1}s` }}>
-                <ProductCard product={product} onView={onViewProduct} />
-              </div>
-            ))}
-          </div>
+          {matchedProducts.length > 0 ? (
+            <ProductGrid products={matchedProducts} />
+          ) : (
+            <p className="text-center text-forest-600">עדיין אין מוצרים שמתאימים לכל הבחירות. נסו תקציב או צורך אחר.</p>
+          )}
         </div>
       </div>
     );

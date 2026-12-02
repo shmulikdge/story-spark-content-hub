@@ -1,59 +1,6 @@
-export type CategoryId =
-  | 'bath-grooming'
-  | 'beds-furniture'
-  | 'dogs'
-  | 'cats'
-  | 'rodents'
-  | 'fish'
-  | 'birds';
+import type { PetId } from '@/data/taxonomy';
 
-export type SubCategoryId =
-  | 'bath' | 'grooming' | 'drying' | 'spa'
-  | 'beds' | 'mats' | 'cooling' | 'houses' | 'car-seats' | 'stairs-ramps';
-
-export interface SpecRow {
-  label: string;
-  value: string;
-}
-
-export interface Review {
-  id: string;
-  author: string;
-  rating: number;
-  date: string;
-  title: string;
-  body: string;
-  verified: boolean;
-}
-
-export interface Product {
-  id: string;
-  category: CategoryId;
-  subcategory: string;
-  name: string;
-  nameHe: string;
-  brand: string;
-  price: number;
-  originalPrice?: number;
-  rating: number;
-  reviewCount: number;
-  image: string;
-  images?: string[];
-  description: string;
-  descriptionHe: string;
-  specs: SpecRow[];
-  colors?: string[];
-  variants?: string[];
-  affiliateUrl: string;
-  tags: string[];
-  inStock: boolean;
-  featured?: boolean;
-  trending?: boolean;
-  isNew?: boolean;
-  clicks: number;
-  reviews: Review[];
-  source?: string;
-}
+export type { Product, ProductDraft } from './product';
 
 export interface Article {
   id: string;
@@ -86,7 +33,7 @@ export interface VideoCourse {
   thumbnail: string;
   duration: string;
   level: 'beginner' | 'intermediate' | 'advanced';
-  category: CategoryId;
+  category: PetId;
   lessons: number;
   embedUrl: string;
 }
@@ -120,11 +67,4 @@ export interface PollOption {
   label: string;
   emoji: string;
   votes: number;
-}
-
-export interface CategoryInfo {
-  id: CategoryId;
-  emoji: string;
-  image: string;
-  subcategories: { id: string; labelKey: string }[];
 }

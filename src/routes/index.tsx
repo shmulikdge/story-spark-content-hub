@@ -1,6 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { HomePage } from "@/pages/HomePage";
-import { useProducts } from "@/hooks/useProducts";
 import { useSiteNav } from "@/lib/site-nav";
 
 export const Route = createFileRoute("/")({
@@ -22,7 +21,6 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
-  const { products } = useProducts();
-  const { onNavigate, onViewProduct } = useSiteNav();
-  return <HomePage onNavigate={onNavigate} onViewProduct={onViewProduct} products={products} />;
+  const { onNavigate } = useSiteNav();
+  return <HomePage onNavigate={onNavigate} />;
 }
