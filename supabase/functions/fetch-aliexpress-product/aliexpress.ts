@@ -21,6 +21,13 @@ export interface Credentials {
   appSecret: string;
 }
 
+// Never propagate provider messages: they may contain signed request parameters.
+export class AliExpressError extends Error {
+  constructor(public code: "PROVIDER_AUTH" | "PROVIDER_ERROR" | "NOT_FOUND") {
+    super(code);
+  }
+}
+
 export async function callAliExpress(
   creds: Credentials,
   method: string,
@@ -41,20 +48,28 @@ export async function callAliExpress(
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded;charset=utf-8" },
     body: new URLSearchParams(params),
+    signal: AbortSignal.timeout(12000),
   });
   const text = await res.text();
   let json: Record<string, unknown>;
   try {
     json = JSON.parse(text);
   } catch {
-    throw new Error(`AliExpress החזיר תשובה לא תקינה (HTTP ${res.status})`);
+    throw new AliExpressError("PROVIDER_ERROR");
   }
   if (typeof json["error_response"] === "object" && json["error_response"]) {
-    const e = json["error_response"] as { msg?: string; code?: string | number };
-    throw new Error(`AliExpress: ${e.msg ?? "שגיאה"} (${e.code ?? "?"})`);
+    const e = json["error_response"] as { code?: string | number };
+    throw new AliExpressError(["InvalidAppKey", "InvalidSignature", "IncompleteSignature", "InvalidAccessToken"].includes(String(e.code)) ? "PROVIDER_AUTH" : "PROVIDER_ERROR");
   }
-  if (typeof json["code"] === "string" && json["code"] !== "0" && !json["code"].startsWith("0")) {
-    throw new Error(`AliExpress: ${String(json["message"] ?? json["msg"] ?? "שגיאה")} (${json["code"]})`);
+  if (!res.ok || (json["code"] !== undefined && String(json["code"]) !== "0")) {
+    throw new AliExpressError("PROVIDER_ERROR");
+  }
+  for (const value of Object.values(json)) {
+    const result = dig(value, "resp_result");
+    if (result && typeof result === "object") {
+      const response = result as Record<string, unknown>;
+      if (response["resp_code"] !== undefined && !["0", "200"].includes(String(response["resp_code"]))) throw new AliExpressError("PROVIDER_ERROR");
+    }
   }
   return json;
 }
@@ -72,6 +87,7 @@ export function extractProductId(input: string): string | null {
   } catch {
     return null;
   }
+  if (url.protocol !== "https:" || !isAliExpressHost(url.hostname) || url.username || url.password) return null;
   const fromPath = url.pathname.match(/\/(?:item|i)\/(\d{8,20})(?:\.html)?/);
   if (fromPath) return fromPath[1]!;
   const fromQuery = url.searchParams.get("productId") ?? url.searchParams.get("product_id");
@@ -93,7 +109,7 @@ export async function resolveProductId(input: string, fetchImpl: typeof fetch = 
     if (current.protocol !== "https:" || !isAliExpressHost(current.hostname)) {
       throw new Error("הקישור חייב להיות מדומיין של AliExpress");
     }
-    const res = await fetchImpl(current, { redirect: "manual" });
+    const res = await fetchImpl(current, { redirect: "manual", signal: AbortSignal.timeout(8000) });
     const location = res.headers.get("location");
     if (!location) break;
     current = new URL(location, current);
@@ -115,8 +131,8 @@ export interface ImportedProduct {
 }
 
 const num = (v: unknown): number | null => {
-  const n = typeof v === "number" ? v : parseFloat(String(v ?? "").replace(/[^\d.]/g, ""));
-  return Number.isFinite(n) ? n : null;
+  const n = typeof v === "number" ? v : parseFloat(String(v ?? "").replace(/[^\d.\-]/g, ""));
+  return Number.isFinite(n) && n >= 0 ? n : null;
 };
 
 /** "94.5%" -> 4.7 (סולם 0-5). */
@@ -131,7 +147,11 @@ const dig = (obj: unknown, ...path: string[]): unknown =>
 export function parseProductDetail(json: Record<string, unknown>): Omit<ImportedProduct, "affiliateLink"> & { detailUrl: string } {
   const list = dig(json, "aliexpress_affiliate_productdetail_get_response", "resp_result", "result", "products", "product");
   const product = (Array.isArray(list) ? list[0] : list) as Record<string, unknown> | undefined;
-  if (!product) throw new Error("המוצר לא נמצא בתוכנית השותפים (ייתכן שאינו כשיר לעמלה)");
+  if (!product || typeof product !== "object") throw new AliExpressError("NOT_FOUND");
+  return parseProduct(product);
+}
+
+function parseProduct(product: Record<string, unknown>): Omit<ImportedProduct, "affiliateLink"> & { detailUrl: string } {
   const price = num(product["target_sale_price"]);
   const original = num(product["target_original_price"]);
   return {
@@ -139,10 +159,10 @@ export function parseProductDetail(json: Record<string, unknown>): Omit<Imported
     title: String(product["product_title"] ?? ""),
     price,
     originalPrice: original !== null && price !== null && original > price ? original : null,
-    imageUrl: String(product["product_main_image_url"] ?? ""),
+    imageUrl: httpsUrl(product["product_main_image_url"]),
     rating: ratingFromPercent(product["evaluate_rate"]),
     sourceCategory: (product["second_level_category_name"] ?? product["first_level_category_name"] ?? null) as string | null,
-    detailUrl: String(product["product_detail_url"] ?? ""),
+    detailUrl: `https://www.aliexpress.com/item/${String(product["product_id"])}.html`,
   };
 }
 
@@ -150,5 +170,51 @@ export function parsePromotionLink(json: Record<string, unknown>): string | null
   const list = dig(json, "aliexpress_affiliate_link_generate_response", "resp_result", "result", "promotion_links", "promotion_link");
   const first = (Array.isArray(list) ? list[0] : list) as Record<string, unknown> | undefined;
   const link = first?.["promotion_link"];
-  return typeof link === "string" && link.startsWith("https://") ? link : null;
+  return affiliateUrl(link);
+}
+
+function httpsUrl(value: unknown): string {
+  if (typeof value !== "string") return "";
+  try { const url = new URL(value); return url.protocol === "https:" && !url.username && !url.password ? url.href : ""; } catch { return ""; }
+}
+
+function affiliateUrl(value: unknown): string | null {
+  const link = httpsUrl(value);
+  return link && isAliExpressHost(new URL(link).hostname) ? link : null;
+}
+
+export function parseProductQuery(json: Record<string, unknown>) {
+  const result = dig(json, "aliexpress_affiliate_product_query_response", "resp_result", "result");
+  const list = dig(result, "products", "product");
+  const rows = Array.isArray(list) ? list : list ? [list] : [];
+  return {
+    products: rows.filter((p): p is Record<string, unknown> => !!p && typeof p === "object" && /^\d{8,20}$/.test(String(p["product_id"]))).slice(0, 20).map(parseProduct),
+    total: Math.max(0, num(dig(result, "total_record_count")) ?? 0),
+  };
+}
+
+export function parsePromotionLinks(json: Record<string, unknown>): Map<string, string> {
+  const list = dig(json, "aliexpress_affiliate_link_generate_response", "resp_result", "result", "promotion_links", "promotion_link");
+  const rows = Array.isArray(list) ? list : list ? [list] : [];
+  const links = new Map<string, string>();
+  for (const row of rows) {
+    const id = typeof row?.source_value === "string" ? extractProductId(row.source_value) : null;
+    const link = affiliateUrl(row?.promotion_link);
+    if (id && link) links.set(id, link);
+  }
+  return links;
+}
+
+export function parseInput(body: Record<string, unknown>) {
+  const action = body["action"] ?? "import";
+  if (!["import", "detail", "query"].includes(String(action))) throw new Error("INVALID_INPUT");
+  if (action === "query") {
+    const keywords = typeof body["keywords"] === "string" ? body["keywords"].trim() : "";
+    const page = body["page"] === undefined ? 1 : Number(body["page"]);
+    if (keywords.length < 2 || keywords.length > 120 || !Number.isInteger(page) || page < 1 || page > 20) throw new Error("INVALID_INPUT");
+    return { action: "query" as const, keywords, page };
+  }
+  const input = typeof body["input"] === "string" ? body["input"].trim() : "";
+  if (!input || input.length > 2000 || (action === "detail" && !/^\d{8,20}$/.test(input))) throw new Error("INVALID_INPUT");
+  return { action: action as "import" | "detail", input };
 }
