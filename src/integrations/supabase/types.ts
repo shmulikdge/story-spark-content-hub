@@ -74,6 +74,64 @@ export type Database = {
       }
       products: {
         Row: {
+          affiliate_link: string
+          aliexpress_product_id: string | null
+          category: string
+          colors: string[]
+          created_at: string
+          description: string | null
+          id: string
+          image_url: string | null
+          original_price: number | null
+          original_title: string | null
+          pet_types: string[]
+          price: number | null
+          rating: number | null
+          subcategory: string
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          affiliate_link: string
+          aliexpress_product_id?: string | null
+          category: string
+          colors?: string[]
+          created_at?: string
+          description?: string | null
+          id?: string
+          image_url?: string | null
+          original_price?: number | null
+          original_title?: string | null
+          pet_types?: string[]
+          price?: number | null
+          rating?: number | null
+          subcategory: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          affiliate_link?: string
+          aliexpress_product_id?: string | null
+          category?: string
+          colors?: string[]
+          created_at?: string
+          description?: string | null
+          id?: string
+          image_url?: string | null
+          original_price?: number | null
+          original_title?: string | null
+          pet_types?: string[]
+          price?: number | null
+          rating?: number | null
+          subcategory?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      products_legacy: {
+        Row: {
           affiliate_url: string | null
           brand: string | null
           category: string
