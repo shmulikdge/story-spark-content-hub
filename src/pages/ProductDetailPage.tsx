@@ -34,7 +34,7 @@ export function ProductDetailPage({ product, related }: { product: Product; rela
       <div className="grid md:grid-cols-2 gap-8">
         <div className="aspect-square rounded-3xl overflow-hidden bg-cream-100">
           {product.imageUrl && (
-            <img src={product.imageUrl} alt={product.title} className="w-full h-full object-cover" />
+            <img src={product.imageUrl} alt={product.title} width={800} height={800} fetchPriority="high" className="w-full h-full object-cover" />
           )}
         </div>
 

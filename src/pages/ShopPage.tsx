@@ -6,6 +6,7 @@ import { PetTabs } from "@/components/catalog/PetTabs";
 import { ProductGrid } from "@/components/site/ProductCard";
 import { getCategory, getPet, getSubcategory } from "@/data/taxonomy";
 import { useProducts } from "@/hooks/useProducts";
+import { useAliExpressSearch } from "@/hooks/useAliExpress";
 import { categoryTree, filterProducts, forPet, type ShopSearch } from "@/lib/catalog";
 
 const PAGE = 24;
@@ -18,9 +19,12 @@ interface Props {
 export function ShopPage({ search, onSearchChange }: Props) {
   const { products, isLoading, isError, refetch } = useProducts();
   const [visible, setVisible] = useState(PAGE);
+  const [liveRequest, setLiveRequest] = useState<{ keywords: string; page: number } | null>(null);
+  const live = useAliExpressSearch(liveRequest);
 
   const onChange = (patch: Partial<ShopSearch>) => {
     setVisible(PAGE);
+    setLiveRequest(null);
     onSearchChange({ ...search, ...patch });
   };
 
@@ -38,6 +42,40 @@ export function ShopPage({ search, onSearchChange }: Props) {
       <PetTabs products={products} active={search.pet} />
       <CategoryNav tree={categoryTree(products, search.pet)} search={search} onChange={onChange} />
       <FilterBar products={forPet(products, search.pet)} search={search} onChange={onChange} />
+
+      <div className="flex flex-wrap items-center gap-3">
+        <button
+          className="btn-outline text-sm disabled:opacity-60"
+          disabled={!search.q?.trim() || search.q.trim().length < 2 || live.isFetching}
+          onClick={() => setLiveRequest({ keywords: [search.q?.trim(), search.pet && ({ dogs: "dog", cats: "cat", rodents: "hamster", fish: "aquarium", birds: "bird" }[search.pet]), search.category].filter(Boolean).join(" ").slice(0, 120), page: 1 })}
+        >
+          {live.isFetching && <Loader2 size={16} className="animate-spin" aria-hidden />}
+          חיפוש ב-AliExpress
+        </button>
+        <p className="text-xs text-forest-500">הזינו מילת חיפוש כדי לחפש גם בתוכנית השותפים. מומלץ לחפש באנגלית.</p>
+      </div>
+
+      {liveRequest && (
+        <section aria-label="תוצאות AliExpress" className="space-y-4">
+          <h2 className="font-display text-xl font-bold text-forest-800">תוצאות מתוכנית השותפים של AliExpress</h2>
+          <p className="text-xs text-forest-500">תוצאות חיות לפי מילות החיפוש, בנפרד מהקטלוג. מסנני מחיר, צבע ומבצע חלים על הקטלוג בלבד.</p>
+          {live.isFetching ? <p role="status" className="text-sm text-forest-500">מחפש ב-AliExpress...</p> : live.isError ? (
+            <div className="space-y-3">
+              <p role="alert" className="text-sm text-error-600">{live.error.message}</p>
+              <button className="btn-outline text-sm" onClick={() => void live.refetch()}>ניסיון נוסף ב-AliExpress</button>
+            </div>
+          ) : live.data && (
+            <>
+              {live.data.products.length ? <ProductGrid products={live.data.products} /> : <p className="text-sm text-forest-500">לא נמצאו מוצרים עם קישור שותפים בחיפוש זה.</p>}
+              <div className="flex gap-3 items-center">
+                {liveRequest.page > 1 && <button className="btn-outline text-sm" onClick={() => setLiveRequest({ ...liveRequest, page: liveRequest.page - 1 })}>העמוד הקודם ב-AliExpress</button>}
+                {live.data.hasMore && <button className="btn-outline text-sm" onClick={() => setLiveRequest({ ...liveRequest, page: liveRequest.page + 1 })}>העמוד הבא ב-AliExpress</button>}
+              </div>
+              <p className="text-xs text-forest-400">המחירים בשקלים ועשויים להשתנות. קישורי הרכישה הם קישורי שותפים.</p>
+            </>
+          )}
+        </section>
+      )}
 
       <div className="flex flex-wrap items-baseline justify-between gap-2 pt-2">
         <h1 className="font-display text-2xl font-bold text-forest-800">{title}</h1>

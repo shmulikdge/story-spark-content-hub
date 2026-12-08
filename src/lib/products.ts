@@ -17,7 +17,7 @@ function parseVariants(value: unknown): ColorVariant[] {
   });
 }
 
-function fromRow(row: Tables<"products">): Product {
+function fromRow(row: Tables<"products"> & { is_active?: boolean; color_variants?: unknown }): Product {
   return {
     id: row.id,
     aliexpressProductId: row.aliexpress_product_id,
