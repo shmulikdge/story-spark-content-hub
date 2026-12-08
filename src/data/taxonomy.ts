@@ -50,6 +50,8 @@ export const CATEGORIES: Category[] = [
       sub("indoor", "בתים ומערות", "dogs", "cats", "rodents"),
       sub("outdoor", "מלונות ואוהלים", "dogs", "cats"),
       sub("cages", "כלובים", "rodents", "birds"),
+      sub("cage-accessories", "אביזרים לכלוב", "rodents", "birds"),
+      sub("perches", "מעמדים", "birds"),
     ],
   },
   {
@@ -114,6 +116,7 @@ export const CATEGORIES: Category[] = [
       sub("filters", "סינון ואוויר", "fish"),
       sub("lighting", "תאורה וחימום", "fish"),
       sub("decor", "קישוטים לאקווריום", "fish"),
+      sub("feeding", "האכלה", "fish"),
     ],
   },
 ];
@@ -133,6 +136,7 @@ export const COLORS = [
   { id: "orange", label: "כתום", hex: "#f97316" },
 ] as const;
 
+export const getColor = (id?: string) => COLORS.find((c) => c.id === id);
 export const getPet = (id?: string) => PETS.find((p) => p.id === id);
 export const getCategory = (id?: string) => CATEGORIES.find((c) => c.id === id);
 export const getSubcategory = (categoryId?: string, subId?: string) =>

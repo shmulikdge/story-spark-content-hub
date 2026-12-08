@@ -1,6 +1,8 @@
+import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ExternalLink, Star } from "lucide-react";
-import { getSubcategory } from "@/data/taxonomy";
+import { getColor, getSubcategory } from "@/data/taxonomy";
+import type { ColorId } from "@/lib/colors";
 import { discountPercent, formatPrice, safeHttpsUrl } from "@/lib/format";
 import type { Product } from "@/types/product";
 
@@ -34,7 +36,42 @@ export function PriceTag({ product, large }: { product: Product; large?: boolean
   );
 }
 
-export function ProductCard({ product }: { product: Product }) {
+/** בחירת צבע בתוך הכרטיס: מוצגת רק כשה-API החזיר לפחות שתי וריאציות צבע מזוהות. */
+function ColorSwatches({ product, value, onChange }: { product: Product; value?: ColorId; onChange: (c: ColorId) => void }) {
+  if (product.colorVariants.length < 2) return null;
+  return (
+    <div role="group" aria-label="בחירת צבע" className="flex flex-wrap items-center gap-1.5">
+      {product.colorVariants.map((v) => {
+        const meta = getColor(v.color);
+        if (!meta) return null;
+        return (
+          <button
+            key={v.color}
+            type="button"
+            title={meta.label}
+            aria-label={meta.label}
+            aria-pressed={value === v.color}
+            onClick={() => onChange(v.color)}
+            style={{ backgroundColor: meta.hex }}
+            className={`w-5 h-5 rounded-full border border-forest-300 ${value === v.color ? "ring-2 ring-offset-1 ring-forest-600" : ""}`}
+          />
+        );
+      })}
+    </div>
+  );
+}
+
+export function ProductCard({ product, activeColor }: { product: Product; activeColor?: string }) {
+  const initial = product.colorVariants.find((v) => v.color === activeColor)?.color;
+  const [picked, setPicked] = useState<ColorId | undefined>(initial);
+  // אם המסנן בקטלוג השתנה, הכרטיס עוקב אחריו עד שהגולש בוחר צבע בעצמו
+  const [lastFilter, setLastFilter] = useState(activeColor);
+  if (lastFilter !== activeColor) {
+    setLastFilter(activeColor);
+    setPicked(initial);
+  }
+  const variantImage = product.colorVariants.find((v) => v.color === picked)?.imageUrl;
+  const imageUrl = variantImage ?? product.imageUrl;
   const discount = discountPercent(product.price, product.originalPrice);
   const subLabel = getSubcategory(product.category, product.subcategory)?.label;
 
@@ -45,9 +82,9 @@ export function ProductCard({ product }: { product: Product }) {
         params={{ productId: product.id }}
         className="relative block aspect-square overflow-hidden bg-cream-100"
       >
-        {product.imageUrl && (
+        {imageUrl && (
           <img
-            src={product.imageUrl}
+            src={imageUrl}
             alt={product.title}
             loading="lazy"
             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
@@ -67,6 +104,7 @@ export function ProductCard({ product }: { product: Product }) {
             {product.title}
           </Link>
         </h3>
+        <ColorSwatches product={product} value={picked} onChange={setPicked} />
         {product.rating !== null && (
           <p className="flex items-center gap-1 text-sm text-forest-600">
             <Star size={14} className="fill-warning-500 text-warning-500" aria-hidden />
@@ -82,11 +120,11 @@ export function ProductCard({ product }: { product: Product }) {
   );
 }
 
-export function ProductGrid({ products }: { products: Product[] }) {
+export function ProductGrid({ products, activeColor }: { products: Product[]; activeColor?: string }) {
   return (
     <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-5">
       {products.map((p) => (
-        <ProductCard key={p.id} product={p} />
+        <ProductCard key={p.id} product={p} activeColor={activeColor} />
       ))}
     </div>
   );

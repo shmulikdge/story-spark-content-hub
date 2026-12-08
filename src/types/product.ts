@@ -1,4 +1,5 @@
 import type { PetId } from "@/data/taxonomy";
+import type { ColorVariant } from "@/lib/colors";
 
 export interface Product {
   id: string;
@@ -16,7 +17,11 @@ export interface Product {
   colors: string[];
   originalTitle: string | null;
   createdAt: string;
+  /** false = הוסתר כי אינו זמין יותר ב-AliExpress. מוצג רק למנהל. */
+  isActive: boolean;
+  /** וריאציות צבע מ-AliExpress (עם תמונה כשקיימת). ריק אם אין. */
+  colorVariants: ColorVariant[];
 }
 
-/** מוצר לפני שמירה (חדש או בעריכה). */
-export type ProductDraft = Omit<Product, "id" | "createdAt"> & { id?: string };
+/** מוצר לפני שמירה (חדש או בעריכה). שדות הסנכרון (isActive, colorVariants) נכתבים רק מהשרת. */
+export type ProductDraft = Omit<Product, "id" | "createdAt" | "isActive" | "colorVariants"> & { id?: string };

@@ -68,7 +68,7 @@ export function ShopPage({ search, onSearchChange }: Props) {
         </div>
       ) : (
         <>
-          <ProductGrid products={results.slice(0, visible)} />
+          <ProductGrid products={results.slice(0, visible)} activeColor={search.color} />
           {results.length > visible && (
             <div className="text-center pt-4">
               <button onClick={() => setVisible((v) => v + PAGE)} className="btn-primary">

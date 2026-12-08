@@ -153,10 +153,12 @@ export function ConfirmDialog({
   text,
   onCancel,
   onConfirm,
+  confirmLabel = "מחיקה",
 }: {
   text: string;
   onCancel: () => void;
   onConfirm: () => void;
+  confirmLabel?: string;
 }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-forest-950/50 p-4 backdrop-blur-sm">
@@ -167,7 +169,7 @@ export function ConfirmDialog({
             onClick={onConfirm}
             className="inline-flex items-center justify-center gap-2 rounded-full bg-error-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-error-700"
           >
-            מחיקה
+            {confirmLabel}
           </button>
           <button onClick={onCancel} className="btn-outline text-sm">
             ביטול

@@ -78,10 +78,13 @@ export type Database = {
           aliexpress_product_id: string | null
           category: string
           colors: string[]
+          color_variants: Json
           created_at: string
           description: string | null
           id: string
           image_url: string | null
+          is_active: boolean
+          last_checked_at: string | null
           original_price: number | null
           original_title: string | null
           pet_types: string[]
@@ -97,6 +100,9 @@ export type Database = {
           aliexpress_product_id?: string | null
           category: string
           colors?: string[]
+          color_variants?: Json
+          is_active?: boolean
+          last_checked_at?: string | null
           created_at?: string
           description?: string | null
           id?: string
@@ -115,6 +121,9 @@ export type Database = {
           aliexpress_product_id?: string | null
           category?: string
           colors?: string[]
+          color_variants?: Json
+          is_active?: boolean
+          last_checked_at?: string | null
           created_at?: string
           description?: string | null
           id?: string

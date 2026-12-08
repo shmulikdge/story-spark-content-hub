@@ -1,9 +1,21 @@
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import type { PetId } from "@/data/taxonomy";
+import { colorFromName, type ColorVariant } from "@/lib/colors";
 import type { Product, ProductDraft } from "@/types/product";
 
 const PAGE_SIZE = 1000; // המגבלה של Supabase לבקשה אחת
+
+function parseVariants(value: unknown): ColorVariant[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((v) => {
+    if (!v || typeof v !== "object") return [];
+    const { label, imageUrl, color } = v as Record<string, unknown>;
+    if (typeof label !== "string") return [];
+    const id = typeof color === "string" ? (color as ColorVariant["color"]) : colorFromName(label);
+    return id ? [{ color: id, label, ...(typeof imageUrl === "string" && imageUrl.startsWith("https://") ? { imageUrl } : {}) }] : [];
+  });
+}
 
 function fromRow(row: Tables<"products">): Product {
   return {
@@ -22,6 +34,9 @@ function fromRow(row: Tables<"products">): Product {
     colors: row.colors ?? [],
     originalTitle: row.original_title,
     createdAt: row.created_at,
+    // לפני שהמיגרציה רצה העמודות לא קיימות, ולכן ברירות מחדל
+    isActive: row.is_active ?? true,
+    colorVariants: parseVariants(row.color_variants),
   };
 }
 

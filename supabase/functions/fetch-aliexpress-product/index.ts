@@ -4,6 +4,11 @@ import { createHandler } from "./handler.ts";
 
 Deno.serve(createHandler({
   env: (name) => Deno.env.get(name),
+  // לקוח בהרשאות המנהל המחובר: מדיניות ה-RLS של products היא שמגבילה כתיבה למנהלים בלבד.
+  db: (authorization) => createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, {
+    global: { headers: { Authorization: authorization } },
+    auth: { persistSession: false, autoRefreshToken: false },
+  }),
   isAdmin: async (authorization) => {
     const client = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, {
       global: { headers: { Authorization: authorization } },

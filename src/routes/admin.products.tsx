@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
+import { CatalogTools } from "@/components/admin/CatalogTools";
 import { ImportPanel } from "@/components/admin/ImportPanel";
 import { emptyProduct, ProductForm } from "@/components/admin/ProductForm";
 import { AddButton, AdminCard, AdminHeader, ConfirmDialog, EmptyState, LoadingState, RowActions } from "@/components/admin/ui";
@@ -14,7 +15,7 @@ export const Route = createFileRoute("/admin/products")({
 });
 
 function AdminProducts() {
-  const { products, isLoading } = useProducts();
+  const { products, isLoading } = useProducts({ includeHidden: true });
   const { save, remove } = useProductMutations();
   const [draft, setDraft] = useState<ProductDraft | null>(null);
   const [toDelete, setToDelete] = useState<Product | null>(null);
@@ -50,10 +51,11 @@ function AdminProducts() {
     <div className="animate-fade-in">
       <AdminHeader
         title="ניהול מוצרים"
-        subtitle={`${products.length} מוצרים בקטלוג`}
+        subtitle={`${products.filter((p) => p.isActive).length} מוצרים פעילים${products.some((p) => !p.isActive) ? `, ${products.filter((p) => !p.isActive).length} מוסתרים` : ""}`}
         action={<AddButton label="הוספה ידנית" onClick={() => setDraft(emptyProduct())} />}
       />
       <ImportPanel onImported={setDraft} />
+      <CatalogTools />
 
       <input
         type="search"
@@ -87,6 +89,7 @@ function AdminProducts() {
                       <div className="flex items-center gap-3">
                         {p.imageUrl && <img src={p.imageUrl} alt="" loading="lazy" className="w-10 h-10 rounded-lg object-cover" />}
                         <span className="font-medium text-forest-800 line-clamp-2">{p.title}</span>
+                        {!p.isActive && <span className="tag-pill bg-warning-100 text-warning-700 shrink-0">מוסתר (לא זמין)</span>}
                       </div>
                     </td>
                     <td className="px-4 py-3 text-forest-600">

@@ -1,4 +1,5 @@
 // לוגיקה טהורה (בלי Deno ובלי רשת) כדי שאפשר יהיה לבדוק אותה בנפרד.
+import { buildColorVariants, type ColorVariant } from "./colors.ts";
 
 export const API_URL = "https://api-sg.aliexpress.com/sync";
 
@@ -50,6 +51,7 @@ export async function callAliExpress(
     body: new URLSearchParams(params),
     signal: AbortSignal.timeout(12000),
   });
+  if (res.status === 404) throw new AliExpressError("NOT_FOUND");
   const text = await res.text();
   let json: Record<string, unknown>;
   try {
@@ -68,7 +70,9 @@ export async function callAliExpress(
     const result = dig(value, "resp_result");
     if (result && typeof result === "object") {
       const response = result as Record<string, unknown>;
-      if (response["resp_code"] !== undefined && !["0", "200"].includes(String(response["resp_code"]))) throw new AliExpressError("PROVIDER_ERROR");
+      const respCode = response["resp_code"];
+      if (String(respCode) === "404") throw new AliExpressError("NOT_FOUND");
+      if (respCode !== undefined && !["0", "200"].includes(String(respCode))) throw new AliExpressError("PROVIDER_ERROR");
     }
   }
   return json;
@@ -128,6 +132,9 @@ export interface ImportedProduct {
   affiliateLink: string;
   rating: number | null;
   sourceCategory: string | null;
+  /** מספר הזמנות אחרון כפי ש-AliExpress מדווח (lastest_volume). */
+  orders: number | null;
+  colorVariants: ColorVariant[];
 }
 
 const num = (v: unknown): number | null => {
@@ -151,6 +158,33 @@ export function parseProductDetail(json: Record<string, unknown>): Omit<Imported
   return parseProduct(product);
 }
 
+const COLOR_NAME_KEY = /^(sku_)?(property_|attr_)?name$/i;
+const COLOR_VALUE_KEY = /^(sku_)?(property_|attr_)?value(_definition_name)?$/i;
+const COLOR_IMAGE_KEY = /image/i;
+
+/**
+ * ניסיון הגנתי לחלץ וריאציות צבע מכל מבנה ש-AliExpress מחזיר (שמות השדות משתנים בין שיטות API).
+ * מחפש אובייקטים עם שם מאפיין "Color"/"Colour"/"צבע" וערך. אם אין כאלה, מחזיר רשימה ריקה.
+ */
+export function extractColorVariants(product: Record<string, unknown>): ColorVariant[] {
+  const entries: Array<[string, string | undefined]> = [];
+  let budget = 800;
+  const walk = (node: unknown, depth: number) => {
+    if (!node || typeof node !== "object" || depth > 6 || budget-- <= 0) return;
+    if (Array.isArray(node)) return node.forEach((n) => walk(n, depth + 1));
+    const obj = node as Record<string, unknown>;
+    const nameKey = Object.keys(obj).find((k) => COLOR_NAME_KEY.test(k) && typeof obj[k] === "string" && /^(colou?r|צבע)s?$/i.test((obj[k] as string).trim()));
+    const valueKey = Object.keys(obj).find((k) => COLOR_VALUE_KEY.test(k) && typeof obj[k] === "string" && (obj[k] as string).trim());
+    if (nameKey && valueKey) {
+      const imageKey = Object.keys(obj).find((k) => COLOR_IMAGE_KEY.test(k) && httpsUrl(obj[k]));
+      entries.push([obj[valueKey] as string, imageKey ? httpsUrl(obj[imageKey]) : undefined]);
+    }
+    for (const v of Object.values(obj)) walk(v, depth + 1);
+  };
+  walk(product, 0);
+  return buildColorVariants(entries);
+}
+
 function parseProduct(product: Record<string, unknown>): Omit<ImportedProduct, "affiliateLink"> & { detailUrl: string } {
   const price = num(product["target_sale_price"]);
   const original = num(product["target_original_price"]);
@@ -162,6 +196,8 @@ function parseProduct(product: Record<string, unknown>): Omit<ImportedProduct, "
     imageUrl: httpsUrl(product["product_main_image_url"]),
     rating: ratingFromPercent(product["evaluate_rate"]),
     sourceCategory: (product["second_level_category_name"] ?? product["first_level_category_name"] ?? null) as string | null,
+    orders: num(product["lastest_volume"]),
+    colorVariants: extractColorVariants(product),
     detailUrl: `https://www.aliexpress.com/item/${String(product["product_id"])}.html`,
   };
 }
@@ -183,12 +219,21 @@ function affiliateUrl(value: unknown): string | null {
   return link && isAliExpressHost(new URL(link).hostname) ? link : null;
 }
 
-export function parseProductQuery(json: Record<string, unknown>) {
+/** כל המוצרים שחזרו מ-productdetail.get (גם בבקשה מרוכזת). מוצרים שחסרים בתשובה אינם זמינים. */
+export function parseProductDetails(json: Record<string, unknown>) {
+  const list = dig(json, "aliexpress_affiliate_productdetail_get_response", "resp_result", "result", "products", "product");
+  const rows = Array.isArray(list) ? list : list ? [list] : [];
+  return rows
+    .filter((p): p is Record<string, unknown> => !!p && typeof p === "object" && /^\d{8,20}$/.test(String(p["product_id"])))
+    .map(parseProduct);
+}
+
+export function parseProductQuery(json: Record<string, unknown>, limit = 20) {
   const result = dig(json, "aliexpress_affiliate_product_query_response", "resp_result", "result");
   const list = dig(result, "products", "product");
   const rows = Array.isArray(list) ? list : list ? [list] : [];
   return {
-    products: rows.filter((p): p is Record<string, unknown> => !!p && typeof p === "object" && /^\d{8,20}$/.test(String(p["product_id"]))).slice(0, 20).map(parseProduct),
+    products: rows.filter((p): p is Record<string, unknown> => !!p && typeof p === "object" && /^\d{8,20}$/.test(String(p["product_id"]))).slice(0, limit).map(parseProduct),
     total: Math.max(0, num(dig(result, "total_record_count")) ?? 0),
   };
 }
@@ -205,9 +250,18 @@ export function parsePromotionLinks(json: Record<string, unknown>): Map<string, 
   return links;
 }
 
+export const EMPTY_PETS = ["birds", "rodents", "fish"] as const;
+export type EmptyPet = (typeof EMPTY_PETS)[number];
+
 export function parseInput(body: Record<string, unknown>) {
   const action = body["action"] ?? "import";
-  if (!["import", "detail", "query"].includes(String(action))) throw new Error("INVALID_INPUT");
+  if (!["import", "detail", "query", "cleanup", "import_empty"].includes(String(action))) throw new Error("INVALID_INPUT");
+  if (action === "cleanup") return { action: "cleanup" as const };
+  if (action === "import_empty") {
+    const raw = body["pets"] === undefined ? [...EMPTY_PETS] : body["pets"];
+    if (!Array.isArray(raw) || !raw.length || raw.some((p) => !(EMPTY_PETS as readonly unknown[]).includes(p))) throw new Error("INVALID_INPUT");
+    return { action: "import_empty" as const, pets: [...new Set(raw)] as EmptyPet[] };
+  }
   if (action === "query") {
     const keywords = typeof body["keywords"] === "string" ? body["keywords"].trim() : "";
     const page = body["page"] === undefined ? 1 : Number(body["page"]);

@@ -1,8 +1,14 @@
 import { AliExpressError, callAliExpress, parseInput, parseProductDetail, parseProductQuery, parsePromotionLink, parsePromotionLinks, resolveProductId } from "./aliexpress.ts";
+import { MaintenanceError, runCleanup, runImport, type Api, type Db } from "./maintenance.ts";
+
+/** ברירת המחדל כשלא הוגדר סוד ALIEXPRESS_TRACKING_ID בסביבה. */
+export const DEFAULT_TRACKING_ID = "petboutique";
 
 type Dependencies = {
   env: (name: string) => string | undefined;
   isAdmin: (authorization: string) => Promise<boolean>;
+  /** לקוח DB שפועל בהרשאות המנהל המחובר (RLS), לפעולות התחזוקה. */
+  db?: (authorization: string) => Db;
   fetchImpl?: typeof fetch;
 };
 
@@ -33,8 +39,9 @@ export function createHandler(deps: Dependencies) {
     } catch {
       return reply(400, { error: "הזינו קישור או מזהה מוצר תקין, או חיפוש באורך 2–120 תווים", code: "INVALID_INPUT" });
     }
-    // Public actions only return product DTOs; importing remains admin-only.
-    if (input.action === "import") {
+    // Public actions only return product DTOs; importing and catalog maintenance remain admin-only.
+    const adminOnly = input.action === "import" || input.action === "cleanup" || input.action === "import_empty";
+    if (adminOnly) {
       const authorization = req.headers.get("authorization");
       if (!authorization || !/^Bearer\s+\S+$/i.test(authorization)) return reply(401, { error: "נדרשת התחברות" });
       try {
@@ -43,19 +50,28 @@ export function createHandler(deps: Dependencies) {
     }
     const appKey = deps.env("ALIEXPRESS_APP_KEY");
     const appSecret = deps.env("ALIEXPRESS_APP_SECRET");
-    const trackingId = deps.env("ALIEXPRESS_TRACKING_ID");
+    const trackingId = deps.env("ALIEXPRESS_TRACKING_ID") || DEFAULT_TRACKING_ID;
     if (!appKey || !appSecret) return reply(503, { error: "פרטי החיבור ל-AliExpress עדיין לא הוגדרו", code: "NOT_CONFIGURED" });
-    // Tracking ID is required for commission attribution. Never fall back to an untracked URL.
-    if (!trackingId) return reply(503, { error: "נדרש Tracking ID מפורטל השותפים כדי ליצור קישורי שותפים", code: "TRACKING_REQUIRED" });
+    // Tracking ID is required for commission attribution; the default is the store's own ID, never an untracked URL.
     const creds = { appKey, appSecret };
     const fetchImpl = deps.fetchImpl ?? fetch;
     const call = (method: string, params: Record<string, string>) => callAliExpress(creds, method, params, fetchImpl);
     const common = { target_currency: "ILS", target_language: "EN", country: "IL", tracking_id: trackingId };
     const key = JSON.stringify(input);
     const cached = cache.get(key);
-    if (input.action !== "import" && cached && cached.expires > Date.now()) return reply(200, cached.body);
+    if (!adminOnly && cached && cached.expires > Date.now()) return reply(200, cached.body);
     try {
       let body: unknown;
+      if (input.action === "cleanup" || input.action === "import_empty") {
+        const authorization = req.headers.get("authorization")!;
+        if (!deps.db) return reply(503, { error: "חיבור מסד הנתונים של הפונקציה לא הוגדר", code: "NOT_CONFIGURED" });
+        const api: Api = { call, trackingId, common };
+        const db = deps.db(authorization);
+        body = input.action === "cleanup"
+          ? { summary: await runCleanup(db, api) }
+          : { summaries: await runImport(db, api, input.pets) };
+        return reply(200, body);
+      }
       if (input.action === "query") {
         const found = parseProductQuery(await call("aliexpress.affiliate.product.query", {
           ...common, keywords: input.keywords, page_no: String(input.page), page_size: "20",
@@ -78,12 +94,19 @@ export function createHandler(deps: Dependencies) {
         if (!affiliateLink) throw new AliExpressError("PROVIDER_ERROR");
         body = { product: { ...product, affiliateLink } };
       }
-      if (input.action !== "import") {
+      if (input.action === "query" || input.action === "detail") {
         if (cache.size >= 100) cache.delete(cache.keys().next().value!);
         cache.set(key, { expires: Date.now() + 300_000, body });
       }
       return reply(200, body);
     } catch (error) {
+      if (error instanceof MaintenanceError) {
+        console.error("Catalog maintenance failed", error.code);
+        return reply(500, {
+          code: error.code,
+          error: error.code === "DB_BLOCKED" ? "הפעולה נחסמה במסד הנתונים. ודאו שאתם מחוברים כמנהל" : "שגיאה בגישה למסד הנתונים. נסו שוב",
+        });
+      }
       const code = error instanceof AliExpressError ? error.code : "PROVIDER_ERROR";
       // Log only static classifications, never provider messages, requests, or credentials.
       console.error("AliExpress request failed", code);
