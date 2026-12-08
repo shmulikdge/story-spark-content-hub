@@ -77,6 +77,8 @@ export interface ImportSummary {
   bySubcategory: Record<string, number>;
   partial: boolean;
   failedQueries: number;
+  nextQuery: number | null;
+  totalQueries: number;
 }
 
 export async function runCatalogCleanup() {
@@ -84,7 +86,31 @@ export async function runCatalogCleanup() {
   return summary;
 }
 
-export async function runCategoryImport(pet: EmptyPet) {
-  const { summaries } = await invokeAliExpress<{ summaries: ImportSummary[] }>({ action: "import_empty", pets: [pet] });
-  return summaries[0]!;
+/** ייבוא חיה אחת. אם הקריאה נעצרה מוקדם בגלל זמן, ממשיכים אוטומטית מהשאילתה הבאה ומאחדים את הסיכום. */
+export async function runCategoryImport(pet: EmptyPet, onProgress?: (done: number, total: number) => void) {
+  let total = null as ImportSummary | null;
+  let from = 0;
+  for (let call = 0; call < 12; call++) {
+    const { summaries } = await invokeAliExpress<{ summaries: ImportSummary[] }>({ action: "import_empty", pets: [pet], from });
+    const s = summaries[0]!;
+    const prev: ImportSummary | null = total;
+    if (!prev) total = s;
+    else {
+      const bySubcategory: Record<string, number> = { ...prev.bySubcategory };
+      for (const [k, n] of Object.entries(s.bySubcategory)) bySubcategory[k] = (bySubcategory[k] ?? 0) + n;
+      total = {
+        ...s,
+        found: prev.found + s.found,
+        lowQuality: prev.lowQuality + s.lowQuality,
+        duplicates: prev.duplicates + s.duplicates,
+        imported: prev.imported + s.imported,
+        failedQueries: prev.failedQueries + s.failedQueries,
+        bySubcategory,
+      };
+    }
+    if (s.nextQuery === null || s.nextQuery <= from) break;
+    from = s.nextQuery;
+    onProgress?.(from, s.totalQueries);
+  }
+  return total!;
 }

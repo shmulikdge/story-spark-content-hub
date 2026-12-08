@@ -366,8 +366,8 @@ export async function runCleanup(
 
 export const MIN_RATING = 4.5;
 export const MIN_ORDERS = 50;
-const PER_QUERY_TARGET = 8;
-const MAX_PAGES = 2;
+const PER_QUERY_TARGET = 20;
+const MAX_PAGES = 3;
 
 interface ImportQuery {
   keywords: string;
@@ -379,41 +379,73 @@ interface ImportQuery {
   rules?: Array<{ test: RegExp; category: string; subcategory: string; label: string }>;
 }
 
+const q = (keywords: string, category: string, subcategory: string, label: string, rules?: ImportQuery["rules"]): ImportQuery => ({ keywords, category, subcategory, label, rules });
+
+// ארבע השאילתות הראשונות בכל חיה הן אלה שהוגדרו במקור; אחריהן שאילתות הרחבה לכיסוי של מאות מוצרים.
 export const IMPORT_PLAN: Record<EmptyPet, { petLabel: string; queries: ImportQuery[] }> = {
   birds: {
     petLabel: "תוכים",
     queries: [
-      {
-        keywords: "parrot toys", category: "toys", subcategory: "chew", label: "צעצועים",
-        rules: [
-          { test: /swing|ladder|climb|rope|bridge|נדנד|סולם|טיפוס|חבל/i, category: "toys", subcategory: "swings", label: "צעצועים" },
-          { test: /puzzle|foraging|interactive|treat|חידה|חשיבה|אינטראקטיב|הזנה/i, category: "toys", subcategory: "interactive", label: "צעצועים" },
-        ],
-      },
-      { keywords: "bird cage accessories", category: "homes", subcategory: "cage-accessories", label: "אביזרים לכלוב" },
-      {
-        keywords: "bird feeder water dispenser", category: "food", subcategory: "bowls", label: "כלי אוכל ושתייה",
-        rules: [{ test: /water|drink|dispenser|bottle|שתי|מים|בקבוק|מתקן שתייה/i, category: "food", subcategory: "water", label: "כלי אוכל ושתייה" }],
-      },
-      { keywords: "parrot perch stand", category: "homes", subcategory: "perches", label: "מעמדים" },
+      q("parrot toys", "toys", "chew", "צעצועים", [
+        { test: /swing|ladder|climb|rope|bridge|נדנד|סולם|טיפוס|חבל/i, category: "toys", subcategory: "swings", label: "צעצועים" },
+        { test: /puzzle|foraging|interactive|treat|חידה|חשיבה|אינטראקטיב|הזנה/i, category: "toys", subcategory: "interactive", label: "צעצועים" },
+      ]),
+      q("bird cage accessories", "homes", "cage-accessories", "אביזרים לכלוב"),
+      q("bird feeder water dispenser", "food", "bowls", "כלי אוכל ושתייה", [
+        { test: /water|drink|dispenser|bottle|שתי|מים|בקבוק|מתקן שתייה/i, category: "food", subcategory: "water", label: "כלי אוכל ושתייה" },
+      ]),
+      q("parrot perch stand", "homes", "perches", "מעמדים"),
+      q("bird toys", "toys", "chew", "צעצועים"),
+      q("parrot swing", "toys", "swings", "צעצועים"),
+      q("parrot foraging toy", "toys", "interactive", "צעצועים"),
+      q("parakeet toys", "toys", "chew", "צעצועים"),
+      q("bird cage perch", "homes", "perches", "מעמדים"),
+      q("bird cage cover", "homes", "cage-accessories", "אביזרים לכלוב"),
+      q("bird feeder", "food", "bowls", "כלי אוכל ושתייה"),
+      q("bird water bottle", "food", "water", "כלי אוכל ושתייה"),
+      q("bird bath", "accessories", "hygiene", "היגיינה"),
+      q("bird travel carrier", "travel", "carriers", "מנשאים"),
     ],
   },
   rodents: {
     petLabel: "מכרסמים",
     queries: [
-      { keywords: "hamster wheel toy", category: "toys", subcategory: "wheels", label: "צעצועים וגלגלי ריצה" },
-      { keywords: "rabbit hay feeder", category: "food", subcategory: "bowls", label: "כלי אוכל ושתייה" },
-      { keywords: "guinea pig hideout bed", category: "homes", subcategory: "indoor", label: "בתים ומסתורים" },
-      { keywords: "small animal water bottle", category: "food", subcategory: "water", label: "כלי אוכל ושתייה" },
+      q("hamster wheel toy", "toys", "wheels", "צעצועים וגלגלי ריצה"),
+      q("rabbit hay feeder", "food", "bowls", "כלי אוכל ושתייה"),
+      q("guinea pig hideout bed", "homes", "indoor", "בתים ומסתורים"),
+      q("small animal water bottle", "food", "water", "כלי אוכל ושתייה"),
+      q("hamster cage", "homes", "cages", "כלובים"),
+      q("hamster hideout house", "homes", "indoor", "בתים ומסתורים"),
+      q("hamster chew toys", "toys", "chew", "צעצועי לעיסה"),
+      q("rabbit toys", "toys", "chew", "צעצועי לעיסה"),
+      q("guinea pig toys", "toys", "chew", "צעצועי לעיסה"),
+      q("hamster tunnel toy", "toys", "wheels", "צעצועים וגלגלי ריצה"),
+      q("small animal exercise ball", "toys", "wheels", "צעצועים וגלגלי ריצה"),
+      q("hamster food bowl", "food", "bowls", "כלי אוכל ושתייה"),
+      q("rabbit water bottle", "food", "water", "כלי אוכל ושתייה"),
+      q("hamster sand bath", "accessories", "hygiene", "היגיינה"),
+      q("hamster bedding mat", "beds", "mats", "מזרנים"),
+      q("small pet carrier", "travel", "carriers", "מנשאים"),
     ],
   },
   fish: {
     petLabel: "דגים",
     queries: [
-      { keywords: "aquarium decoration", category: "aquarium", subcategory: "decor", label: "דקורציה לאקווריום" },
-      { keywords: "fish tank filter", category: "aquarium", subcategory: "filters", label: "פילטרים ומשאבות" },
-      { keywords: "aquarium LED light", category: "aquarium", subcategory: "lighting", label: "תאורה" },
-      { keywords: "fish feeder automatic", category: "aquarium", subcategory: "feeding", label: "האכלה" },
+      q("aquarium decoration", "aquarium", "decor", "דקורציה לאקווריום"),
+      q("fish tank filter", "aquarium", "filters", "פילטרים ומשאבות"),
+      q("aquarium LED light", "aquarium", "lighting", "תאורה"),
+      q("fish feeder automatic", "aquarium", "feeding", "האכלה"),
+      q("aquarium artificial plants", "aquarium", "decor", "דקורציה לאקווריום"),
+      q("aquarium rock cave ornament", "aquarium", "decor", "דקורציה לאקווריום"),
+      q("aquarium background", "aquarium", "decor", "דקורציה לאקווריום"),
+      q("betta fish tank accessories", "aquarium", "decor", "דקורציה לאקווריום"),
+      q("aquarium air pump", "aquarium", "filters", "פילטרים ומשאבות"),
+      q("aquarium sponge filter", "aquarium", "filters", "פילטרים ומשאבות"),
+      q("aquarium gravel cleaner siphon", "aquarium", "filters", "פילטרים ומשאבות"),
+      q("aquarium heater", "aquarium", "lighting", "תאורה וחימום"),
+      q("fish tank thermometer", "aquarium", "lighting", "תאורה וחימום"),
+      q("aquarium clip light", "aquarium", "lighting", "תאורה"),
+      q("fish feeding ring", "aquarium", "feeding", "האכלה"),
     ],
   },
 };
@@ -462,13 +494,16 @@ export interface ImportSummary {
   bySubcategory: Record<string, number>;
   partial: boolean;
   failedQueries: number;
+  /** אינדקס השאילתה שממנה צריך להמשיך בקריאה הבאה; null = הסתיים */
+  nextQuery: number | null;
+  totalQueries: number;
 }
 
 export async function runImport(
   db: Db,
   api: Api,
   pets: EmptyPet[],
-  opts: { budgetMs?: number; now?: () => number } = {},
+  opts: { budgetMs?: number; now?: () => number; from?: number } = {},
 ): Promise<ImportSummary[]> {
   const now = opts.now ?? Date.now;
   const deadline = now() + (opts.budgetMs ?? 100_000);
@@ -490,13 +525,14 @@ export async function runImport(
 
   for (const pet of pets) {
     const plan = IMPORT_PLAN[pet];
-    const summary: ImportSummary = { pet, found: 0, lowQuality: 0, duplicates: 0, imported: 0, bySubcategory: {}, partial: false, failedQueries: 0 };
+    const summary: ImportSummary = { pet, found: 0, lowQuality: 0, duplicates: 0, imported: 0, bySubcategory: {}, partial: false, failedQueries: 0, nextQuery: null, totalQueries: plan.queries.length };
     results.push(summary);
 
-    for (const query of plan.queries) {
+    for (const [queryIndex, query] of plan.queries.entries()) {
+      if (queryIndex < (opts.from ?? 0)) continue;
       let accepted = 0;
       for (let page = 1; page <= MAX_PAGES && accepted < PER_QUERY_TARGET; page++) {
-        if (deadline - now() < 12_000) { summary.partial = true; break; }
+        if (deadline - now() < 12_000) { summary.partial = true; summary.nextQuery = queryIndex; break; }
         let found: ReturnType<typeof parseProductQuery>;
         try {
           const run = (lang: string) => api.call("aliexpress.affiliate.product.query", {

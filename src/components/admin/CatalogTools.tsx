@@ -59,6 +59,7 @@ export function CatalogTools() {
   const [cleaning, setCleaning] = useState(false);
   const [cleanup, setCleanup] = useState<CleanupSummary | null>(null);
   const [importing, setImporting] = useState<EmptyPet | null>(null);
+  const [progress, setProgress] = useState("");
   const [imports, setImports] = useState<Partial<Record<EmptyPet, ImportSummary>>>({});
   const busy = cleaning || importing !== null;
   const refresh = () => queryClient.invalidateQueries({ queryKey: ["products"] });
@@ -81,13 +82,14 @@ export function CatalogTools() {
   const onImport = async (pet: EmptyPet) => {
     setImporting(pet);
     try {
-      const summary = await runCategoryImport(pet);
+      const summary = await runCategoryImport(pet, (done, total) => setProgress(`${done}/${total} שאילתות`));
       setImports((prev) => ({ ...prev, [pet]: summary }));
       toast.success(`יובאו ${summary.imported} מוצרים`);
     } catch (e) {
       toast.error(message(e));
     } finally {
       setImporting(null);
+      setProgress("");
       void refresh();
     }
   };
@@ -120,7 +122,7 @@ export function CatalogTools() {
             </button>
           ))}
         </div>
-        {importing && <p className="text-xs text-forest-500">שואב מוצרים, זה לוקח כדקה.</p>}
+        {importing && <p className="text-xs text-forest-500">שואב מוצרים, זה יכול לקחת כמה דקות. אל תסגרו את העמוד. {progress}</p>}
         {PETS.map((pet) => {
           const s = imports[pet.id];
           if (!s) return null;
@@ -132,7 +134,7 @@ export function CatalogTools() {
               )}
               <p className="text-xs text-forest-500">
                 נמצאו {s.found}; נפסלו בגלל איכות {s.lowQuality}; כפילויות {s.duplicates}{s.failedQueries > 0 ? `; ${s.failedQueries} שאילתות נכשלו` : ""}.
-                {s.partial && " הפעולה נעצרה מוקדם בגלל מגבלת זמן, הריצו שוב."}
+                {s.partial && " הפעולה נעצרה לפני סיום כל השאילתות, הריצו שוב להמשך."}
               </p>
               {s.imported === 0 && <p className="text-xs text-warning-700">לא יובאו מוצרים. ייתכן שאין תוצאות שעומדות בסף האיכות, או שכבר יובאו.</p>}
             </div>

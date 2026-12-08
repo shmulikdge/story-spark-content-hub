@@ -260,7 +260,9 @@ export function parseInput(body: Record<string, unknown>) {
   if (action === "import_empty") {
     const raw = body["pets"] === undefined ? [...EMPTY_PETS] : body["pets"];
     if (!Array.isArray(raw) || !raw.length || raw.some((p) => !(EMPTY_PETS as readonly unknown[]).includes(p))) throw new Error("INVALID_INPUT");
-    return { action: "import_empty" as const, pets: [...new Set(raw)] as EmptyPet[] };
+    const from = body["from"] === undefined ? 0 : Number(body["from"]);
+    if (!Number.isInteger(from) || from < 0 || from > 100) throw new Error("INVALID_INPUT");
+    return { action: "import_empty" as const, pets: [...new Set(raw)] as EmptyPet[], from };
   }
   if (action === "query") {
     const keywords = typeof body["keywords"] === "string" ? body["keywords"].trim() : "";

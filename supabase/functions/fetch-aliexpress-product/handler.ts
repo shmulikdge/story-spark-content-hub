@@ -69,7 +69,7 @@ export function createHandler(deps: Dependencies) {
         const db = deps.db(authorization);
         body = input.action === "cleanup"
           ? { summary: await runCleanup(db, api) }
-          : { summaries: await runImport(db, api, input.pets) };
+          : { summaries: await runImport(db, api, input.pets, { from: input.from }) };
         return reply(200, body);
       }
       if (input.action === "query") {
