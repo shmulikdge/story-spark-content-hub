@@ -25,6 +25,11 @@ describe("AliExpress security and parsing", () => {
     await expect(resolveProductId("https://a.aliexpress.com/_test", fetchImpl)).rejects.toThrow();
     expect(fetchImpl).toHaveBeenCalledTimes(1);
   });
+  it("validates bounded AI analysis batches and cursor input", () => {
+    expect(parseInput({ action: "analyze_attributes", category: "beds", limit: 3 })).toEqual({ action: "analyze_attributes", category: "beds", limit: 3, after: null });
+    expect(() => parseInput({ action: "analyze_attributes", limit: 5 })).toThrow();
+    expect(() => parseInput({ action: "analyze_attributes", after: "not-a-uuid" })).toThrow();
+  });
   it("validates query length and bounded integer pagination", () => {
     expect(parseInput({ action: "query", keywords: "dog bed" })).toEqual({ action: "query", keywords: "dog bed", page: 1 });
     for (const page of [0, 21, 1.5]) expect(() => parseInput({ action: "query", keywords: "dog bed", page })).toThrow();
@@ -53,6 +58,12 @@ describe("AliExpress handler access rules", () => {
   it("rejects imports by non-admin signed-in callers", async () => {
     const handler = createHandler({ env, isAdmin: async () => false });
     expect((await handler(request({ input: id }, "Bearer fixture-token"))).status).toBe(403);
+  });
+  it("keeps AI image analysis admin-only and does not require AliExpress credentials", async () => {
+    const analyzeImage = vi.fn();
+    const denied = createHandler({ env: () => undefined, isAdmin: async () => false, analyzeImage });
+    expect((await denied(request({ action: "analyze_attributes" }, "Bearer fixture-token"))).status).toBe(403);
+    expect(analyzeImage).not.toHaveBeenCalled();
   });
   it("supports an optional tracking secret using the server configured default", async () => {
     const fetchImpl = vi.fn(async (_url: unknown, init?: RequestInit) => {

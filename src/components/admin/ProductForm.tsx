@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { AdminModal, Field } from "@/components/admin/ui";
 import { CATEGORIES, COLORS, PETS, type PetId } from "@/data/taxonomy";
+import { MATERIALS, SHAPES } from "@/lib/attributes";
 import { safeHttpsUrl } from "@/lib/format";
 import type { ProductDraft } from "@/types/product";
 
@@ -17,6 +18,8 @@ export const emptyProduct = (): ProductDraft => ({
   subcategory: "beds",
   petTypes: ["dogs"],
   colors: [],
+  shapes: [],
+  materials: [],
   originalTitle: null,
 });
 
@@ -115,6 +118,26 @@ export function ProductForm({ initial, saving, onSave, onClose }: Props) {
               <label key={c.id} className="flex items-center gap-1 text-sm">
                 <input type="checkbox" checked={d.colors.includes(c.id)} onChange={() => set("colors", toggle(d.colors, c.id))} />
                 {c.label}
+              </label>
+            ))}
+          </div>
+        </Field>
+        <Field label="צורה" hint="משמש לסינון בחנות">
+          <div className="flex flex-wrap gap-2">
+            {SHAPES.map((s) => (
+              <label key={s.id} className="flex items-center gap-1 text-sm">
+                <input type="checkbox" checked={d.shapes.includes(s.id)} onChange={() => set("shapes", toggle(d.shapes, s.id))} />
+                {s.label}
+              </label>
+            ))}
+          </div>
+        </Field>
+        <Field label="חומר" hint="אפשר לבחור כמה חומרים">
+          <div className="flex flex-wrap gap-2">
+            {MATERIALS.map((m) => (
+              <label key={m.id} className="flex items-center gap-1 text-sm">
+                <input type="checkbox" checked={d.materials.includes(m.id)} onChange={() => set("materials", toggle(d.materials, m.id))} />
+                {m.label}
               </label>
             ))}
           </div>

@@ -1,5 +1,6 @@
 import { AliExpressError, callAliExpress, parseInput, parseProductDetail, parseProductQuery, parsePromotionLink, parsePromotionLinks, resolveProductId } from "./aliexpress.ts";
 import { MaintenanceError, runCleanup, runImport, type Api, type Db } from "./maintenance.ts";
+import { runAttributeAnalysis, type AnalyzeImage } from "./attribute-analysis.ts";
 
 /** ברירת המחדל כשלא הוגדר סוד ALIEXPRESS_TRACKING_ID בסביבה. */
 export const DEFAULT_TRACKING_ID = "petboutique";
@@ -9,6 +10,7 @@ type Dependencies = {
   isAdmin: (authorization: string) => Promise<boolean>;
   /** לקוח DB שפועל בהרשאות המנהל המחובר (RLS), לפעולות התחזוקה. */
   db?: (authorization: string) => Db;
+  analyzeImage?: AnalyzeImage;
   fetchImpl?: typeof fetch;
 };
 
@@ -40,13 +42,27 @@ export function createHandler(deps: Dependencies) {
       return reply(400, { error: "הזינו קישור או מזהה מוצר תקין, או חיפוש באורך 2–120 תווים", code: "INVALID_INPUT" });
     }
     // Public actions only return product DTOs; importing and catalog maintenance remain admin-only.
-    const adminOnly = input.action === "import" || input.action === "cleanup" || input.action === "import_empty";
+    const adminOnly = input.action === "import" || input.action === "cleanup" || input.action === "import_empty" || input.action === "analyze_attributes";
     if (adminOnly) {
       const authorization = req.headers.get("authorization");
       if (!authorization || !/^Bearer\s+\S+$/i.test(authorization)) return reply(401, { error: "נדרשת התחברות" });
       try {
         if (!(await deps.isAdmin(authorization))) return reply(403, { error: "אין הרשאת מנהל" });
       } catch { return reply(401, { error: "נדרשת התחברות" }); }
+    }
+    if (input.action === "analyze_attributes") {
+      if (!deps.db || !deps.analyzeImage) return reply(503, { error: "ניתוח המאפיינים עדיין לא הוגדר", code: "NOT_CONFIGURED" });
+      try {
+        const summary = await runAttributeAnalysis(deps.db(req.headers.get("authorization")!), deps.analyzeImage, input);
+        return reply(200, { summary });
+      } catch (error) {
+        if (error instanceof MaintenanceError) {
+          console.error("Attribute analysis database failed", error.code);
+          return reply(500, { code: error.code, error: error.code === "DB_BLOCKED" ? "השמירה נחסמה. ודאו שאתם מחוברים כמנהל" : "שמירת המאפיינים נכשלה. נסו שוב" });
+        }
+        console.error("Attribute analysis failed", error instanceof Error ? error.name : "Unknown");
+        return reply(502, { error: "ניתוח המאפיינים נכשל. המוצרים שהושלמו נשמרו" });
+      }
     }
     const appKey = deps.env("ALIEXPRESS_APP_KEY");
     const appSecret = deps.env("ALIEXPRESS_APP_SECRET");

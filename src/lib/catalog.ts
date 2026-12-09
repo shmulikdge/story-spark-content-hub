@@ -1,4 +1,5 @@
 import { COLORS, PETS, categoriesForPet, getCategory, getSubcategory, type PetId } from "@/data/taxonomy";
+import { getMaterial, getShape } from "@/lib/attributes";
 import type { Product } from "@/types/product";
 
 export type SortKey = "newest" | "price-asc" | "price-desc" | "rating";
@@ -12,6 +13,8 @@ export interface ShopSearch {
   min?: number;
   max?: number;
   color?: string;
+  shape?: string;
+  material?: string;
   sale?: boolean;
   sort?: SortKey;
 }
@@ -35,6 +38,8 @@ export function parseShopSearch(raw: Record<string, unknown>): ShopSearch {
     min: num(raw["min"]),
     max: num(raw["max"]),
     color: COLORS.find((c) => c.id === raw["color"])?.id,
+    shape: getShape(text(raw["shape"]))?.id,
+    material: getMaterial(text(raw["material"]))?.id,
     sale: raw["sale"] === true || raw["sale"] === "true" ? true : undefined,
     sort: SORTS.find((s) => s === raw["sort"]),
   };
@@ -66,6 +71,8 @@ export function filterProducts(products: Product[], s: ShopSearch): Product[] {
     if (s.category && p.category !== s.category) return false;
     if (s.sub && p.subcategory !== s.sub) return false;
     if (s.color && !p.colors.includes(s.color)) return false;
+    if (s.shape && !p.shapes.includes(s.shape)) return false;
+    if (s.material && !p.materials.includes(s.material)) return false;
     if (s.sale && !(p.originalPrice !== null && p.price !== null && p.originalPrice > p.price)) return false;
     if (s.min !== undefined && (p.price === null || p.price < s.min)) return false;
     if (s.max !== undefined && (p.price === null || p.price > s.max)) return false;

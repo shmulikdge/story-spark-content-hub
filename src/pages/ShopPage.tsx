@@ -35,13 +35,13 @@ export function ShopPage({ search, onSearchChange }: Props) {
   const title = [sub?.label ?? category?.label ?? "כל המוצרים", pet && `ל${pet.label}`]
     .filter(Boolean)
     .join(" ");
-  const filtered = !!(search.q || search.min !== undefined || search.max !== undefined || search.color || search.sale);
+  const filtered = !!(search.q || search.min !== undefined || search.max !== undefined || search.color || search.shape || search.material || search.sale);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 lg:pt-28 pb-10 space-y-4">
       <PetTabs products={products} active={search.pet} />
       <CategoryNav tree={categoryTree(products, search.pet)} search={search} onChange={onChange} />
-      <FilterBar products={forPet(products, search.pet)} search={search} onChange={onChange} />
+      <FilterBar products={products} search={search} onChange={onChange} />
 
       <div className="flex flex-wrap items-center gap-3">
         <button
@@ -58,7 +58,7 @@ export function ShopPage({ search, onSearchChange }: Props) {
       {liveRequest && (
         <section aria-label="תוצאות AliExpress" className="space-y-4">
           <h2 className="font-display text-xl font-bold text-forest-800">תוצאות מתוכנית השותפים של AliExpress</h2>
-          <p className="text-xs text-forest-500">תוצאות חיות לפי מילות החיפוש, בנפרד מהקטלוג. מסנני מחיר, צבע ומבצע חלים על הקטלוג בלבד.</p>
+          <p className="text-xs text-forest-500">תוצאות חיות לפי מילות החיפוש, בנפרד מהקטלוג. מסנני מחיר, צבע, צורה, חומר ומבצע חלים על הקטלוג בלבד.</p>
           {live.isFetching ? <p role="status" className="text-sm text-forest-500">מחפש ב-AliExpress...</p> : live.isError ? (
             <div className="space-y-3">
               <p role="alert" className="text-sm text-error-600">{live.error.message}</p>
@@ -99,7 +99,7 @@ export function ShopPage({ search, onSearchChange }: Props) {
               : "לא נמצאו מוצרים שמתאימים לסינון."}
           </p>
           {(filtered || category) && (
-            <button onClick={() => onChange({ category: undefined, sub: undefined, q: undefined, min: undefined, max: undefined, color: undefined, sale: undefined })} className="btn-outline text-sm">
+            <button onClick={() => onChange({ category: undefined, sub: undefined, q: undefined, min: undefined, max: undefined, color: undefined, shape: undefined, material: undefined, sale: undefined })} className="btn-outline text-sm">
               ניקוי הסינון
             </button>
           )}

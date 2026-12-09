@@ -15,6 +15,9 @@ export interface Product {
   subcategory: string;
   petTypes: PetId[];
   colors: string[];
+  /** מאפיינים להסקה מטקסט, עריכה ידנית או ניתוח תמונה ב-AI. */
+  shapes: string[];
+  materials: string[];
   originalTitle: string | null;
   createdAt: string;
   /** false = הוסתר כי אינו זמין יותר ב-AliExpress. מוצג רק למנהל. */

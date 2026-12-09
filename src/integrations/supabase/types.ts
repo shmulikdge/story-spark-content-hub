@@ -76,17 +76,20 @@ export type Database = {
         Row: {
           affiliate_link: string
           aliexpress_product_id: string | null
+          attributes_analyzed_at: string | null
           category: string
           colors: string[]
           created_at: string
           description: string | null
           id: string
           image_url: string | null
+          materials: string[]
           original_price: number | null
           original_title: string | null
           pet_types: string[]
           price: number | null
           rating: number | null
+          shapes: string[]
           subcategory: string
           title: string
           updated_at: string
@@ -95,17 +98,20 @@ export type Database = {
         Insert: {
           affiliate_link: string
           aliexpress_product_id?: string | null
+          attributes_analyzed_at?: string | null
           category: string
           colors?: string[]
           created_at?: string
           description?: string | null
           id?: string
           image_url?: string | null
+          materials?: string[]
           original_price?: number | null
           original_title?: string | null
           pet_types?: string[]
           price?: number | null
           rating?: number | null
+          shapes?: string[]
           subcategory: string
           title: string
           updated_at?: string
@@ -113,17 +119,20 @@ export type Database = {
         Update: {
           affiliate_link?: string
           aliexpress_product_id?: string | null
+          attributes_analyzed_at?: string | null
           category?: string
           colors?: string[]
           created_at?: string
           description?: string | null
           id?: string
           image_url?: string | null
+          materials?: string[]
           original_price?: number | null
           original_title?: string | null
           pet_types?: string[]
           price?: number | null
           rating?: number | null
+          shapes?: string[]
           subcategory?: string
           title?: string
           updated_at?: string

@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Loader2, PackagePlus, RefreshCw } from "lucide-react";
+import { Loader2, PackagePlus, RefreshCw, ScanSearch } from "lucide-react";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/admin/ui";
 import {
   runCatalogCleanup,
   runCategoryImport,
+  runAttributeAnalysis,
   type CleanupSummary,
   type EmptyPet,
   type ImportSummary,
@@ -61,7 +62,9 @@ export function CatalogTools() {
   const [importing, setImporting] = useState<EmptyPet | null>(null);
   const [progress, setProgress] = useState("");
   const [imports, setImports] = useState<Partial<Record<EmptyPet, ImportSummary>>>({});
-  const busy = cleaning || importing !== null;
+  const [analyzing, setAnalyzing] = useState(false);
+  const [analysis, setAnalysis] = useState<{ analyzed: number; processed: number; failed: number; withoutImage: number; stopped: boolean; complete: boolean } | null>(null);
+  const busy = cleaning || importing !== null || analyzing;
   const refresh = () => queryClient.invalidateQueries({ queryKey: ["products"] });
 
   const onCleanup = async () => {
@@ -75,6 +78,23 @@ export function CatalogTools() {
       toast.error(message(e));
     } finally {
       setCleaning(false);
+      void refresh();
+    }
+  };
+
+  const onAnalyze = async () => {
+    setAnalyzing(true);
+    setAnalysis(null);
+    try {
+      const result = await runAttributeAnalysis((analyzed, processed) => setProgress(`${processed} מוצרים עובדו, ${analyzed} נותחו בתמונה`));
+      setAnalysis(result);
+      if (result.stopped) toast.error("ניתוח ה-AI נעצר. המוצרים שהושלמו נשמרו; אפשר לנסות שוב מאוחר יותר");
+      else toast.success(`נותחו ${result.analyzed} מוצרים ב-AI`);
+    } catch (e) {
+      toast.error(message(e));
+    } finally {
+      setAnalyzing(false);
+      setProgress("");
       void refresh();
     }
   };
@@ -106,6 +126,24 @@ export function CatalogTools() {
         </button>
         {cleaning && <p className="text-xs text-forest-500">הבדיקה מול AliExpress עשויה לקחת עד כדקה וחצי. אל תסגרו את העמוד.</p>}
         {cleanup && <CleanupResult s={cleanup} />}
+      </div>
+
+      <hr className="border-cream-200" />
+
+      <div className="space-y-3">
+        <h2 className="font-semibold text-forest-800 flex items-center gap-2"><ScanSearch size={18} aria-hidden /> השלמת צבע, צורה וחומר ב-AI</h2>
+        <p className="text-xs text-forest-500">מנתח את תמונות המוצרים שעדיין לא נותחו ומשלים את המאפיינים לסינון. מידע מפורש בכותרת נשמר גם בלי תמונה. הזיהוי אינו מושלם, במיוחד בחומרים, ואפשר לתקן אותו בעריכת המוצר.</p>
+        <button onClick={() => void onAnalyze()} disabled={busy} className="btn-outline text-sm disabled:opacity-60">
+          {analyzing ? <Loader2 className="w-4 h-4 animate-spin" /> : <ScanSearch className="w-4 h-4" />} ניתוח מוצרים חדשים בתמונות
+        </button>
+        {analyzing && <p className="text-xs text-forest-500" role="status">מנתח תמונות באצוות קטנות. אל תסגרו את העמוד. {progress}</p>}
+        {analysis && (
+          <div role="status" className="text-sm text-forest-700 space-y-1">
+            <p>נותחו בתמונה: {analysis.analyzed} · עודכנו: {analysis.processed - analysis.failed} · ללא תמונה: {analysis.withoutImage}</p>
+            {analysis.stopped && <p className="text-warning-700">הריצה נעצרה אחרי שגיאת AI. לא בוצעו ניסיונות חוזרים אוטומטית.</p>}
+            {!analysis.complete && !analysis.stopped && <p className="text-warning-700">נותרו מוצרים לניתוח. הריצו שוב כדי להמשיך.</p>}
+          </div>
+        )}
       </div>
 
       <hr className="border-cream-200" />

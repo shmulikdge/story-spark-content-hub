@@ -1,7 +1,8 @@
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import type { PetId } from "@/data/taxonomy";
-import { colorFromName, type ColorVariant } from "@/lib/colors";
+import { colorFromName, mergeColors, type ColorVariant } from "@/lib/colors";
+import { inferAttributes, mergeAttributeIds } from "@/lib/attributes";
 import type { Product, ProductDraft } from "@/types/product";
 
 const PAGE_SIZE = 1000; // המגבלה של Supabase לבקשה אחת
@@ -18,6 +19,8 @@ function parseVariants(value: unknown): ColorVariant[] {
 }
 
 function fromRow(row: Tables<"products"> & { is_active?: boolean; color_variants?: unknown }): Product {
+  const variants = parseVariants(row.color_variants);
+  const inferred = inferAttributes(row.original_title, row.title, row.description);
   return {
     id: row.id,
     aliexpressProductId: row.aliexpress_product_id,
@@ -31,12 +34,14 @@ function fromRow(row: Tables<"products"> & { is_active?: boolean; color_variants
     category: row.category,
     subcategory: row.subcategory,
     petTypes: (row.pet_types ?? []) as PetId[],
-    colors: row.colors ?? [],
+    colors: mergeColors(row.colors ?? [], variants, row.original_title, row.title, row.description),
+    shapes: mergeAttributeIds(row.shapes, inferred.shapes),
+    materials: mergeAttributeIds(row.materials, inferred.materials),
     originalTitle: row.original_title,
     createdAt: row.created_at,
     // לפני שהמיגרציה רצה העמודות לא קיימות, ולכן ברירות מחדל
     isActive: row.is_active ?? true,
-    colorVariants: parseVariants(row.color_variants),
+    colorVariants: variants,
   };
 }
 
@@ -69,6 +74,8 @@ export async function saveProduct(draft: ProductDraft): Promise<void> {
     subcategory: draft.subcategory,
     pet_types: draft.petTypes,
     colors: draft.colors,
+    shapes: draft.shapes,
+    materials: draft.materials,
     original_title: draft.originalTitle,
   };
   const query = draft.id

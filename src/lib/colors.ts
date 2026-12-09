@@ -7,7 +7,7 @@ export type ColorId =
   | "blue" | "green" | "red" | "pink" | "yellow" | "purple" | "orange";
 
 /** הצבעים שמוצגים בבורר הצבעים בקטלוג, לפי הסדר. */
-export const FILTER_COLOR_IDS: ColorId[] = ["black", "white", "gray", "brown", "blue", "red", "green", "pink"];
+export const FILTER_COLOR_IDS: ColorId[] = ["black", "white", "gray", "brown", "beige", "blue", "red", "green", "pink", "yellow", "purple", "orange"];
 
 const WORDS: Record<ColorId, string[]> = {
   black: ["black", "jet", "onyx", "שחור", "שחורה", "שחורים"],

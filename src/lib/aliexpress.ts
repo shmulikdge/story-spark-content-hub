@@ -1,5 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import { mergeColors, type ColorVariant } from "@/lib/colors";
+import { inferAttributes } from "@/lib/attributes";
 import type { Product } from "@/types/product";
 
 export interface AffiliateProduct {
@@ -16,7 +17,7 @@ export interface AffiliateProduct {
 export function affiliateProduct(p: AffiliateProduct): Product {
   return {
     ...p, id: `ae-${p.aliexpressProductId}`, originalTitle: p.title, description: "", category: "", subcategory: "", petTypes: [],
-    colors: mergeColors([], p.colorVariants ?? [], p.title), createdAt: "", isActive: true, colorVariants: p.colorVariants ?? [],
+    colors: mergeColors([], p.colorVariants ?? [], p.title), ...inferAttributes(p.title), createdAt: "", isActive: true, colorVariants: p.colorVariants ?? [],
   };
 }
 
@@ -84,6 +85,31 @@ export interface ImportSummary {
 export async function runCatalogCleanup() {
   const { summary } = await invokeAliExpress<{ summary: CleanupSummary }>({ action: "cleanup" });
   return summary;
+}
+
+export interface AttributeSummary {
+  processed: number;
+  updated: number;
+  analyzed: number;
+  failed: number;
+  withoutImage: number;
+  stopped: boolean;
+  nextAfter: string | null;
+  hasMore: boolean;
+}
+
+/** ניתוח באצוות קטנות. כשל עוצר את הלולאה; לא מבצעים ניסיון AI חוזר אוטומטית. */
+export async function runAttributeAnalysis(onProgress?: (analyzed: number, processed: number) => void, category?: string) {
+  const total = { processed: 0, updated: 0, analyzed: 0, failed: 0, withoutImage: 0 };
+  let after: string | null = null;
+  for (let call = 0; call < 60; call++) {
+    const { summary }: { summary: AttributeSummary } = await invokeAliExpress<{ summary: AttributeSummary }>({ action: "analyze_attributes", after, category, limit: 3 });
+    for (const key of Object.keys(total) as Array<keyof typeof total>) total[key] += summary[key];
+    onProgress?.(total.analyzed, total.processed);
+    if (summary.stopped || !summary.hasMore || !summary.nextAfter) return { ...total, stopped: summary.stopped, complete: !summary.hasMore };
+    after = summary.nextAfter;
+  }
+  return { ...total, stopped: false, complete: false };
 }
 
 /** ייבוא חיה אחת. אם הקריאה נעצרה מוקדם בגלל זמן, ממשיכים אוטומטית מהשאילתה הבאה ומאחדים את הסיכום. */

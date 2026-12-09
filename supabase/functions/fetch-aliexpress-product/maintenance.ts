@@ -11,6 +11,7 @@ import {
   type ImportedProduct,
 } from "./aliexpress.ts";
 import { mergeColors, type ColorVariant } from "./colors.ts";
+import { inferAttributes } from "./attributes.ts";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type Db = { from: (table: string) => any };
@@ -595,6 +596,7 @@ export async function runImport(
             subcategory,
             pet_types: [pet],
             colors: mergeColors([], colorVariants, product.title),
+            ...inferAttributes(product.title, title),
             ...(extras ? { is_active: true, last_checked_at: isoNow, color_variants: colorVariants } : {}),
           }];
         });

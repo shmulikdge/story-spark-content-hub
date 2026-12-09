@@ -12,3 +12,4 @@
 - Maintain `fetch-aliexpress-product` as the existing AliExpress Edge Function; its handler owns signing, credentials, and provider calls so no secrets reach client bundles.
 - Public AliExpress query/detail actions return product DTOs only; the default import action verifies the session and database admin role in the handler.
 - Keep saved catalog products separate from live affiliate search results; provider results use `ae-<product-id>` detail paths and never invent catalog taxonomy or overwrite saved products.
+- Product color/shape/material filtering combines explicit text rules, manual admin edits and admin-triggered AI image analysis; AI calls run only in the existing server function and never on page load.

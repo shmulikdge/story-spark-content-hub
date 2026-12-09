@@ -255,8 +255,15 @@ export type EmptyPet = (typeof EMPTY_PETS)[number];
 
 export function parseInput(body: Record<string, unknown>) {
   const action = body["action"] ?? "import";
-  if (!["import", "detail", "query", "cleanup", "import_empty"].includes(String(action))) throw new Error("INVALID_INPUT");
+  if (!["import", "detail", "query", "cleanup", "import_empty", "analyze_attributes"].includes(String(action))) throw new Error("INVALID_INPUT");
   if (action === "cleanup") return { action: "cleanup" as const };
+  if (action === "analyze_attributes") {
+    const after = body["after"] === undefined || body["after"] === null ? null : String(body["after"]);
+    const category = body["category"] === undefined || body["category"] === null ? null : String(body["category"]);
+    const limit = body["limit"] === undefined ? 3 : Number(body["limit"]);
+    if ((after !== null && !/^[0-9a-f-]{36}$/i.test(after)) || (category !== null && !/^[a-z-]{2,40}$/.test(category)) || !Number.isInteger(limit) || limit < 1 || limit > 4) throw new Error("INVALID_INPUT");
+    return { action: "analyze_attributes" as const, after, category, limit };
+  }
   if (action === "import_empty") {
     const raw = body["pets"] === undefined ? [...EMPTY_PETS] : body["pets"];
     if (!Array.isArray(raw) || !raw.length || raw.some((p) => !(EMPTY_PETS as readonly unknown[]).includes(p))) throw new Error("INVALID_INPUT");
