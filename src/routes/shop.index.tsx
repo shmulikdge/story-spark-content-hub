@@ -7,7 +7,11 @@ export const Route = createFileRoute("/shop/")({
   head: () => ({
     meta: [
       { title: "חנות — פטבוטיק" },
-      { name: "description", content: "מוצרים לכלבים, חתולים, מכרסמים, דגים ותוכים, לפי קטגוריה ומחיר." },
+      { name: "description", content: "מוצרים לכלבים, חתולים, מכרסמים, דגים ותוכים, לפי קטגוריה, מחיר, צבע, צורה וחומר." },
+      { property: "og:title", content: "חנות — פטבוטיק" },
+      { property: "og:description", content: "מוצרים לחיות מחמד לפי קטגוריה, מחיר, צבע, צורה וחומר." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: ShopRoute,
