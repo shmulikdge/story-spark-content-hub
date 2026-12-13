@@ -121,6 +121,14 @@ export function ProductSearchImport() {
         <select aria-label="תת-קטגוריה" value={subcategory} onChange={(e) => setSubcategory(e.target.value)} className="input-field w-auto">
           {subs.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
         </select>
+        <button
+          type="button"
+          disabled={!results.length}
+          onClick={() => setSelected(Object.fromEntries(results.filter((p) => !known.has(p.aliexpressProductId)).map((p) => [p.id, selected[p.id] ?? p.title])))}
+          className="btn-outline text-sm disabled:opacity-60"
+        >
+          בחירת הכל
+        </button>
         <button type="button" onClick={importSelected} disabled={!count || importing} className="btn-primary text-sm disabled:opacity-60 ms-auto">
           {importing && <Loader2 className="w-4 h-4 animate-spin" />} ייבוא {count ? `${count} נבחרים` : "נבחרים"}
         </button>
