@@ -1,3 +1,4 @@
+import { LanguageSwitcher } from './LanguageSwitcher';
 import { useState, useEffect, useRef } from 'react';
 import {
   Menu, X, Search, ChevronDown, Dog, Home as HomeIcon,
@@ -120,6 +121,7 @@ export function Header({ currentPage, onNavigate }: HeaderProps) {
 
             {/* Right actions */}
             <div className="flex items-center gap-1 sm:gap-2">
+              <LanguageSwitcher />
               <button
                 onClick={() => handleNav('shop')}
                 className="p-2 rounded-full text-forest-600 hover:bg-forest-50 transition-colors"

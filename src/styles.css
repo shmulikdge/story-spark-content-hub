@@ -255,3 +255,9 @@ body {
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 .gradient-text { @apply bg-gradient-to-r from-forest-600 to-terra-500 bg-clip-text text-transparent; }
 .mask-fade-b { mask-image: linear-gradient(to bottom, black 80%, transparent 100%); -webkit-mask-image: linear-gradient(to bottom, black 80%, transparent 100%); }
+
+/* Google Website Translator: הסתרת הבאנר שלו */
+iframe.goog-te-banner-frame, .goog-te-banner-frame.skiptranslate { display: none !important; }
+body { top: 0 !important; }
+.goog-tooltip, .goog-tooltip:hover { display: none !important; }
+.goog-text-highlight { background: none !important; box-shadow: none !important; }

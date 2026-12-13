@@ -16,6 +16,8 @@ export interface Article {
   content: ArticleSection[];
   /** קישורים לקטגוריות בחנות שקשורות למאמר (מוצגים בסוף המאמר). */
   shopLinks?: ArticleShopLink[];
+  /** תת-קטגוריה של מאמרים בתוך החיה, למשל "אילוף והתנהגות". */
+  topic?: string;
   /** כיסוי מאויר (אימוג'י על רקע צבעוני) במקום תמונה. אם חסר, משתמשים ב-image. */
   cover?: { emoji: string; hue: number };
 }

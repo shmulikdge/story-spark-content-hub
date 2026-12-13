@@ -15,7 +15,10 @@ export function ArticlesPage({ onNavigate }: ArticlesPageProps) {
   const { t, lang, dir } = useLang();
   const Back = dir === 'rtl' ? ChevronLeft : ChevronLeft;
   const [pet, setPet] = useState<string>('all');
-  const shown = pet === 'all' ? articles : articles.filter((a) => a.category === pet);
+  const [topic, setTopic] = useState<string>('all');
+  const inPet = pet === 'all' ? articles : articles.filter((a) => a.category === pet);
+  const topics = [...new Set(inPet.map((a) => a.topic).filter((x): x is string => !!x))];
+  const shown = topic === 'all' ? inPet : inPet.filter((a) => a.topic === topic);
   const petsWithArticles = PETS.filter((p) => articles.some((a) => a.category === p.id));
 
   return (
@@ -35,13 +38,28 @@ export function ArticlesPage({ onNavigate }: ArticlesPageProps) {
               key={p.id}
               role="tab"
               aria-selected={pet === p.id}
-              onClick={() => setPet(p.id)}
+              onClick={() => { setPet(p.id); setTopic('all'); }}
               className={`px-4 py-2 rounded-full text-sm font-semibold border transition-colors ${pet === p.id ? 'bg-forest-700 text-white border-forest-700' : 'bg-white text-forest-600 border-cream-200 hover:border-forest-400'}`}
             >
               {p.emoji} {p.label}
             </button>
           ))}
         </div>
+        {topics.length > 0 && (
+          <div className="flex flex-wrap gap-2 mb-8 -mt-4" role="tablist" aria-label="סינון לפי נושא">
+            {['all', ...topics].map((tp) => (
+              <button
+                key={tp}
+                role="tab"
+                aria-selected={topic === tp}
+                onClick={() => setTopic(tp)}
+                className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors ${topic === tp ? 'bg-terra-500 text-white border-terra-500' : 'bg-white text-forest-500 border-cream-200 hover:border-terra-400'}`}
+              >
+                {tp === 'all' ? 'כל הנושאים' : tp}
+              </button>
+            ))}
+          </div>
+        )}
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
           {shown.map((article, i) => (
             <button
