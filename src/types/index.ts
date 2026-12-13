@@ -14,6 +14,15 @@ export interface Article {
   category: string;
   image: string;
   content: ArticleSection[];
+  /** קישורים לקטגוריות בחנות שקשורות למאמר (מוצגים בסוף המאמר). */
+  shopLinks?: ArticleShopLink[];
+}
+
+export interface ArticleShopLink {
+  label: string;
+  pet: string;
+  category: string;
+  sub?: string;
 }
 
 export interface ArticleSection {

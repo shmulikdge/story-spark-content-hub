@@ -1,4 +1,5 @@
 import type { Article } from '@/types';
+import { dogArticles } from './dogArticles';
 
 export const articles: Article[] = [
   {
@@ -136,6 +137,7 @@ export const articles: Article[] = [
       },
     ],
   },
+  ...dogArticles,
 ];
 
 export function getArticleById(id: string): Article | undefined {

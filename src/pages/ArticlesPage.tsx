@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router';
 import { ChevronLeft, Clock, User, Calendar, Sparkles } from 'lucide-react';
 import { useLang } from '@/i18n/LanguageContext';
 import { articles } from '@/data/articles';
@@ -116,11 +117,30 @@ export function ArticleDetailPage({ articleId, onBack, onNavigate }: ArticleDeta
                   </div>
                 )}
                 <h2 className="font-display text-xl md:text-2xl font-semibold text-forest-800 mb-3">{heading}</h2>
-                <p className="text-forest-700 leading-relaxed">{body}</p>
+                <p className="text-forest-700 leading-relaxed whitespace-pre-line">{body}</p>
               </section>
             );
           })}
         </div>
+
+        {/* ציוד קשור בחנות */}
+        {article.shopLinks && article.shopLinks.length > 0 && (
+          <div className="mt-10 rounded-2xl bg-cream-50 border border-cream-200 p-5">
+            <h3 className="font-display text-lg font-semibold text-forest-800 mb-3">ציוד שקשור למאמר</h3>
+            <div className="flex flex-wrap gap-2">
+              {article.shopLinks.map((l) => (
+                <Link
+                  key={`${l.category}-${l.sub ?? ''}-${l.label}`}
+                  to="/shop"
+                  search={{ pet: l.pet as 'dogs', category: l.category, ...(l.sub ? { sub: l.sub } : {}) }}
+                  className="btn-outline text-sm py-2"
+                >
+                  {l.label}
+                </Link>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* Share */}
         <div className="mt-10 pt-8 border-t border-cream-200 flex items-center justify-between">
