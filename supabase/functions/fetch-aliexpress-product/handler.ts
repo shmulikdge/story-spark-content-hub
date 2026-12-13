@@ -1,4 +1,4 @@
-import { AliExpressError, callAliExpress, parseInput, parseProductDetail, parseProductQuery, parsePromotionLink, parsePromotionLinks, resolveProductId } from "./aliexpress.ts";
+import { AliExpressError, callAliExpress, parseInput, parseProductDetail, parseProductQuery, parsePromotionLink, translateToHebrew, parsePromotionLinks, resolveProductId } from "./aliexpress.ts";
 import { MaintenanceError, runCleanup, runImport, type Api, type Db } from "./maintenance.ts";
 import { runAttributeAnalysis, type AnalyzeImage } from "./attribute-analysis.ts";
 
@@ -99,7 +99,10 @@ export function createHandler(deps: Dependencies) {
           const affiliateLink = links.get(p.aliexpressProductId);
           return affiliateLink ? [{ ...p, affiliateLink }] : [];
         });
-        body = { products, total: found.total, page: input.page, hasMore: found.products.length > 0 && input.page < 20 && input.page * 20 < found.total };
+        const shownProducts = input.lang === "HE"
+          ? await Promise.all(products.map(async (p) => ({ ...p, originalTitle: p.title, title: await translateToHebrew(p.title, fetchImpl) })))
+          : products;
+        body = { products: shownProducts, total: found.total, page: input.page, hasMore: found.products.length > 0 && input.page < 20 && input.page * 20 < found.total };
         if (found.products.length && !products.length) throw new AliExpressError("PROVIDER_ERROR");
       } else {
         const productId = await resolveProductId(input.input, fetchImpl);
@@ -108,7 +111,8 @@ export function createHandler(deps: Dependencies) {
           tracking_id: trackingId, promotion_link_type: "0", source_values: `https://www.aliexpress.com/item/${productId}.html`,
         }));
         if (!affiliateLink) throw new AliExpressError("PROVIDER_ERROR");
-        body = { product: { ...product, affiliateLink } };
+        const lang = (input as { lang?: string }).lang;
+        body = { product: { ...product, affiliateLink, ...(lang === "HE" ? { originalTitle: product.title, title: await translateToHebrew(product.title, fetchImpl) } : {}) } };
       }
       if (input.action === "query" || input.action === "detail") {
         if (cache.size >= 100) cache.delete(cache.keys().next().value!);

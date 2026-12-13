@@ -275,9 +275,26 @@ export function parseInput(body: Record<string, unknown>) {
     const keywords = typeof body["keywords"] === "string" ? body["keywords"].trim() : "";
     const page = body["page"] === undefined ? 1 : Number(body["page"]);
     if (keywords.length < 2 || keywords.length > 120 || !Number.isInteger(page) || page < 1 || page > 20) throw new Error("INVALID_INPUT");
-    return { action: "query" as const, keywords, page };
+    const lang = body["lang"] === "HE" ? "HE" : "EN";
+    return { action: "query" as const, keywords, page, lang: lang as "HE" | "EN" };
   }
   const input = typeof body["input"] === "string" ? body["input"].trim() : "";
   if (!input || input.length > 2000 || (action === "detail" && !/^\d{8,20}$/.test(input))) throw new Error("INVALID_INPUT");
-  return { action: action as "import" | "detail", input };
+  return { action: action as "import" | "detail", input, lang: (body["lang"] === "HE" ? "HE" : "EN") as "HE" | "EN" };
+}
+
+/** תרגום כותרת מוצר לעברית (נקודת הקצה הציבורית של Google Translate, ללא מפתח). נכשל בשקט ומחזיר את המקור. */
+export async function translateToHebrew(text: string, fetchImpl: typeof fetch = fetch): Promise<string> {
+  if (!text || /[\u0590-\u05FF]/.test(text)) return text;
+  try {
+    const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=iw&dt=t&q=${encodeURIComponent(text.slice(0, 300))}`;
+    const res = await fetchImpl(url, { signal: AbortSignal.timeout(4000) });
+    if (!res.ok) return text;
+    const data = (await res.json()) as unknown;
+    const parts = Array.isArray(data) && Array.isArray(data[0]) ? (data[0] as unknown[]) : [];
+    const out = parts.map((x) => (Array.isArray(x) && typeof x[0] === "string" ? x[0] : "")).join("").trim();
+    return out || text;
+  } catch {
+    return text;
+  }
 }

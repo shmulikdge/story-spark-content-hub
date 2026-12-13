@@ -13,11 +13,13 @@ export interface AffiliateProduct {
   affiliateLink: string;
   rating: number | null;
   colorVariants?: ColorVariant[];
+  /** הכותרת המקורית (באנגלית) כשהכותרת תורגמה לעברית. */
+  originalTitle?: string;
 }
 
 export function affiliateProduct(p: AffiliateProduct): Product {
   return {
-    ...p, id: `ae-${p.aliexpressProductId}`, originalTitle: p.title, description: "", category: "", subcategory: "", petTypes: [],
+    ...p, id: `ae-${p.aliexpressProductId}`, originalTitle: p.originalTitle ?? p.title, description: "", category: "", subcategory: "", petTypes: [],
     colors: mergeColors([], p.colorVariants ?? [], p.title), ...inferAttributes(p.title), createdAt: "", isActive: true, colorVariants: p.colorVariants ?? [],
   };
 }
@@ -42,12 +44,12 @@ export async function invokeAliExpress<T>(body: Record<string, unknown>): Promis
 
 export async function searchAliExpress(keywords: string, page = 1, opts: { raw?: boolean } = {}) {
   const intent = opts.raw ? { keywords, accepts: () => true } : interpretSearch(keywords);
-  const result = await invokeAliExpress<{ products: AffiliateProduct[]; hasMore: boolean; total: number }>({ action: "query", keywords: intent.keywords, page });
+  const result = await invokeAliExpress<{ products: AffiliateProduct[]; hasMore: boolean; total: number }>({ action: "query", keywords: intent.keywords, page, lang: "HE" });
   return { ...result, products: result.products.filter((p) => intent.accepts(p.title)).map(affiliateProduct) };
 }
 
 export async function getAliExpressProduct(id: string) {
-  const result = await invokeAliExpress<{ product: AffiliateProduct }>({ action: "detail", input: id });
+  const result = await invokeAliExpress<{ product: AffiliateProduct }>({ action: "detail", input: id, lang: "HE" });
   return affiliateProduct(result.product);
 }
 

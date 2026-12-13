@@ -138,7 +138,7 @@ export function ProductSearchImport() {
                     <img src={p.imageUrl} alt="" loading="lazy" className="w-full h-full object-cover" />
                     {(on || isKnown) && <span className="absolute top-1 start-1 rounded-full bg-forest-700 text-white text-xs px-2 py-0.5 flex items-center gap-1"><Check size={12} /> {isKnown ? "קיים באתר" : "נבחר"}</span>}
                   </div>
-                  <p dir="ltr" className="mt-2 line-clamp-2 text-xs text-forest-600">{p.title}</p>
+                  <p dir="auto" className="mt-2 line-clamp-2 text-xs text-forest-600">{p.title}</p>
                   <p className="font-semibold text-forest-800">{p.price != null ? formatPrice(p.price) : ""} {p.rating ? `· ★ ${p.rating}` : ""}</p>
                 </button>
                 {on && (
