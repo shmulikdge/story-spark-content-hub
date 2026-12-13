@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { CatalogTools } from "@/components/admin/CatalogTools";
+import { ProductSearchImport } from "@/components/admin/ProductSearchImport";
 import { ImportPanel } from "@/components/admin/ImportPanel";
 import { emptyProduct, ProductForm } from "@/components/admin/ProductForm";
 import { AddButton, AdminCard, AdminHeader, ConfirmDialog, EmptyState, LoadingState, RowActions } from "@/components/admin/ui";
@@ -54,6 +55,7 @@ function AdminProducts() {
         subtitle={`${products.filter((p) => p.isActive).length} מוצרים פעילים${products.some((p) => !p.isActive) ? `, ${products.filter((p) => !p.isActive).length} מוסתרים` : ""}`}
         action={<AddButton label="הוספה ידנית" onClick={() => setDraft(emptyProduct())} />}
       />
+      <ProductSearchImport />
       <ImportPanel onImported={setDraft} />
       <CatalogTools />
 

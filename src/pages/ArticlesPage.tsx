@@ -3,6 +3,9 @@ import { ChevronLeft, Clock, User, Calendar, Sparkles } from 'lucide-react';
 import { useLang } from '@/i18n/LanguageContext';
 import { articles } from '@/data/articles';
 import { StarRating } from '@/components/site/StarRating';
+import { ArticleCover } from '@/components/site/ArticleCover';
+import { PETS, getPet } from '@/data/taxonomy';
+import { useState } from 'react';
 
 interface ArticlesPageProps {
   onNavigate: (page: string) => void;
@@ -11,6 +14,9 @@ interface ArticlesPageProps {
 export function ArticlesPage({ onNavigate }: ArticlesPageProps) {
   const { t, lang, dir } = useLang();
   const Back = dir === 'rtl' ? ChevronLeft : ChevronLeft;
+  const [pet, setPet] = useState<string>('all');
+  const shown = pet === 'all' ? articles : articles.filter((a) => a.category === pet);
+  const petsWithArticles = PETS.filter((p) => articles.some((a) => a.category === p.id));
 
   return (
     <div className="pt-20 lg:pt-24 animate-fade-in">
@@ -23,8 +29,21 @@ export function ArticlesPage({ onNavigate }: ArticlesPageProps) {
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div className="flex flex-wrap gap-2 mb-8" role="tablist" aria-label="סינון לפי חיה">
+          {[{ id: 'all', label: 'הכל', emoji: '🐾' }, ...petsWithArticles].map((p) => (
+            <button
+              key={p.id}
+              role="tab"
+              aria-selected={pet === p.id}
+              onClick={() => setPet(p.id)}
+              className={`px-4 py-2 rounded-full text-sm font-semibold border transition-colors ${pet === p.id ? 'bg-forest-700 text-white border-forest-700' : 'bg-white text-forest-600 border-cream-200 hover:border-forest-400'}`}
+            >
+              {p.emoji} {p.label}
+            </button>
+          ))}
+        </div>
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {articles.map((article, i) => (
+          {shown.map((article, i) => (
             <button
               key={article.id}
               onClick={() => onNavigate(`article:${article.id}`)}
@@ -32,9 +51,9 @@ export function ArticlesPage({ onNavigate }: ArticlesPageProps) {
               style={{ animationDelay: `${i * 0.1}s` }}
             >
               <div className="aspect-[16/10] overflow-hidden relative">
-                <img src={article.image} alt="" loading="lazy" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
+                <ArticleCover article={article} className="transition-transform duration-500 group-hover:scale-110" />
                 <span className="absolute top-3 start-3 tag-pill bg-forest-950/70 text-cream-100 backdrop-blur-sm">
-                  {article.category}
+                  {getPet(article.category)?.label ?? article.category}
                 </span>
               </div>
               <div className="p-5 flex flex-col flex-1">
@@ -70,17 +89,17 @@ export function ArticleDetailPage({ articleId, onBack, onNavigate }: ArticleDeta
   if (!article) return <div className="pt-24 text-center">{t.articles.notFound}</div>;
 
   const Back = dir === 'rtl' ? ChevronLeft : ChevronLeft;
-  const related = articles.filter((a) => a.id !== article.id).slice(0, 2);
+  const related = [...articles.filter((a) => a.id !== article.id && a.category === article.category), ...articles.filter((a) => a.id !== article.id && a.category !== article.category)].slice(0, 2);
 
   return (
     <div className="pt-20 lg:pt-24 animate-fade-in">
       {/* Hero */}
       <div className="relative h-64 md:h-80 overflow-hidden">
-        <img src={article.image} alt="" className="w-full h-full object-cover" />
+        <ArticleCover article={article} emojiSize="text-9xl" />
         <div className="absolute inset-0 bg-gradient-to-t from-forest-950/90 via-forest-900/50 to-transparent" />
         <div className="absolute bottom-0 inset-x-0 p-6 md:p-10">
           <div className="max-w-3xl mx-auto">
-            <span className="tag-pill bg-terra-500 text-white mb-3">{article.category}</span>
+            <span className="tag-pill bg-terra-500 text-white mb-3">{getPet(article.category)?.label ?? article.category}</span>
             <h1 className="font-display text-2xl md:text-4xl font-700 text-cream-50 leading-tight">
               {lang === 'he' ? article.titleHe : article.title}
             </h1>
@@ -160,7 +179,7 @@ export function ArticleDetailPage({ articleId, onBack, onNavigate }: ArticleDeta
                   className="group flex gap-3 glass-card rounded-2xl overflow-hidden text-start card-hover p-2"
                 >
                   <div className="w-24 h-24 rounded-xl overflow-hidden flex-shrink-0">
-                    <img src={rel.image} alt="" loading="lazy" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
+                    <ArticleCover article={rel} className="transition-transform duration-500 group-hover:scale-110" emojiSize="text-5xl" />
                   </div>
                   <div className="flex flex-col justify-center">
                     <h4 className="font-display text-sm font-semibold text-forest-800 line-clamp-2 group-hover:text-forest-600">

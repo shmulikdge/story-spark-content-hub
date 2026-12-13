@@ -16,6 +16,8 @@ export interface Article {
   content: ArticleSection[];
   /** קישורים לקטגוריות בחנות שקשורות למאמר (מוצגים בסוף המאמר). */
   shopLinks?: ArticleShopLink[];
+  /** כיסוי מאויר (אימוג'י על רקע צבעוני) במקום תמונה. אם חסר, משתמשים ב-image. */
+  cover?: { emoji: string; hue: number };
 }
 
 export interface ArticleShopLink {

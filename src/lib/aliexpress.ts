@@ -1,6 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import { mergeColors, type ColorVariant } from "@/lib/colors";
 import { inferAttributes } from "@/lib/attributes";
+import { interpretSearch } from "@/lib/searchIntent";
 import type { Product } from "@/types/product";
 
 export interface AffiliateProduct {
@@ -39,9 +40,10 @@ export async function invokeAliExpress<T>(body: Record<string, unknown>): Promis
   return data;
 }
 
-export async function searchAliExpress(keywords: string, page = 1) {
-  const result = await invokeAliExpress<{ products: AffiliateProduct[]; hasMore: boolean; total: number }>({ action: "query", keywords, page });
-  return { ...result, products: result.products.map(affiliateProduct) };
+export async function searchAliExpress(keywords: string, page = 1, opts: { raw?: boolean } = {}) {
+  const intent = opts.raw ? { keywords, accepts: () => true } : interpretSearch(keywords);
+  const result = await invokeAliExpress<{ products: AffiliateProduct[]; hasMore: boolean; total: number }>({ action: "query", keywords: intent.keywords, page });
+  return { ...result, products: result.products.filter((p) => intent.accepts(p.title)).map(affiliateProduct) };
 }
 
 export async function getAliExpressProduct(id: string) {
