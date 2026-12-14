@@ -31,7 +31,7 @@ describe("AliExpress security and parsing", () => {
     expect(() => parseInput({ action: "analyze_attributes", after: "not-a-uuid" })).toThrow();
   });
   it("validates query length and bounded integer pagination", () => {
-    expect(parseInput({ action: "query", keywords: "dog bed" })).toEqual({ action: "query", keywords: "dog bed", page: 1 });
+    expect(parseInput({ action: "query", keywords: "dog bed" })).toEqual({ action: "query", keywords: "dog bed", page: 1, lang: "EN" });
     for (const page of [0, 21, 1.5]) expect(() => parseInput({ action: "query", keywords: "dog bed", page })).toThrow();
     expect(() => parseInput({ action: "query", keywords: "x" })).toThrow();
   });
