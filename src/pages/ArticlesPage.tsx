@@ -179,6 +179,16 @@ export function ArticleDetailPage({ articleId, onBack, onNavigate }: ArticleDeta
           </div>
         )}
 
+        {article.category === 'dogs' && (
+          <div className="mt-10 rounded-2xl bg-forest-800 text-cream-50 p-6 text-center">
+            <h3 className="font-display text-lg font-semibold mb-2">מחפשים מיטה נוחה לכלב?</h3>
+            <p className="text-sm text-cream-200 mb-4">עשרות מיטות לכלבים, עם סינון לפי צבע, צורה וחומר.</p>
+            <Link to="/shop" search={{ pet: 'dogs', category: 'beds' }} className="btn-accent text-sm">
+              לצפייה במיטות לכלבים
+            </Link>
+          </div>
+        )}
+
         {/* Share */}
         <div className="mt-10 pt-8 border-t border-cream-200 flex items-center justify-between">
           <p className="text-sm text-forest-500">{t.articles.publishedOn} {article.date}</p>
