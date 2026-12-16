@@ -2,17 +2,34 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Loader2 } from "lucide-react";
 import { ProductDetailPage } from "@/pages/ProductDetailPage";
 import { useProducts } from "@/hooks/useProducts";
+import { supabase } from "@/integrations/supabase/client";
+import { productHead, type ProductSeo } from "@/lib/seo";
 import { useAliExpressProduct } from "@/hooks/useAliExpress";
 
 export const Route = createFileRoute("/product/$productId")({
-  head: () => ({ meta: [
-    { title: "פרטי מוצר — פטבוטיק" },
-    { name: "description", content: "פרטי מוצר לחיות מחמד וקישור רכישה ב-AliExpress." },
-    { property: "og:title", content: "פרטי מוצר — פטבוטיק" },
-    { property: "og:description", content: "פרטי מוצר לחיות מחמד וקישור רכישה ב-AliExpress." },
-    { property: "og:type", content: "website" },
-    { name: "twitter:card", content: "summary" },
-  ] }),
+  // נטען בשרת כדי שגוגל יקבל כותרת ותיאור של המוצר עצמו. מוצרי AliExpress "חיים" (ae-...) נטענים בדפדפן בלבד.
+  loader: async ({ params }): Promise<ProductSeo | null> => {
+    if (/^ae-/.test(params.productId) || !/^[0-9a-f-]{36}$/i.test(params.productId)) return null;
+    try {
+      const { data } = await supabase
+        .from("products")
+        .select("id,title,description,image_url,price,rating")
+        .eq("id", params.productId)
+        .maybeSingle();
+      if (!data) return null;
+      return {
+        id: data.id,
+        title: data.title,
+        description: data.description ?? "",
+        imageUrl: data.image_url ?? "",
+        price: data.price === null ? null : Number(data.price),
+        rating: data.rating === null ? null : Number(data.rating),
+      };
+    } catch {
+      return null;
+    }
+  },
+  head: ({ loaderData }) => productHead(loaderData),
   component: ProductRoute,
 });
 
