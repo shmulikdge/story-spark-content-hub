@@ -15,7 +15,9 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CommunityRouteImport } from './routes/community'
 import { Route as QuizRouteImport } from './routes/quiz'
+import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as ServicesRouteImport } from './routes/services'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminAcademyRouteImport } from './routes/admin.academy'
 import { Route as AdminArticlesRouteImport } from './routes/admin.articles'
@@ -58,9 +60,19 @@ const QuizRoute = QuizRouteImport.update({
   path: '/quiz',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
+  id: '/robots.txt',
+  path: '/robots.txt',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ServicesRoute = ServicesRouteImport.update({
   id: '/services',
   path: '/services',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
@@ -126,7 +138,9 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/community': typeof CommunityRoute
   '/quiz': typeof QuizRoute
+  '/robots.txt': typeof RobotsDottxtRoute
   '/services': typeof ServicesRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin/academy': typeof AdminAcademyRoute
   '/admin/articles': typeof AdminArticlesRoute
   '/admin/products': typeof AdminProductsRoute
@@ -145,7 +159,9 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/community': typeof CommunityRoute
   '/quiz': typeof QuizRoute
+  '/robots.txt': typeof RobotsDottxtRoute
   '/services': typeof ServicesRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin/academy': typeof AdminAcademyRoute
   '/admin/articles': typeof AdminArticlesRoute
   '/admin/products': typeof AdminProductsRoute
@@ -166,7 +182,9 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/community': typeof CommunityRoute
   '/quiz': typeof QuizRoute
+  '/robots.txt': typeof RobotsDottxtRoute
   '/services': typeof ServicesRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin/academy': typeof AdminAcademyRoute
   '/admin/articles': typeof AdminArticlesRoute
   '/admin/products': typeof AdminProductsRoute
@@ -188,7 +206,9 @@ export interface FileRouteTypes {
     | '/auth'
     | '/community'
     | '/quiz'
+    | '/robots.txt'
     | '/services'
+    | '/sitemap.xml'
     | '/admin/academy'
     | '/admin/articles'
     | '/admin/products'
@@ -207,7 +227,9 @@ export interface FileRouteTypes {
     | '/auth'
     | '/community'
     | '/quiz'
+    | '/robots.txt'
     | '/services'
+    | '/sitemap.xml'
     | '/admin/academy'
     | '/admin/articles'
     | '/admin/products'
@@ -227,7 +249,9 @@ export interface FileRouteTypes {
     | '/auth'
     | '/community'
     | '/quiz'
+    | '/robots.txt'
     | '/services'
+    | '/sitemap.xml'
     | '/admin/academy'
     | '/admin/articles'
     | '/admin/products'
@@ -248,7 +272,9 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   CommunityRoute: typeof CommunityRoute
   QuizRoute: typeof QuizRoute
+  RobotsDottxtRoute: typeof RobotsDottxtRoute
   ServicesRoute: typeof ServicesRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ArticlesArticleIdRoute: typeof ArticlesArticleIdRoute
   ProductProductIdRoute: typeof ProductProductIdRoute
   ShopCategoryRoute: typeof ShopCategoryRoute
@@ -300,11 +326,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof QuizRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/robots.txt': {
+      id: '/robots.txt'
+      path: '/robots.txt'
+      fullPath: '/robots.txt'
+      preLoaderRoute: typeof RobotsDottxtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/services': {
       id: '/services'
       path: '/services'
       fullPath: '/services'
       preLoaderRoute: typeof ServicesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/': {
@@ -414,7 +454,9 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   CommunityRoute: CommunityRoute,
   QuizRoute: QuizRoute,
+  RobotsDottxtRoute: RobotsDottxtRoute,
   ServicesRoute: ServicesRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   ArticlesArticleIdRoute: ArticlesArticleIdRoute,
   ProductProductIdRoute: ProductProductIdRoute,
   ShopCategoryRoute: ShopCategoryRoute,

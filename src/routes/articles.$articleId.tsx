@@ -1,16 +1,11 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { ArticleDetailPage } from "@/pages/ArticlesPage";
+import { getArticleById } from "@/data/articles";
+import { articleHead } from "@/lib/seo";
 import { useSiteNav } from "@/lib/site-nav";
 
 export const Route = createFileRoute("/articles/$articleId")({
-  head: () => ({
-    meta: [
-      { title: "מאמר — פטבוטיק" },
-      { name: "description", content: "מאמר מקצועי מצוות המומחים של פטבוטיק." },
-      { property: "og:title", content: "מאמר — פטבוטיק" },
-      { property: "og:description", content: "מאמר מקצועי מצוות המומחים של פטבוטיק." },
-    ],
-  }),
+  head: ({ params }) => articleHead(getArticleById(params.articleId)),
   component: ArticleRoute,
 });
 

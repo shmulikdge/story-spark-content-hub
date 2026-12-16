@@ -3,7 +3,7 @@ import type { Article } from '@/types';
 /** כיסוי מאמר: תמונה אמיתית אם אין כיסוי מאויר, אחרת אימוג'י גדול על רקע צבעוני לפי נושא. */
 export function ArticleCover({ article, className = '', emojiSize = 'text-7xl' }: { article: Article; className?: string; emojiSize?: string }) {
   if (!article.cover) {
-    return <img src={article.image} alt="" loading="lazy" className={`w-full h-full object-cover ${className}`} />;
+    return <img src={article.image} alt={article.titleHe} loading="lazy" className={`w-full h-full object-cover ${className}`} />;
   }
   const { emoji, hue } = article.cover;
   return (

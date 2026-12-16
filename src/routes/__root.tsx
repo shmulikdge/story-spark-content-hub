@@ -77,7 +77,22 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         content: "מוצרים, מדריכים, אקדמיה ושירותים לבעלי חיות מחמד.",
       },
       { property: "og:type", content: "website" },
+      { property: "og:site_name", content: "פטבוטיק" },
+      { property: "og:locale", content: "he_IL" },
       { name: "twitter:card", content: "summary_large_image" },
+    ],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "WebSite",
+          name: "פטבוטיק",
+          alternateName: "PetBoutique",
+          inLanguage: "he",
+          description: "מוצרים, מדריכים, אקדמיה ושירותים לבעלי חיות מחמד.",
+        }),
+      },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
