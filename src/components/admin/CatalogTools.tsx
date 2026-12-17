@@ -6,6 +6,9 @@ import { ConfirmDialog } from "@/components/admin/ui";
 import {
   runCatalogCleanup,
   runCategoryImport,
+  runPremiumImport,
+  PREMIUM_TOPIC_OPTIONS,
+  type PremiumSummary,
   runAttributeAnalysis,
   type CleanupSummary,
   type EmptyPet,
@@ -64,7 +67,11 @@ export function CatalogTools() {
   const [imports, setImports] = useState<Partial<Record<EmptyPet, ImportSummary>>>({});
   const [analyzing, setAnalyzing] = useState(false);
   const [analysis, setAnalysis] = useState<{ analyzed: number; processed: number; failed: number; withoutImage: number; stopped: boolean; complete: boolean } | null>(null);
-  const busy = cleaning || importing !== null || analyzing;
+  const [premiumTopics, setPremiumTopics] = useState<string[]>(PREMIUM_TOPIC_OPTIONS.map((t) => t.id));
+  const [minPriceUsd, setMinPriceUsd] = useState(40);
+  const [premiumRunning, setPremiumRunning] = useState(false);
+  const [premium, setPremium] = useState<PremiumSummary | null>(null);
+  const busy = cleaning || importing !== null || analyzing || premiumRunning;
   const refresh = () => queryClient.invalidateQueries({ queryKey: ["products"] });
 
   const onCleanup = async () => {
@@ -109,6 +116,22 @@ export function CatalogTools() {
       toast.error(message(e));
     } finally {
       setImporting(null);
+      setProgress("");
+      void refresh();
+    }
+  };
+
+  const onPremium = async () => {
+    setPremiumRunning(true);
+    setPremium(null);
+    try {
+      const summary = await runPremiumImport(premiumTopics, minPriceUsd, (done, total) => setProgress(`${done}/${total} שאילתות`));
+      setPremium(summary);
+      toast.success(`יובאו ${summary.topics.reduce((n, t) => n + t.imported, 0)} מוצרים`);
+    } catch (e) {
+      toast.error(message(e));
+    } finally {
+      setPremiumRunning(false);
       setProgress("");
       void refresh();
     }
@@ -179,6 +202,62 @@ export function CatalogTools() {
           );
         })}
         <p className="text-xs text-forest-400">כותרות באנגלית מקבלות כותרת עברית בסיסית. מומלץ לעבור עליהן ולתרגם בעריכה.</p>
+      </div>
+
+      <hr className="border-cream-200" />
+
+      <div className="space-y-3">
+        <h2 className="font-semibold text-forest-800 flex items-center gap-2"><PackagePlus size={18} aria-hidden /> ייבוא ממוקד: מוצרים חכמים ויקרים</h2>
+        <p className="text-xs text-forest-500">
+          שואב מ-AliExpress מוצרי פרימיום לפי נושא, ממופים אוטומטית לחיה, לקטגוריה ולתת-קטגוריה. נדרשים דירוג 4.5 ומעלה, לפחות 50 הזמנות ומחיר מעל הסף. מוצרים שכבר בקטלוג מדולגים.
+        </p>
+        <fieldset className="grid sm:grid-cols-2 gap-2">
+          <legend className="sr-only">נושאים לייבוא</legend>
+          {PREMIUM_TOPIC_OPTIONS.map((t) => (
+            <label key={t.id} className="flex items-center gap-2 text-sm text-forest-700">
+              <input
+                type="checkbox"
+                checked={premiumTopics.includes(t.id)}
+                onChange={(e) => setPremiumTopics((prev) => (e.target.checked ? [...prev, t.id] : prev.filter((x) => x !== t.id)))}
+              />
+              <span aria-hidden>{t.emoji}</span> {t.label}
+            </label>
+          ))}
+        </fieldset>
+        <label className="flex items-center gap-2 text-sm text-forest-700">
+          מחיר מינימום ($)
+          <input
+            type="number"
+            min={0}
+            max={2000}
+            value={minPriceUsd}
+            onChange={(e) => setMinPriceUsd(Math.max(0, Number(e.target.value) || 0))}
+            className="input-field w-24"
+            aria-label="מחיר מינימום בדולרים"
+          />
+          <span className="text-xs text-forest-400">(מומר לשקלים בשער משוער של 3.7)</span>
+        </label>
+        <button onClick={() => void onPremium()} disabled={busy || !premiumTopics.length} className="btn-primary text-sm disabled:opacity-60">
+          {premiumRunning && <Loader2 className="w-4 h-4 animate-spin" />} ייבוא נושאים שנבחרו
+        </button>
+        {premiumRunning && <p className="text-xs text-forest-500" role="status">שואב מוצרים, זה יכול לקחת כמה דקות. אל תסגרו את העמוד. {progress}</p>}
+        {premium && (
+          <div className="space-y-2" role="status">
+            {premium.topics.map((t) => (
+              <div key={t.id} className="rounded-xl bg-cream-50 border border-cream-200 p-3 text-sm text-forest-700 space-y-1">
+                <p className="font-semibold">{t.label}: יובאו {t.imported} מוצרים</p>
+                {Object.keys(t.bySubcategory).length > 0 && (
+                  <p className="text-xs">{Object.entries(t.bySubcategory).map(([label, n]) => `${label} (${n})`).join(" · ")}</p>
+                )}
+                <p className="text-xs text-forest-500">
+                  נמצאו {t.found}; נפסלו בגלל איכות {t.lowQuality}; מתחת ל-${premium.minPriceUsd}: {t.belowMinPrice}; כפילויות {t.duplicates}.
+                </p>
+              </div>
+            ))}
+            {premium.failedQueries > 0 && <p className="text-xs text-warning-700">{premium.failedQueries} שאילתות נכשלו זמנית.</p>}
+            {premium.partial && <p className="text-xs text-warning-700">הפעולה נעצרה לפני סיום כל השאילתות, הריצו שוב להמשך.</p>}
+          </div>
+        )}
       </div>
 
       {confirm && (

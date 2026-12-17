@@ -480,10 +480,10 @@ export function hebrewTitle(raw: string, label: string, petLabel: string): strin
   return hint ? `${base} – ${hint}` : base;
 }
 
-export const passesQuality = (p: Pick<ImportedProduct, "rating" | "orders" | "price" | "imageUrl">) =>
+export const passesQuality = (p: Pick<ImportedProduct, "rating" | "orders" | "price" | "imageUrl">, minPrice = 0) =>
   p.rating !== null && p.rating >= MIN_RATING &&
   p.orders !== null && p.orders >= MIN_ORDERS &&
-  p.price !== null && p.price > 0 &&
+  p.price !== null && p.price > 0 && p.price >= minPrice &&
   !!p.imageUrl;
 
 export interface ImportSummary {
@@ -617,4 +617,188 @@ export async function runImport(
     }
   }
   return results;
+}
+
+/* ------------------------------ ייבוא ממוקד של מוצרים יקרים וחכמים ------------------------------ */
+
+/** המחירים נשמרים בשקלים. הסף בלוח הניהול נקבע בדולרים, ולכן ממירים בשער קבוע ומשוער. */
+export const USD_TO_ILS = 3.7;
+export const DEFAULT_MIN_PRICE_USD = 40;
+
+export interface PremiumTopic {
+  id: string;
+  label: string;
+  pets: Array<"dogs" | "cats" | "fish" | "birds">;
+  queries: Array<{ keywords: string; category: string; subcategory: string; label: string }>;
+}
+
+const PET_LABELS: Record<string, string> = { dogs: "כלבים", cats: "חתולים", fish: "דגים", birds: "תוכים" };
+
+// הקטגוריות ותתי-הקטגוריות כאן חייבות להתאים ל-src/data/taxonomy.ts (נבדק ב-src/test/catalog.test.ts).
+export const PREMIUM_TOPICS: PremiumTopic[] = [
+  { id: "litter", label: "ארגזי חול אוטומטיים", pets: ["cats"], queries: [
+    { keywords: "automatic self cleaning cat litter box", category: "accessories", subcategory: "hygiene", label: "ארגז חול אוטומטי" },
+    { keywords: "smart cat litter box", category: "accessories", subcategory: "hygiene", label: "ארגז חול חכם" },
+  ] },
+  { id: "feeder", label: "מאכילים חכמים עם מצלמה", pets: ["cats", "dogs"], queries: [
+    { keywords: "smart pet feeder with camera", category: "food", subcategory: "bowls", label: "מאכיל חכם עם מצלמה" },
+    { keywords: "automatic dog cat feeder camera", category: "food", subcategory: "bowls", label: "מאכיל אוטומטי עם מצלמה" },
+  ] },
+  { id: "grooming", label: "שואבים וערכות טיפוח", pets: ["dogs", "cats"], queries: [
+    { keywords: "pet grooming vacuum kit", category: "grooming", subcategory: "brushes", label: "ערכת טיפוח עם שואב" },
+    { keywords: "dog grooming vacuum clipper", category: "grooming", subcategory: "care", label: "מכונת תספורת עם שואב" },
+  ] },
+  { id: "carriers", label: "עגלות ומנשאים", pets: ["dogs", "cats"], queries: [
+    { keywords: "pet stroller", category: "travel", subcategory: "carriers", label: "עגלה לחיות מחמד" },
+    { keywords: "cat carrier backpack", category: "travel", subcategory: "carriers", label: "תיק נשיאה" },
+  ] },
+  { id: "aquarium", label: "ציוד לאקווריום", pets: ["fish"], queries: [
+    { keywords: "smart aquarium led light", category: "aquarium", subcategory: "lighting", label: "תאורה לאקווריום" },
+    { keywords: "aquarium canister filter", category: "aquarium", subcategory: "filters", label: "פילטר לאקווריום" },
+    { keywords: "automatic fish feeder", category: "aquarium", subcategory: "feeding", label: "מאכיל אוטומטי לדגים" },
+  ] },
+  { id: "bird-homes", label: "כלובים ומעמדים לתוכים", pets: ["birds"], queries: [
+    { keywords: "large bird cage", category: "homes", subcategory: "cages", label: "כלוב גדול" },
+    { keywords: "parrot stand", category: "homes", subcategory: "perches", label: "מעמד לתוכי" },
+  ] },
+  { id: "gps", label: "קולרי GPS וגדרות לכלבים", pets: ["dogs"], queries: [
+    { keywords: "gps dog tracker collar", category: "travel", subcategory: "walking", label: "קולר GPS" },
+    { keywords: "wireless dog fence", category: "travel", subcategory: "walking", label: "גדר אלחוטית" },
+  ] },
+];
+
+export const PREMIUM_TOPIC_IDS = PREMIUM_TOPICS.map((t) => t.id);
+
+export interface PremiumTopicSummary {
+  id: string;
+  label: string;
+  found: number;
+  lowQuality: number;
+  belowMinPrice: number;
+  duplicates: number;
+  imported: number;
+  bySubcategory: Record<string, number>;
+}
+
+export interface PremiumSummary {
+  topics: PremiumTopicSummary[];
+  minPriceUsd: number;
+  partial: boolean;
+  failedQueries: number;
+  nextQuery: number | null;
+  totalQueries: number;
+}
+
+export async function runPremiumImport(
+  db: Db,
+  api: Api,
+  topicIds: string[],
+  opts: { minPriceUsd?: number; budgetMs?: number; now?: () => number; from?: number } = {},
+): Promise<PremiumSummary> {
+  const now = opts.now ?? Date.now;
+  const deadline = now() + (opts.budgetMs ?? 100_000);
+  const minPriceUsd = opts.minPriceUsd ?? DEFAULT_MIN_PRICE_USD;
+  const minPrice = minPriceUsd * USD_TO_ILS;
+  const topics = PREMIUM_TOPICS.filter((t) => topicIds.includes(t.id));
+  const flat = topics.flatMap((topic) => topic.queries.map((query) => ({ topic, query })));
+  const summary: PremiumSummary = {
+    topics: topics.map((t) => ({ id: t.id, label: t.label, found: 0, lowQuality: 0, belowMinPrice: 0, duplicates: 0, imported: 0, bySubcategory: {} })),
+    minPriceUsd, partial: false, failedQueries: 0, nextQuery: null, totalQueries: flat.length,
+  };
+  const extras = await hasExtraColumns(db);
+  const isoNow = new Date(now()).toISOString();
+  const seenIds = new Set<string>();
+  const seenTitles = new Set<string>();
+  const seenLinks = new Set<string>();
+  for (const r of await fetchRows(db, extras)) {
+    for (const key of keysOf(r)) {
+      if (key.startsWith("id:")) seenIds.add(key.slice(3));
+      else if (key.startsWith("title:")) seenTitles.add(key.slice(6));
+      else seenLinks.add(key);
+    }
+  }
+  let language = "HE";
+
+  for (const [index, { topic, query }] of flat.entries()) {
+    if (index < (opts.from ?? 0)) continue;
+    const stats = summary.topics.find((t) => t.id === topic.id)!;
+    const petLabel = topic.pets.map((p) => PET_LABELS[p]).join(" ו");
+    let accepted = 0;
+    for (let page = 1; page <= MAX_PAGES && accepted < PER_QUERY_TARGET; page++) {
+      if (deadline - now() < 12_000) { summary.partial = true; summary.nextQuery = index; return summary; }
+      let found: ReturnType<typeof parseProductQuery>;
+      try {
+        const run = (lang: string) => api.call("aliexpress.affiliate.product.query", {
+          ...api.common, target_language: lang, keywords: query.keywords, page_no: String(page), page_size: "50", sort: "LAST_VOLUME_DESC",
+        });
+        try {
+          found = parseProductQuery(await run(language), 50);
+        } catch (error) {
+          if (language === "HE" && error instanceof AliExpressError && error.code === "PROVIDER_ERROR") {
+            language = "EN";
+            found = parseProductQuery(await run(language), 50);
+          } else throw error;
+        }
+      } catch (error) {
+        if (error instanceof AliExpressError && error.code === "PROVIDER_AUTH") throw error;
+        summary.failedQueries++;
+        break;
+      }
+      if (!found.products.length) break;
+
+      const picked: Array<{ product: (typeof found.products)[number]; title: string }> = [];
+      for (const product of found.products) {
+        stats.found++;
+        if (!passesQuality(product)) { stats.lowQuality++; continue; }
+        if (!passesQuality(product, minPrice)) { stats.belowMinPrice++; continue; }
+        const title = hebrewTitle(product.title, query.label, petLabel);
+        const titleKey = normalizeTitle(title);
+        if (seenIds.has(product.aliexpressProductId) || seenTitles.has(titleKey)) { stats.duplicates++; continue; }
+        if (accepted + picked.length >= PER_QUERY_TARGET) break;
+        seenIds.add(product.aliexpressProductId);
+        seenTitles.add(titleKey);
+        picked.push({ product, title });
+      }
+      if (!picked.length) continue;
+
+      let links = new Map<string, string>();
+      try { links = await affiliateLinks(api, picked.map((p) => p.product.aliexpressProductId)); }
+      catch (error) {
+        if (error instanceof AliExpressError && error.code === "PROVIDER_AUTH") throw error;
+        summary.failedQueries++;
+        continue;
+      }
+      const rows = picked.flatMap(({ product, title }) => {
+        const link = links.get(product.aliexpressProductId);
+        if (!link || seenLinks.has(`link:${link}`)) return [];
+        const colorVariants: ColorVariant[] = product.colorVariants;
+        return [{
+          aliexpress_product_id: product.aliexpressProductId,
+          title,
+          original_title: product.title,
+          price: product.price,
+          original_price: product.originalPrice,
+          image_url: product.imageUrl,
+          affiliate_link: link,
+          rating: product.rating,
+          category: query.category,
+          subcategory: query.subcategory,
+          pet_types: topic.pets,
+          colors: mergeColors([], colorVariants, product.title),
+          ...inferAttributes(product.title, title),
+          ...(extras ? { is_active: true, last_checked_at: isoNow, color_variants: colorVariants } : {}),
+        }];
+      });
+      if (!rows.length) continue;
+      const { data, error } = await db.from("products")
+        .upsert(rows, { onConflict: "aliexpress_product_id", ignoreDuplicates: true })
+        .select("id");
+      if (error) throw new MaintenanceError("DB_ERROR");
+      if (!data.length) throw new MaintenanceError("DB_BLOCKED");
+      accepted += data.length;
+      stats.imported += data.length;
+      stats.bySubcategory[query.label] = (stats.bySubcategory[query.label] ?? 0) + data.length;
+    }
+  }
+  return summary;
 }

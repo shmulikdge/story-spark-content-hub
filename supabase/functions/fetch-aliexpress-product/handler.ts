@@ -1,5 +1,5 @@
 import { AliExpressError, callAliExpress, parseInput, parseProductDetail, parseProductQuery, parsePromotionLink, translateToHebrew, parsePromotionLinks, resolveProductId } from "./aliexpress.ts";
-import { MaintenanceError, runCleanup, runImport, type Api, type Db } from "./maintenance.ts";
+import { MaintenanceError, runCleanup, runImport, runPremiumImport, PREMIUM_TOPIC_IDS, type Api, type Db } from "./maintenance.ts";
 import { runAttributeAnalysis, type AnalyzeImage } from "./attribute-analysis.ts";
 
 /** ברירת המחדל כשלא הוגדר סוד ALIEXPRESS_TRACKING_ID בסביבה. */
@@ -42,7 +42,7 @@ export function createHandler(deps: Dependencies) {
       return reply(400, { error: "הזינו קישור או מזהה מוצר תקין, או חיפוש באורך 2–120 תווים", code: "INVALID_INPUT" });
     }
     // Public actions only return product DTOs; importing and catalog maintenance remain admin-only.
-    const adminOnly = input.action === "import" || input.action === "cleanup" || input.action === "import_empty" || input.action === "analyze_attributes";
+    const adminOnly = input.action === "import" || input.action === "cleanup" || input.action === "import_empty" || input.action === "import_premium" || input.action === "analyze_attributes";
     if (adminOnly) {
       const authorization = req.headers.get("authorization");
       if (!authorization || !/^Bearer\s+\S+$/i.test(authorization)) return reply(401, { error: "נדרשת התחברות" });
@@ -78,14 +78,19 @@ export function createHandler(deps: Dependencies) {
     if (!adminOnly && cached && cached.expires > Date.now()) return reply(200, cached.body);
     try {
       let body: unknown;
-      if (input.action === "cleanup" || input.action === "import_empty") {
+      if (input.action === "cleanup" || input.action === "import_empty" || input.action === "import_premium") {
         const authorization = req.headers.get("authorization")!;
         if (!deps.db) return reply(503, { error: "חיבור מסד הנתונים של הפונקציה לא הוגדר", code: "NOT_CONFIGURED" });
         const api: Api = { call, trackingId, common };
         const db = deps.db(authorization);
-        body = input.action === "cleanup"
-          ? { summary: await runCleanup(db, api) }
-          : { summaries: await runImport(db, api, input.pets, { from: input.from }) };
+        if (input.action === "import_premium") {
+          if (!input.topics.some((t) => PREMIUM_TOPIC_IDS.includes(t))) return reply(400, { error: "נושא ייבוא לא מוכר" });
+          body = { premium: await runPremiumImport(db, api, input.topics, { minPriceUsd: input.minPriceUsd, from: input.from }) };
+        } else {
+          body = input.action === "cleanup"
+            ? { summary: await runCleanup(db, api) }
+            : { summaries: await runImport(db, api, input.pets, { from: input.from }) };
+        }
         return reply(200, body);
       }
       if (input.action === "query") {

@@ -144,3 +144,69 @@ export async function runCategoryImport(pet: EmptyPet, onProgress?: (done: numbe
   }
   return total!;
 }
+
+export const PREMIUM_TOPIC_OPTIONS = [
+  { id: "litter", label: "ארגזי חול אוטומטיים", emoji: "🐱" },
+  { id: "feeder", label: "מאכילים חכמים עם מצלמה", emoji: "📷" },
+  { id: "grooming", label: "שואבים וערכות טיפוח", emoji: "✂️" },
+  { id: "carriers", label: "עגלות ומנשאים", emoji: "🎒" },
+  { id: "aquarium", label: "תאורה, פילטרים ומאכילים לאקווריום", emoji: "🐠" },
+  { id: "bird-homes", label: "כלובים ומעמדים לתוכים", emoji: "🦜" },
+  { id: "gps", label: "קולרי GPS וגדרות אלקטרוניות", emoji: "📍" },
+] as const;
+
+export interface PremiumTopicSummary {
+  id: string;
+  label: string;
+  found: number;
+  lowQuality: number;
+  belowMinPrice: number;
+  duplicates: number;
+  imported: number;
+  bySubcategory: Record<string, number>;
+}
+
+export interface PremiumSummary {
+  topics: PremiumTopicSummary[];
+  minPriceUsd: number;
+  partial: boolean;
+  failedQueries: number;
+  nextQuery: number | null;
+  totalQueries: number;
+}
+
+/** ייבוא ממוקד של מוצרים יקרים וחכמים. ממשיך אוטומטית בין קריאות כשהשרת נעצר בגלל מגבלת זמן. */
+export async function runPremiumImport(topics: string[], minPriceUsd: number, onProgress?: (done: number, total: number) => void) {
+  let total: PremiumSummary | null = null;
+  let from = 0;
+  for (let call = 0; call < 12; call++) {
+    const { premium: s } = await invokeAliExpress<{ premium: PremiumSummary }>({ action: "import_premium", topics, minPriceUsd, from });
+    if (!total) total = s;
+    else {
+      const prev: PremiumSummary = total;
+      total = {
+        ...s,
+        failedQueries: prev.failedQueries + s.failedQueries,
+        topics: s.topics.map((t) => {
+          const p = prev.topics.find((x) => x.id === t.id);
+          if (!p) return t;
+          const bySubcategory: Record<string, number> = { ...p.bySubcategory };
+          for (const [k, n] of Object.entries(t.bySubcategory)) bySubcategory[k] = (bySubcategory[k] ?? 0) + n;
+          return {
+            ...t,
+            found: p.found + t.found,
+            lowQuality: p.lowQuality + t.lowQuality,
+            belowMinPrice: p.belowMinPrice + t.belowMinPrice,
+            duplicates: p.duplicates + t.duplicates,
+            imported: p.imported + t.imported,
+            bySubcategory,
+          };
+        }),
+      };
+    }
+    if (s.nextQuery === null || s.nextQuery <= from) break;
+    from = s.nextQuery;
+    onProgress?.(from, s.totalQueries);
+  }
+  return total!;
+}

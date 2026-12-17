@@ -255,7 +255,7 @@ export type EmptyPet = (typeof EMPTY_PETS)[number];
 
 export function parseInput(body: Record<string, unknown>) {
   const action = body["action"] ?? "import";
-  if (!["import", "detail", "query", "cleanup", "import_empty", "analyze_attributes"].includes(String(action))) throw new Error("INVALID_INPUT");
+  if (!["import", "detail", "query", "cleanup", "import_empty", "import_premium", "analyze_attributes"].includes(String(action))) throw new Error("INVALID_INPUT");
   if (action === "cleanup") return { action: "cleanup" as const };
   if (action === "analyze_attributes") {
     const after = body["after"] === undefined || body["after"] === null ? null : String(body["after"]);
@@ -270,6 +270,14 @@ export function parseInput(body: Record<string, unknown>) {
     const from = body["from"] === undefined ? 0 : Number(body["from"]);
     if (!Number.isInteger(from) || from < 0 || from > 100) throw new Error("INVALID_INPUT");
     return { action: "import_empty" as const, pets: [...new Set(raw)] as EmptyPet[], from };
+  }
+  if (action === "import_premium") {
+    const topics = Array.isArray(body["topics"]) ? body["topics"] : [];
+    if (!topics.length || topics.length > 20 || topics.some((t) => typeof t !== "string" || !/^[a-z-]{2,30}$/.test(t))) throw new Error("INVALID_INPUT");
+    const minPriceUsd = body["minPriceUsd"] === undefined ? 40 : Number(body["minPriceUsd"]);
+    const from = body["from"] === undefined ? 0 : Number(body["from"]);
+    if (!Number.isFinite(minPriceUsd) || minPriceUsd < 0 || minPriceUsd > 2000 || !Number.isInteger(from) || from < 0 || from > 100) throw new Error("INVALID_INPUT");
+    return { action: "import_premium" as const, topics: [...new Set(topics as string[])], minPriceUsd, from };
   }
   if (action === "query") {
     const keywords = typeof body["keywords"] === "string" ? body["keywords"].trim() : "";
