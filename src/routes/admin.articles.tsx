@@ -5,6 +5,8 @@ import { Plus, Trash2 } from "lucide-react";
 import { useArticles, useArticlesCrud } from "@/hooks/useContent";
 import type { ArticleRecord, ArticleSection } from "@/lib/content";
 import { emptyArticle } from "@/lib/content";
+import { seedArticlesFromCode } from "@/hooks/usePublicContent";
+import { useQueryClient } from "@tanstack/react-query";
 import {
   AddButton,
   AdminCard,
@@ -29,6 +31,21 @@ function AdminArticles() {
   const { create, update, remove } = useArticlesCrud();
   const [draft, setDraft] = useState<Draft | null>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
+  const qc = useQueryClient();
+  const [seeding, setSeeding] = useState(false);
+
+  const seed = async () => {
+    setSeeding(true);
+    try {
+      const n = await seedArticlesFromCode();
+      void qc.invalidateQueries({ queryKey: ["articles"] });
+      toast.success(n ? `יובאו ${n} מאמרים מהקוד. עכשיו אפשר לערוך אותם` : "כל המאמרים כבר במסד הנתונים");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "הייבוא נכשל");
+    } finally {
+      setSeeding(false);
+    }
+  };
 
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) =>
     setDraft((d) => (d ? { ...d, [key]: value } : d));
@@ -71,8 +88,15 @@ function AdminArticles() {
     <div className="animate-fade-in">
       <AdminHeader
         title="ניהול מאמרים"
-        subtitle="יצירה, עריכה ומחיקה של מאמרי התוכן באתר"
-        action={<AddButton label="מאמר חדש" onClick={() => setDraft(emptyArticle())} />}
+        subtitle="עריכת כותרת, תקציר ותוכן המאמרים. כל שמירה מופיעה מיד באתר. בפעם הראשונה לחצו על ייבוא כדי להביא את המאמרים הקיימים לעריכה"
+        action={
+          <div className="flex flex-wrap gap-2">
+            <button type="button" onClick={() => void seed()} disabled={seeding} className="btn-outline text-sm disabled:opacity-60">
+              ייבוא מאמרים קיימים מהקוד
+            </button>
+            <AddButton label="מאמר חדש" onClick={() => setDraft(emptyArticle())} />
+          </div>
+        }
       />
 
       <AdminCard>

@@ -1,3 +1,6 @@
 project_id = "iiyuohjablzeckacxcci"
 [functions.fetch-aliexpress-product]
 verify_jwt = false
+
+[functions.admin-login]
+verify_jwt = false

@@ -94,21 +94,42 @@ export interface ServiceRecord {
   sort_order: number;
 }
 
+const YT_ID = /^[\w-]{6,}$/;
+
+/** מזהה סרטון יוטיוב מכל פורמט נפוץ: watch, youtu.be, embed, shorts, live, v, וגם מזהה חשוף. */
+export function youTubeId(input: string): string | null {
+  const text = (input || "").trim();
+  if (!text) return null;
+  if (YT_ID.test(text) && !text.includes(".")) return text;
+  let url: URL;
+  try {
+    url = new URL(/^https?:\/\//i.test(text) ? text : `https://${text}`);
+  } catch {
+    return null;
+  }
+  const host = url.hostname.replace(/^(www\.|m\.|music\.)/, "");
+  if (host === "youtu.be") {
+    const id = url.pathname.split("/")[1] ?? "";
+    return YT_ID.test(id) ? id : null;
+  }
+  if (host === "youtube.com" || host === "youtube-nocookie.com") {
+    const v = url.searchParams.get("v");
+    if (v && YT_ID.test(v)) return v;
+    const m = url.pathname.match(/^\/(?:embed|shorts|live|v)\/([\w-]{6,})/);
+    if (m?.[1]) return m[1];
+  }
+  return null;
+}
+
 /** Turn any YouTube link (watch, share, embed) into an embeddable URL. */
 export function toYouTubeEmbed(input: string): string {
-  const url = (input || "").trim();
-  if (!url) return "";
-  const patterns = [
-    /youtube\.com\/watch\?v=([\w-]{6,})/,
-    /youtu\.be\/([\w-]{6,})/,
-    /youtube\.com\/embed\/([\w-]{6,})/,
-    /youtube\.com\/shorts\/([\w-]{6,})/,
-  ];
-  for (const re of patterns) {
-    const m = url.match(re);
-    if (m?.[1]) return `https://www.youtube.com/embed/${m[1]}`;
-  }
-  return url;
+  const id = youTubeId(input);
+  return id ? `https://www.youtube.com/embed/${id}` : (input || "").trim();
+}
+
+export function youTubeThumbnail(input: string): string {
+  const id = youTubeId(input);
+  return id ? `https://img.youtube.com/vi/${id}/hqdefault.jpg` : "";
 }
 
 export function emptyArticle(): Omit<ArticleRecord, "id"> {

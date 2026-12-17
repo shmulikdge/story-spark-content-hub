@@ -1,13 +1,15 @@
 import { useState } from 'react';
 import { PlayCircle, Clock, BarChart, BookOpen, X, Check } from 'lucide-react';
 import { useLang } from '@/i18n/LanguageContext';
-import { videoCourses } from '@/data/videos';
+import { usePublicVideos } from '@/hooks/usePublicContent';
+import type { VideoCourse } from '@/types';
 import { Modal } from '@/components/site/Modal';
 import { Badge } from '@/components/site/Badge';
 
 export function AcademyPage() {
   const { t, lang } = useLang();
-  const [selectedVideo, setSelectedVideo] = useState<typeof videoCourses[0] | null>(null);
+  const { videos: videoCourses } = usePublicVideos();
+  const [selectedVideo, setSelectedVideo] = useState<VideoCourse | null>(null);
 
   const levelColors = {
     beginner: 'success',

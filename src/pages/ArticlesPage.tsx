@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import { ChevronLeft, Clock, User, Calendar, Sparkles } from 'lucide-react';
 import { useLang } from '@/i18n/LanguageContext';
-import { articles } from '@/data/articles';
+import { usePublicArticles } from '@/hooks/usePublicContent';
 import { StarRating } from '@/components/site/StarRating';
 import { ArticleCover } from '@/components/site/ArticleCover';
 import { PETS, getPet } from '@/data/taxonomy';
@@ -13,6 +13,7 @@ interface ArticlesPageProps {
 
 export function ArticlesPage({ onNavigate }: ArticlesPageProps) {
   const { t, lang, dir } = useLang();
+  const { articles } = usePublicArticles();
   const Back = dir === 'rtl' ? ChevronLeft : ChevronLeft;
   const [pet, setPet] = useState<string>('all');
   const [topic, setTopic] = useState<string>('all');
@@ -102,8 +103,10 @@ interface ArticleDetailPageProps {
 
 export function ArticleDetailPage({ articleId, onBack, onNavigate }: ArticleDetailPageProps) {
   const { t, lang, dir } = useLang();
+  const { articles, isLoading } = usePublicArticles();
   const article = articles.find((a) => a.id === articleId);
 
+  if (!article && isLoading) return <div className="pt-24 text-center text-forest-500">…</div>;
   if (!article) return <div className="pt-24 text-center">{t.articles.notFound}</div>;
 
   const Back = dir === 'rtl' ? ChevronLeft : ChevronLeft;

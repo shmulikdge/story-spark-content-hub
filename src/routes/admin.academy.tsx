@@ -3,7 +3,9 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { useVideos, useVideosCrud } from "@/hooks/useContent";
 import type { VideoRecord } from "@/lib/content";
-import { emptyVideo, toYouTubeEmbed } from "@/lib/content";
+import { emptyVideo, toYouTubeEmbed, youTubeId, youTubeThumbnail } from "@/lib/content";
+import { seedVideosFromCode } from "@/hooks/usePublicContent";
+import { useQueryClient } from "@tanstack/react-query";
 import {
   AddButton,
   AdminCard,
@@ -28,13 +30,37 @@ function AdminAcademy() {
   const { create, update, remove } = useVideosCrud();
   const [draft, setDraft] = useState<Draft | null>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
+  const qc = useQueryClient();
+  const [seeding, setSeeding] = useState(false);
+
+  const seed = async () => {
+    setSeeding(true);
+    try {
+      const n = await seedVideosFromCode();
+      void qc.invalidateQueries({ queryKey: ["videos"] });
+      toast.success(n ? `יובאו ${n} סרטונים מהקוד. עכשיו אפשר לערוך אותם` : "כל הסרטונים כבר במסד הנתונים");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "הייבוא נכשל");
+    } finally {
+      setSeeding(false);
+    }
+  };
 
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) =>
     setDraft((d) => (d ? { ...d, [key]: value } : d));
 
   const save = async () => {
     if (!draft) return;
-    const payload = { ...draft, embed_url: toYouTubeEmbed(draft.embed_url) };
+    if (draft.embed_url.trim() && !youTubeId(draft.embed_url)) {
+      toast.error("הקישור אינו קישור יוטיוב תקין. הדביקו קישור מסוג youtube.com/watch?v=... או youtu.be/...");
+      return;
+    }
+    const payload = {
+      ...draft,
+      embed_url: toYouTubeEmbed(draft.embed_url),
+      // אם לא הוזנה תמונה ממוזערת, נלקחת אוטומטית מהסרטון עצמו
+      thumbnail: draft.thumbnail.trim() || youTubeThumbnail(draft.embed_url),
+    };
     try {
       if (payload.id) {
         await update.mutateAsync(payload as never);
@@ -65,7 +91,14 @@ function AdminAcademy() {
       <AdminHeader
         title="ניהול אקדמיה וסרטוני הדרכה"
         subtitle="קורסי וידאו המוצגים בעמוד האקדמיה"
-        action={<AddButton label="סרטון חדש" onClick={() => setDraft(emptyVideo())} />}
+        action={
+          <div className="flex flex-wrap gap-2">
+            <button type="button" onClick={() => void seed()} disabled={seeding} className="btn-outline text-sm disabled:opacity-60">
+              ייבוא סרטונים קיימים מהקוד
+            </button>
+            <AddButton label="סרטון חדש" onClick={() => setDraft(emptyVideo())} />
+          </div>
+        }
       />
 
       <AdminCard>
@@ -162,7 +195,7 @@ function AdminAcademy() {
                 onChange={(e) => set("description", e.target.value)}
               />
             </Field>
-            <Field label="קישור לסרטון" hint="ניתן להדביק קישור YouTube רגיל — יומר אוטומטית">
+            <Field label="קישור לסרטון" hint="אפשר להדביק קישור רגיל (youtube.com/watch?v=...), קישור קצר (youtu.be/...), embed או shorts. הוא יומר אוטומטית">
               <input
                 dir="ltr"
                 className="input-field"
@@ -170,7 +203,7 @@ function AdminAcademy() {
                 onChange={(e) => set("embed_url", e.target.value)}
               />
             </Field>
-            <Field label="תמונה ממוזערת">
+            <Field label="תמונה ממוזערת" hint="אפשר להשאיר ריק: התמונה תילקח אוטומטית מהסרטון">
               <input
                 dir="ltr"
                 className="input-field"

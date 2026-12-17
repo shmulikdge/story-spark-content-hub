@@ -2,8 +2,7 @@ import { ArrowRight, Sparkles, PlayCircle, ChevronLeft } from 'lucide-react';
 import { useLang } from '@/i18n/LanguageContext';
 import { PetTabs } from '@/components/catalog/PetTabs';
 import { useProducts } from '@/hooks/useProducts';
-import { articles } from '@/data/articles';
-import { videoCourses } from '@/data/videos';
+import { usePublicArticles, usePublicVideos } from '@/hooks/usePublicContent';
 import { initialCommunityPosts } from '@/data/services';
 import { ProductGrid } from '@/components/site/ProductCard';
 import { LivePoll } from '@/components/home/LivePoll';
@@ -14,6 +13,8 @@ interface HomePageProps {
 
 export function HomePage({ onNavigate }: HomePageProps) {
   const { products } = useProducts();
+  const { articles } = usePublicArticles();
+  const { videos: videoCourses } = usePublicVideos();
   const { t, lang, dir } = useLang();
   const Arrow = dir === 'rtl' ? ChevronLeft : ArrowRight;
 
