@@ -1,19 +1,11 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { ShopPage } from "@/pages/ShopPage";
 import { parseShopSearch } from "@/lib/catalog";
+import { shopHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/shop/")({
   validateSearch: parseShopSearch,
-  head: () => ({
-    meta: [
-      { title: "חנות — פטבוטיק" },
-      { name: "description", content: "מוצרים לכלבים, חתולים, מכרסמים, דגים ותוכים, לפי קטגוריה, מחיר, צבע, צורה וחומר." },
-      { property: "og:title", content: "חנות — פטבוטיק" },
-      { property: "og:description", content: "מוצרים לחיות מחמד לפי קטגוריה, מחיר, צבע, צורה וחומר." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-    ],
-  }),
+  head: ({ match }) => shopHead(match.search),
   component: ShopRoute,
 });
 

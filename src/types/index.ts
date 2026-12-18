@@ -18,6 +18,8 @@ export interface Article {
   shopLinks?: ArticleShopLink[];
   /** תת-קטגוריה של מאמרים בתוך החיה, למשל "אילוף והתנהגות". */
   topic?: string;
+  /** טיפ אישי מהניסיון, מוצג בתיבה מעוצבת בסוף המאמר. */
+  personalTip?: string;
   /** כיסוי מאויר (אימוג'י על רקע צבעוני) במקום תמונה. אם חסר, משתמשים ב-image. */
   cover?: { emoji: string; hue: number };
 }

@@ -6,6 +6,7 @@ import { StarRating } from '@/components/site/StarRating';
 import { ArticleCover } from '@/components/site/ArticleCover';
 import { PETS, getPet } from '@/data/taxonomy';
 import { useState } from 'react';
+import { PersonalTip } from '@/components/site/PersonalTip';
 import { AffiliateDisclosure } from '@/components/site/AffiliateDisclosure';
 
 interface ArticlesPageProps {
@@ -198,6 +199,8 @@ export function ArticleDetailPage({ articleId, onBack, onNavigate }: ArticleDeta
           <p className="text-sm text-forest-500">{t.articles.publishedOn} {article.date}</p>
           <button className="btn-outline text-sm py-2">{t.articles.shareArticle}</button>
         </div>
+
+        {article.personalTip && <PersonalTip text={article.personalTip} lang={lang} />}
 
         {/* Related */}
         {related.length > 0 && (

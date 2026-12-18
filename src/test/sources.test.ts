@@ -53,3 +53,14 @@ describe("source filter", () => {
     expect(parseShopSearch({ source: "<script>" }).source).toBeUndefined();
   });
 });
+
+import { shopMeta } from "@/lib/seo";
+describe("shop head", () => {
+  it("is unique per pet/category", () => {
+    expect(shopMeta({}).title).toContain("חנות");
+    const a = shopMeta({ pet: "dogs", category: "toys" });
+    const b = shopMeta({ pet: "cats", category: "toys" });
+    expect(a.title).not.toBe(b.title);
+    expect(a.title).toContain("כלבים");
+  });
+});

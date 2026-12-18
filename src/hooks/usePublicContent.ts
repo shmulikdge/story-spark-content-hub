@@ -27,6 +27,7 @@ export function articleFromRow(row: ArticleRecord): Article {
     image: row.image || base?.image || "",
     content: Array.isArray(row.content) ? row.content : [],
     // שדות שאינם בטבלה (כיסוי מאויר, נושא וקישורי חנות) נשמרים מהקוד כשיש מאמר מקביל
+    ...(row.personal_tip ? { personalTip: row.personal_tip } : base?.personalTip ? { personalTip: base.personalTip } : {}),
     ...(base?.cover ? { cover: base.cover } : {}),
     ...(base?.topic ? { topic: base.topic } : {}),
     ...(base?.shopLinks ? { shopLinks: base.shopLinks } : {}),

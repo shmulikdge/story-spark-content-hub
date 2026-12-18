@@ -1,4 +1,5 @@
 import type { Article } from "@/types";
+import { getCategory, getPet, getSubcategory } from "@/data/taxonomy";
 
 export const SITE_NAME = "פטבוטיק";
 
@@ -70,5 +71,33 @@ export function productHead(p: ProductSeo | null | undefined) {
     ],
     links: [{ rel: "canonical", href: `/product/${p.id}` }],
     scripts: [{ type: "application/ld+json", children: JSON.stringify(ld) }],
+  };
+}
+
+/** כותרת ותיאור ייחודיים לעמוד חנות לפי חיה / קטגוריה / תת-קטגוריה. */
+export function shopMeta(search: { pet?: string; category?: string; sub?: string }) {
+  const pet = getPet(search.pet);
+  const category = getCategory(search.category);
+  const sub = getSubcategory(search.category, search.sub);
+  const parts = [sub?.label ?? category?.label, pet ? `ל${pet.label}` : undefined].filter(Boolean);
+  const heading = parts.length ? parts.join(" ") : "חנות";
+  const title = `${heading} | ${SITE_NAME}`;
+  const description = parts.length
+    ? `${heading}: מבחר מוצרים נבחרים עם השוואת מחירים וקישור ישיר לחנות. מסננים לפי מחיר, צבע, צורה וחומר.`
+    : "מוצרים לכלבים, חתולים, מכרסמים, דגים ותוכים, לפי קטגוריה, מחיר, צבע, צורה וחומר.";
+  return { heading, title, description };
+}
+
+export function shopHead(search: { pet?: string; category?: string; sub?: string }) {
+  const { title, description } = shopMeta(search);
+  return {
+    meta: [
+      { title },
+      { name: "description", content: description },
+      { property: "og:title", content: title },
+      { property: "og:description", content: description },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
   };
 }

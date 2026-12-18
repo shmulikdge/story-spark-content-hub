@@ -27,6 +27,8 @@ export interface ArticleRecord {
   content: ArticleSection[];
   status: ContentStatus;
   sort_order: number;
+  /** "טיפ אישי מהניסיון שלנו" (עמודה personal_tip; חסרה עד שמריצים את המיגרציה). */
+  personal_tip?: string | null;
 }
 
 export interface VideoRecord {

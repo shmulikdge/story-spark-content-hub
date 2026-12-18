@@ -183,6 +183,15 @@ function AdminArticles() {
                 onChange={(e) => set("excerpt", e.target.value)}
               />
             </Field>
+            <Field label="טיפ אישי מהניסיון שלנו (אופציונלי)">
+              <textarea
+                rows={3}
+                className="input-field"
+                placeholder="משפט או שניים מהניסיון האישי שלכם. יוצג בתיבה מעוצבת בסוף המאמר"
+                value={draft.personal_tip ?? ""}
+                onChange={(e) => set("personal_tip", e.target.value)}
+              />
+            </Field>
             <Field label="מחבר">
               <input
                 className="input-field"

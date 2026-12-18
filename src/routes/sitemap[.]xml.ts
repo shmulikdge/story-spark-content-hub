@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { articles } from "@/data/articles";
+import { CATEGORIES, PETS } from "@/data/taxonomy";
 
 const PAGES = ["/", "/shop", "/articles", "/academy", "/community", "/services", "/quiz"];
 
@@ -19,7 +20,12 @@ export const Route = createFileRoute("/sitemap.xml")({
           const { data } = await supabase.from("articles").select("id,legacy_id,published_date").eq("status", "published").limit(5000);
           if (data?.length) articleUrls = data.map((a) => `<url><loc>${origin}/articles/${a.legacy_id || a.id}</loc><lastmod>${String(a.published_date).slice(0, 10)}</lastmod></url>`);
         } catch { /* נשארים עם התוכן המובנה */ }
+        const shopUrls = [
+          ...PETS.map((p) => `/shop?pet=${p.id}`),
+          ...CATEGORIES.map((c) => `/shop?category=${c.id}`),
+        ].map((u) => `<url><loc>${origin}${u}</loc></url>`);
         const urls = [
+          ...shopUrls,
           ...productUrls,
           ...PAGES.map((p) => `<url><loc>${origin}${p}</loc></url>`),
           ...articleUrls,
