@@ -56,7 +56,7 @@ export function ProductDetailPage({ product, related }: { product: Product; rela
             <p className="text-sm text-forest-600">צבעים: {colors.map((c) => c.label).join(", ")}</p>
           )}
           <p className="text-sm text-forest-500">חנות: <span className="font-semibold text-forest-700">{sourceLabel(product.source, product.sourceLabel)}</span></p>
-          <BuyButton href={product.affiliateLink} source={product.source} sourceLabel={product.sourceLabel} className="w-full sm:w-auto !text-base" />
+          <BuyButton href={product.affiliateLink} source={product.source} sourceLabel={product.sourceLabel} productId={product.id} productName={product.title} className="w-full sm:w-auto !text-base" />
           <p className="text-xs text-forest-400">המחיר הקובע הוא זה שמופיע באתר החנות.</p>
         </div>
       </div>

@@ -1,3 +1,4 @@
+import { SITE_URL } from "@/lib/site";
 import { createFileRoute } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { articles } from "@/data/articles";
@@ -8,8 +9,8 @@ const PAGES = ["/", "/shop", "/articles", "/academy", "/community", "/services",
 export const Route = createFileRoute("/sitemap.xml")({
   server: {
     handlers: {
-      GET: async ({ request }: { request: Request }) => {
-        const origin = new URL(request.url).origin;
+      GET: async () => {
+        const origin = SITE_URL;
         let productUrls: string[] = [];
         try {
           const { data } = await supabase.from("products").select("id,created_at").order("created_at", { ascending: false }).limit(5000);

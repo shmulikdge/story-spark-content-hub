@@ -166,7 +166,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
       {/* Academy Preview */}
       <section className="bg-forest-950 py-16 relative overflow-hidden">
         <div className="absolute inset-0 opacity-10">
-          <img src="https://images.pexels.com/photos/10914515/pexels-photo-10914515.jpeg?auto=compress&cs=tinysrgb&h=650&w=940" alt="" className="w-full h-full object-cover" />
+          <img src="https://images.pexels.com/photos/10914515/pexels-photo-10914515.jpeg?auto=compress&cs=tinysrgb&h=650&w=940" alt="" loading="lazy" decoding="async" width={940} height={650} className="w-full h-full object-cover" />
         </div>
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-10">

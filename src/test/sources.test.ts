@@ -64,3 +64,32 @@ describe("shop head", () => {
     expect(a.title).toContain("כלבים");
   });
 });
+
+import { SITE_URL, absUrl } from "@/lib/site";
+import { articleHead, productHead, shopHead } from "@/lib/seo";
+import { trackAffiliateClick } from "@/lib/analytics";
+describe("domain, canonical, analytics", () => {
+  it("uses ourpetpath.com by default", () => {
+    expect(SITE_URL).toBe("https://ourpetpath.com");
+    expect(absUrl("/x")).toBe("https://ourpetpath.com/x");
+  });
+  it("heads carry absolute canonical and og:url", () => {
+    const pr = productHead({ id: "p1", title: "T", description: "", imageUrl: "", price: 1, rating: null });
+    expect(pr.links?.[0]?.href).toBe("https://ourpetpath.com/product/p1");
+    expect(JSON.stringify(pr.meta)).toContain("og:url");
+    const sh = shopHead({ pet: "dogs", category: "toys" });
+    expect(sh.links?.[0]?.href).toBe("https://ourpetpath.com/shop?pet=dogs&category=toys");
+    const a = articleHead({ id: "a1", titleHe: "כ", title: "t", excerptHe: "ת", excerpt: "", author: "", date: "2026-01-01", readTime: 1, category: "dogs", image: "", content: [] });
+    expect(a.links?.[0]?.href).toBe("https://ourpetpath.com/articles/a1");
+  });
+  it("affiliate click tracking is safe without gtag and sends an event with it", () => {
+    (globalThis as unknown as { window: unknown }).window = {};
+    expect(() => trackAffiliateClick({ productId: "1" })).not.toThrow();
+    const calls: unknown[][] = [];
+    (globalThis as unknown as { window: { gtag: (...a: unknown[]) => void } }).window = { gtag: (...a) => { calls.push(a); } };
+    trackAffiliateClick({ productId: "1", productName: "n", source: "shein" });
+    expect(calls[0]?.[0]).toBe("event");
+    expect(calls[0]?.[1]).toBe("affiliate_click");
+    expect(calls[0]?.[2]).toMatchObject({ store: "shein", product_id: "1" });
+  });
+});

@@ -1,3 +1,4 @@
+import { absUrl } from "@/lib/site";
 import type { Article } from "@/types";
 import { getCategory, getPet, getSubcategory } from "@/data/taxonomy";
 
@@ -29,9 +30,10 @@ export function articleHead(article: Article | undefined) {
       { property: "og:description", content: description },
       { property: "og:type", content: "article" },
       { property: "article:published_time", content: article.date },
+      { property: "og:url", content: absUrl(`/articles/${article.id}`) },
       ...(image ? [{ property: "og:image", content: image }, { name: "twitter:image", content: image }] : []),
     ],
-    links: [{ rel: "canonical", href: `/articles/${article.id}` }],
+    links: [{ rel: "canonical", href: absUrl(`/articles/${article.id}`) }],
     scripts: [{ type: "application/ld+json", children: JSON.stringify(ld) }],
   };
 }
@@ -67,9 +69,10 @@ export function productHead(p: ProductSeo | null | undefined) {
       { property: "og:title", content: title },
       { property: "og:description", content: description },
       { property: "og:type", content: "product" },
+      { property: "og:url", content: absUrl(`/product/${p.id}`) },
       ...(p.imageUrl ? [{ property: "og:image", content: p.imageUrl }, { name: "twitter:image", content: p.imageUrl }] : []),
     ],
-    links: [{ rel: "canonical", href: `/product/${p.id}` }],
+    links: [{ rel: "canonical", href: absUrl(`/product/${p.id}`) }],
     scripts: [{ type: "application/ld+json", children: JSON.stringify(ld) }],
   };
 }
@@ -90,8 +93,13 @@ export function shopMeta(search: { pet?: string; category?: string; sub?: string
 
 export function shopHead(search: { pet?: string; category?: string; sub?: string }) {
   const { title, description } = shopMeta(search);
+  const q = new URLSearchParams();
+  for (const k of ["pet", "category", "sub"] as const) if (search[k]) q.set(k, search[k] as string);
+  const url = absUrl(`/shop${q.toString() ? `?${q}` : ""}`);
   return {
+    links: [{ rel: "canonical", href: url }],
     meta: [
+      { property: "og:url", content: url },
       { title },
       { name: "description", content: description },
       { property: "og:title", content: title },

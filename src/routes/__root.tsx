@@ -1,3 +1,4 @@
+import { analyticsHead } from "@/lib/analytics";
 import type { ErrorComponentProps } from "@tanstack/react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
@@ -79,9 +80,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: "פטבוטיק" },
       { property: "og:locale", content: "he_IL" },
+      ...analyticsHead().meta,
       { name: "twitter:card", content: "summary_large_image" },
     ],
     scripts: [
+      ...analyticsHead().scripts,
       {
         type: "application/ld+json",
         children: JSON.stringify({

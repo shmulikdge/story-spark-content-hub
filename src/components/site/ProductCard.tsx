@@ -5,15 +5,17 @@ import { getColor, getSubcategory } from "@/data/taxonomy";
 import type { ColorId } from "@/lib/colors";
 import { discountPercent, formatPrice, safeHttpsUrl } from "@/lib/format";
 import { ctaLabel, sourceLabel as storeName } from "@/lib/sources";
+import { trackAffiliateClick } from "@/lib/analytics";
 import type { Product } from "@/types/product";
 
 /** כפתור רכישה: נפתח בלשונית חדשה, מסומן כקישור שותפים, והטקסט נגזר מהחנות. הקישור לעולם לא משתנה. */
-export function BuyButton({ href, source = "aliexpress", sourceLabel, className = "" }: { href: string; source?: string; sourceLabel?: string | null; className?: string }) {
+export function BuyButton({ href, source = "aliexpress", sourceLabel, className = "", productId, productName }: { href: string; source?: string; sourceLabel?: string | null; className?: string; productId?: string; productName?: string }) {
   return (
     <a
       href={safeHttpsUrl(href)}
       target="_blank"
       rel="sponsored noopener noreferrer"
+      onClick={() => trackAffiliateClick({ productId, productName, source })}
       className={`btn-accent text-sm ${className}`}
     >
       {ctaLabel(source, sourceLabel)}
@@ -118,7 +120,7 @@ export function ProductCard({ product, activeColor }: { product: Product; active
         )}
         <div className="mt-auto space-y-3">
           <PriceTag product={product} />
-          <BuyButton href={product.affiliateLink} source={product.source} sourceLabel={product.sourceLabel} className="w-full !px-3 !py-2.5" />
+          <BuyButton href={product.affiliateLink} source={product.source} sourceLabel={product.sourceLabel} productId={product.id} productName={product.title} className="w-full !px-3 !py-2.5" />
         </div>
       </div>
     </article>
