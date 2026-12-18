@@ -18,7 +18,7 @@ describe("source detection", () => {
     ["https://ksp.co.il/web/item/123", "ksp"],
   ])("%s -> %s", (url, slug) => expect(detectSource(url)?.slug).toBe(slug));
   it("returns null for unknown or invalid links and never rewrites them", () => {
-    expect(detectSource("https://temu.com/x")).toBeNull();
+    expect(detectSource("https://zara.com/x")).toBeNull();
     expect(detectSource("not a url")).toBeNull();
     expect(detectSource("https://evil.test/aliexpress.com")).toBeNull();
     expect(detectSource("https://aliexpress.com.evil.test/")).toBeNull();

@@ -3,7 +3,9 @@ import { AdminModal, Field } from "@/components/admin/ui";
 import { CATEGORIES, COLORS, PETS, type PetId } from "@/data/taxonomy";
 import { MATERIALS, SHAPES } from "@/lib/attributes";
 import { safeHttpsUrl } from "@/lib/format";
-import { DEFAULT_SOURCE, SOURCES, detectSource, isValidSourceSlug, sourceLabel, toSourceSlug } from "@/lib/sources";
+import { useAffiliateSources } from "@/hooks/useAffiliate";
+import { detectSourceWith } from "@/lib/affiliate";
+import { DEFAULT_SOURCE, SOURCES, isValidSourceSlug, toSourceSlug } from "@/lib/sources";
 import type { ProductDraft } from "@/types/product";
 
 export const emptyProduct = (): ProductDraft => ({
@@ -41,7 +43,13 @@ export function ProductForm({ initial, saving, onSave, onClose }: Props) {
   const [d, setD] = useState(initial);
   const [error, setError] = useState("");
   const [manualSource, setManualSource] = useState(!!initial.id);
-  const detected = detectSource(d.affiliateLink);
+  const dbSources = useAffiliateSources().data ?? [];
+  const detected = detectSourceWith(d.affiliateLink, dbSources);
+  const labelFor = (slug: string, label: string) => (SOURCES.some((s) => s.slug === slug) ? null : label);
+  const sourceOptions = [
+    ...SOURCES.map((s) => ({ slug: s.slug, label: s.label })),
+    ...dbSources.filter((s) => s.is_active && !SOURCES.some((b) => b.slug === s.slug)).map((s) => ({ slug: s.slug, label: s.display_name })),
+  ];
   const set = <K extends keyof ProductDraft>(key: K, value: ProductDraft[K]) => setD((x) => ({ ...x, [key]: value }));
 
   const category = CATEGORIES.find((c) => c.id === d.category);
@@ -170,8 +178,8 @@ export function ProductForm({ initial, saving, onSave, onClose }: Props) {
               value={d.affiliateLink}
               onChange={(e) => {
                 const link = e.target.value;
-                const detected = detectSource(link);
-                setD((prev) => ({ ...prev, affiliateLink: link, ...(detected && !manualSource ? { source: detected.slug, sourceLabel: null } : {}) }));
+                const detected = detectSourceWith(link, dbSources);
+                setD((prev) => ({ ...prev, affiliateLink: link, ...(detected && !manualSource ? { source: detected.slug, sourceLabel: labelFor(detected.slug, detected.label) } : {}) }));
               }}
               placeholder="https://s.click.aliexpress.com/e/... או https://onelink.shein.com/..."
             />
@@ -180,18 +188,18 @@ export function ProductForm({ initial, saving, onSave, onClose }: Props) {
         <Field label="חנות / מקור" hint={detected ? `זוהה אוטומטית: ${detected.label}` : "לא זוהה מהקישור. בחרו ידנית או הוסיפו מקור חדש"}>
           <select
             className="input-field"
-            value={SOURCES.some((s) => s.slug === d.source) ? d.source : "__custom"}
+            value={sourceOptions.some((s) => s.slug === d.source) ? d.source : "__custom"}
             onChange={(e) => {
               setManualSource(true);
               if (e.target.value === "__custom") setD((prev) => ({ ...prev, source: "", sourceLabel: "" }));
-              else setD((prev) => ({ ...prev, source: e.target.value, sourceLabel: null }));
+              else setD((prev) => ({ ...prev, source: e.target.value, sourceLabel: labelFor(e.target.value, sourceOptions.find((o) => o.slug === e.target.value)?.label ?? "") }));
             }}
           >
-            {SOURCES.map((s) => <option key={s.slug} value={s.slug}>{s.label}</option>)}
+            {sourceOptions.map((s) => <option key={s.slug} value={s.slug}>{s.label}</option>)}
             <option value="__custom">מקור חדש...</option>
           </select>
         </Field>
-        {!SOURCES.some((s) => s.slug === d.source) && (
+        {!sourceOptions.some((s) => s.slug === d.source) && (
           <Field label="שם המקור החדש" hint="לדוגמה: Temu. נוצר מזהה אוטומטי באותיות לטיניות">
             <input
               className="input-field"

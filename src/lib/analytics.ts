@@ -29,4 +29,15 @@ export function trackAffiliateClick({ productId, productName, source }: Affiliat
     const g = (window as unknown as { gtag?: Gtag }).gtag;
     g?.("event", "affiliate_click", { product_id: productId, product_name: productName, store: source, transport_type: "beacon" });
   } catch { /* אנליטיקה לא צריכה לשבור את הקליק */ }
+  logClick({ productId, productName, source });
+}
+
+/** רושם את הקליק במסד (טבלת affiliate_clicks) לצורך לוח ההכנסות. נכשל בשקט. */
+function logClick({ productId, productName, source }: AffiliateClick) {
+  if (!source || typeof window === "undefined") return;
+  void import("@/lib/supabase")
+    .then(({ supabase }) =>
+      supabase.from("affiliate_clicks").insert({ source_slug: source, product_id: productId?.slice(0, 64), product_name: productName?.slice(0, 200) }),
+    )
+    .catch(() => undefined);
 }

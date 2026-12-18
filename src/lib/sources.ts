@@ -17,6 +17,7 @@ export const DEFAULT_SOURCE = "aliexpress";
 export const SOURCES: SourceDef[] = [
   { slug: "aliexpress", label: "AliExpress", hosts: [/(^|\.)aliexpress\.(com|us|ru)$/, /(^|\.)ali\.ski$/, /(^|\.)aliexpress\.com\.[a-z]{2}$/] },
   { slug: "shein", label: "SHEIN", hosts: [/(^|\.)shein\.(com|co\.[a-z]{2}|[a-z]{2})$/, /(^|\.)shein\.com\.[a-z]{2}$/, /(^|\.)shein\.top$/] },
+  { slug: "temu", label: "Temu", hosts: [/(^|\.)temu\.com$/] },
   { slug: "ebay", label: "eBay", hosts: [/(^|\.)ebay\.[a-z.]+$/, /(^|\.)ebay\.to$/] },
   { slug: "amazon", label: "Amazon", hosts: [/(^|\.)amazon\.[a-z.]+$/, /(^|\.)amzn\.(to|com|eu|asia)$/, /(^|\.)a\.co$/] },
   { slug: "banggood", label: "Banggood", hosts: [/(^|\.)banggood\.com$/, /(^|\.)bnggd\.com$/] },

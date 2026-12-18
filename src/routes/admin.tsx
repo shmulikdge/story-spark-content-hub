@@ -6,6 +6,7 @@ import {
   ListChecks,
   Handshake,
   Package,
+  Wallet,
   LogOut,
   ShieldAlert,
   Loader2,
@@ -36,6 +37,7 @@ const navItems: { to: string; label: string; icon: typeof Package; exact?: boole
   { to: "/admin/quizzes", label: "שאלונים", icon: ListChecks },
   { to: "/admin/services", label: "שירותים", icon: Handshake },
   { to: "/admin/products", label: "מוצרים", icon: Package },
+  { to: "/admin/revenue", label: "הכנסות ותשלומים", icon: Wallet },
 ];
 
 function AdminLayout() {
