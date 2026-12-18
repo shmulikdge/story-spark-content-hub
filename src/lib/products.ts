@@ -18,7 +18,7 @@ function parseVariants(value: unknown): ColorVariant[] {
   });
 }
 
-function fromRow(row: Tables<"products"> & { is_active?: boolean; color_variants?: unknown }): Product {
+function fromRow(row: Tables<"products"> & { is_active?: boolean; color_variants?: unknown; source?: string; source_label?: string | null }): Product {
   const variants = parseVariants(row.color_variants);
   const inferred = inferAttributes(row.original_title, row.title, row.description);
   return {
@@ -38,6 +38,8 @@ function fromRow(row: Tables<"products"> & { is_active?: boolean; color_variants
     shapes: mergeAttributeIds(row.shapes, inferred.shapes),
     materials: mergeAttributeIds(row.materials, inferred.materials),
     originalTitle: row.original_title,
+    source: row.source ?? "aliexpress",
+    sourceLabel: row.source_label ?? null,
     createdAt: row.created_at,
     // לפני שהמיגרציה רצה העמודות לא קיימות, ולכן ברירות מחדל
     isActive: row.is_active ?? true,
@@ -77,10 +79,16 @@ export async function saveProduct(draft: ProductDraft): Promise<void> {
     shapes: draft.shapes,
     materials: draft.materials,
     original_title: draft.originalTitle,
+    // לפני שהמיגרציה רצה העמודות לא קיימות. מוצרי AliExpress (ברירת המחדל) נשמרים בלעדיהן.
+    ...(draft.source !== "aliexpress" || draft.sourceLabel
+      ? { source: draft.source || "aliexpress", source_label: draft.sourceLabel?.trim() || null }
+      : {}),
   };
+  // שדות המקור עדיין לא בטיפוסים שנוצרו אוטומטית, לכן הטיפוס רופף כאן
+  const payload = row as typeof row & Record<string, never>;
   const query = draft.id
-    ? supabase.from("products").update(row).eq("id", draft.id)
-    : supabase.from("products").insert(row);
+    ? supabase.from("products").update(payload).eq("id", draft.id)
+    : supabase.from("products").insert(payload);
   // select() כדי לגלות מצב שבו ה-RLS חסם את העדכון בלי להחזיר שגיאה
   const { data, error } = await query.select("id");
   if (error) {

@@ -20,7 +20,7 @@ export interface AffiliateProduct {
 export function affiliateProduct(p: AffiliateProduct): Product {
   return {
     ...p, id: `ae-${p.aliexpressProductId}`, originalTitle: p.originalTitle ?? p.title, description: "", category: "", subcategory: "", petTypes: [],
-    colors: mergeColors([], p.colorVariants ?? [], p.title), ...inferAttributes(p.title), createdAt: "", isActive: true, colorVariants: p.colorVariants ?? [],
+    colors: mergeColors([], p.colorVariants ?? [], p.title), ...inferAttributes(p.title), createdAt: "", source: "aliexpress", sourceLabel: null, isActive: true, colorVariants: p.colorVariants ?? [],
   };
 }
 

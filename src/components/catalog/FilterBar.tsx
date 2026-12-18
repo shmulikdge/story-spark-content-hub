@@ -3,6 +3,7 @@ import { getColor } from "@/data/taxonomy";
 import { MATERIALS, SHAPES } from "@/lib/attributes";
 import { filterProducts, type ShopSearch, type SortKey } from "@/lib/catalog";
 import { FILTER_COLOR_IDS } from "@/lib/colors";
+import { activeSources } from "@/lib/sources";
 import type { Product } from "@/types/product";
 
 interface Props {
@@ -16,6 +17,8 @@ const toNumber = (value: string) => (value === "" ? undefined : Math.max(0, Numb
 export function FilterBar({ products, search, onChange }: Props) {
   // ספירות המאפיינים מתייחסות לחיה, לקטגוריה ולשאר הסינון, בלי להיעלם אחרי בחירת מאפיין.
   const scoped = filterProducts(products, { ...search, color: undefined, shape: undefined, material: undefined, sort: undefined });
+  // חנויות שיש בהן מוצרים בקטגוריה הנוכחית (בלי סינון החנות עצמו, כדי שהצ'יפים לא ייעלמו אחרי בחירה)
+  const sources = activeSources(filterProducts(products, { ...search, source: undefined, color: undefined, shape: undefined, material: undefined, sort: undefined }));
   const colors = FILTER_COLOR_IDS.flatMap((id) => {
     const color = getColor(id);
     return color ? [{ color, count: scoped.filter((p) => p.colors.includes(id)).length }] : [];
@@ -64,6 +67,25 @@ export function FilterBar({ products, search, onChange }: Props) {
           </label>
         )}
       </div>
+
+      {sources.length > 1 && (
+        <div role="group" aria-label="סינון לפי חנות" className="flex flex-wrap items-center gap-2 text-sm text-forest-700">
+          <span>חנות:</span>
+          <button aria-pressed={!search.source} onClick={() => onChange({ source: undefined })} className={`rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${!search.source ? "border-forest-600 bg-forest-600 text-cream-50" : "border-forest-200 bg-white hover:bg-cream-100"}`}>
+            הכל
+          </button>
+          {sources.map((src) => (
+            <button
+              key={src.slug}
+              aria-pressed={search.source === src.slug}
+              onClick={() => onChange({ source: search.source === src.slug ? undefined : src.slug })}
+              className={`rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${search.source === src.slug ? "border-forest-600 bg-forest-600 text-cream-50" : "border-forest-200 bg-white hover:bg-cream-100"}`}
+            >
+              {src.label} ({src.count})
+            </button>
+          ))}
+        </div>
+      )}
 
       {scoped.length > 0 && (
         <div role="group" aria-label="סינון לפי צבע" className="flex flex-wrap items-center gap-2 text-sm text-forest-700">

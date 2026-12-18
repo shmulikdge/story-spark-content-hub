@@ -2,6 +2,8 @@ import { Link } from "@tanstack/react-router";
 import { ChevronLeft, Star } from "lucide-react";
 import { BuyButton, PriceTag, ProductGrid } from "@/components/site/ProductCard";
 import { COLORS, getCategory, getSubcategory } from "@/data/taxonomy";
+import { AffiliateDisclosure } from "@/components/site/AffiliateDisclosure";
+import { sourceLabel } from "@/lib/sources";
 import type { Product } from "@/types/product";
 
 export function ProductDetailPage({ product, related }: { product: Product; related: Product[] }) {
@@ -53,10 +55,9 @@ export function ProductDetailPage({ product, related }: { product: Product; rela
           {colors.length > 0 && (
             <p className="text-sm text-forest-600">צבעים: {colors.map((c) => c.label).join(", ")}</p>
           )}
-          <BuyButton href={product.affiliateLink} className="w-full sm:w-auto !text-base" />
-          <p className="text-xs text-forest-400">
-            זהו קישור שותפים: ייתכן שנקבל עמלה על רכישה, ללא תוספת תשלום מצדכם. המחיר הקובע הוא זה שמופיע ב-AliExpress.
-          </p>
+          <p className="text-sm text-forest-500">חנות: <span className="font-semibold text-forest-700">{sourceLabel(product.source, product.sourceLabel)}</span></p>
+          <BuyButton href={product.affiliateLink} source={product.source} sourceLabel={product.sourceLabel} className="w-full sm:w-auto !text-base" />
+          <p className="text-xs text-forest-400">המחיר הקובע הוא זה שמופיע באתר החנות.</p>
         </div>
       </div>
 
@@ -66,6 +67,8 @@ export function ProductDetailPage({ product, related }: { product: Product; rela
           <ProductGrid products={related} />
         </section>
       )}
+
+      <AffiliateDisclosure className="mt-10" />
     </div>
   );
 }

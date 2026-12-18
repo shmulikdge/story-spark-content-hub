@@ -3,6 +3,7 @@ import { AdminModal, Field } from "@/components/admin/ui";
 import { CATEGORIES, COLORS, PETS, type PetId } from "@/data/taxonomy";
 import { MATERIALS, SHAPES } from "@/lib/attributes";
 import { safeHttpsUrl } from "@/lib/format";
+import { DEFAULT_SOURCE, SOURCES, detectSource, isValidSourceSlug, sourceLabel, toSourceSlug } from "@/lib/sources";
 import type { ProductDraft } from "@/types/product";
 
 export const emptyProduct = (): ProductDraft => ({
@@ -21,6 +22,8 @@ export const emptyProduct = (): ProductDraft => ({
   shapes: [],
   materials: [],
   originalTitle: null,
+  source: DEFAULT_SOURCE,
+  sourceLabel: null,
 });
 
 const toggle = <T,>(list: T[], item: T) => (list.includes(item) ? list.filter((x) => x !== item) : [...list, item]);
@@ -37,6 +40,8 @@ interface Props {
 export function ProductForm({ initial, saving, onSave, onClose }: Props) {
   const [d, setD] = useState(initial);
   const [error, setError] = useState("");
+  const [manualSource, setManualSource] = useState(!!initial.id);
+  const detected = detectSource(d.affiliateLink);
   const set = <K extends keyof ProductDraft>(key: K, value: ProductDraft[K]) => setD((x) => ({ ...x, [key]: value }));
 
   const category = CATEGORIES.find((c) => c.id === d.category);
@@ -45,6 +50,7 @@ export function ProductForm({ initial, saving, onSave, onClose }: Props) {
   const submit = () => {
     if (!safeHttpsUrl(d.affiliateLink)) return setError("קישור השותפים חייב להתחיל ב-https://");
     if (d.imageUrl && !safeHttpsUrl(d.imageUrl)) return setError("כתובת התמונה חייבת להתחיל ב-https://");
+    if (!isValidSourceSlug(d.source)) return setError("יש לבחור מקור, או להזין שם מקור חדש באותיות לטיניות");
     if (!d.petTypes.length) return setError("יש לבחור לפחות חיה אחת");
     if (d.price !== null && d.originalPrice !== null && d.originalPrice < d.price) {
       return setError("המחיר המקורי חייב להיות גבוה מהמחיר הנוכחי");
@@ -156,10 +162,45 @@ export function ProductForm({ initial, saving, onSave, onClose }: Props) {
           <input dir="ltr" className="input-field" value={d.aliexpressProductId ?? ""} onChange={(e) => set("aliexpressProductId", e.target.value.trim() || null)} />
         </Field>
         <div className="md:col-span-2">
-          <Field label="קישור שותפים">
-            <input required dir="ltr" className="input-field" value={d.affiliateLink} onChange={(e) => set("affiliateLink", e.target.value)} placeholder="https://s.click.aliexpress.com/e/..." />
+          <Field label="קישור שותפים" hint="הקישור נשמר בדיוק כפי שהודבק, כולל כל פרמטרי המעקב. המקור מזוהה אוטומטית מהקישור">
+            <input
+              required
+              dir="ltr"
+              className="input-field"
+              value={d.affiliateLink}
+              onChange={(e) => {
+                const link = e.target.value;
+                const detected = detectSource(link);
+                setD((prev) => ({ ...prev, affiliateLink: link, ...(detected && !manualSource ? { source: detected.slug, sourceLabel: null } : {}) }));
+              }}
+              placeholder="https://s.click.aliexpress.com/e/... או https://onelink.shein.com/..."
+            />
           </Field>
         </div>
+        <Field label="חנות / מקור" hint={detected ? `זוהה אוטומטית: ${detected.label}` : "לא זוהה מהקישור. בחרו ידנית או הוסיפו מקור חדש"}>
+          <select
+            className="input-field"
+            value={SOURCES.some((s) => s.slug === d.source) ? d.source : "__custom"}
+            onChange={(e) => {
+              setManualSource(true);
+              if (e.target.value === "__custom") setD((prev) => ({ ...prev, source: "", sourceLabel: "" }));
+              else setD((prev) => ({ ...prev, source: e.target.value, sourceLabel: null }));
+            }}
+          >
+            {SOURCES.map((s) => <option key={s.slug} value={s.slug}>{s.label}</option>)}
+            <option value="__custom">מקור חדש...</option>
+          </select>
+        </Field>
+        {!SOURCES.some((s) => s.slug === d.source) && (
+          <Field label="שם המקור החדש" hint="לדוגמה: Temu. נוצר מזהה אוטומטי באותיות לטיניות">
+            <input
+              className="input-field"
+              value={d.sourceLabel ?? ""}
+              onChange={(e) => setD((prev) => ({ ...prev, sourceLabel: e.target.value, source: toSourceSlug(e.target.value) }))}
+              placeholder="Temu"
+            />
+          </Field>
+        )}
         <div className="md:col-span-2">
           <Field label="כתובת תמונה">
             <input dir="ltr" className="input-field" value={d.imageUrl} onChange={(e) => set("imageUrl", e.target.value)} placeholder="https://..." />

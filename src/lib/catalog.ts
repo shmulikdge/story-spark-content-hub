@@ -1,5 +1,6 @@
 import { COLORS, PETS, categoriesForPet, getCategory, getSubcategory, type PetId } from "@/data/taxonomy";
 import { getMaterial, getShape } from "@/lib/attributes";
+import { isValidSourceSlug } from "@/lib/sources";
 import type { Product } from "@/types/product";
 
 export type SortKey = "newest" | "price-asc" | "price-desc" | "rating";
@@ -16,6 +17,8 @@ export interface ShopSearch {
   shape?: string;
   material?: string;
   sale?: boolean;
+  /** slug של החנות/מקור (aliexpress, shein...). */
+  source?: string;
   sort?: SortKey;
 }
 
@@ -40,6 +43,7 @@ export function parseShopSearch(raw: Record<string, unknown>): ShopSearch {
     color: COLORS.find((c) => c.id === raw["color"])?.id,
     shape: getShape(text(raw["shape"]))?.id,
     material: getMaterial(text(raw["material"]))?.id,
+    source: (() => { const v = text(raw["source"])?.toLowerCase(); return v && isValidSourceSlug(v) ? v : undefined; })(),
     sale: raw["sale"] === true || raw["sale"] === "true" ? true : undefined,
     sort: SORTS.find((s) => s === raw["sort"]),
   };
@@ -68,6 +72,7 @@ export function categoryTree(products: Product[], pet?: PetId) {
 export function filterProducts(products: Product[], s: ShopSearch): Product[] {
   const words = (s.q ?? "").toLowerCase().split(/\s+/).filter(Boolean);
   const result = forPet(products, s.pet).filter((p) => {
+    if (s.source && p.source !== s.source) return false;
     if (s.category && p.category !== s.category) return false;
     if (s.sub && p.subcategory !== s.sub) return false;
     if (s.color && !p.colors.includes(s.color)) return false;

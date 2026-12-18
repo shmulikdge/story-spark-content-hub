@@ -70,7 +70,7 @@ export function ServicesPage() {
                       <a
                         href={service.ctaUrl}
                         target="_blank"
-                        rel="noopener noreferrer"
+                        rel="sponsored noopener noreferrer"
                         className="btn-primary"
                       >
                         {t.services.getQuote}

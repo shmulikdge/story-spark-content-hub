@@ -74,6 +74,8 @@ export function ProductSearchImport() {
         colors: p.colors,
         shapes: p.shapes,
         materials: p.materials,
+        source: "aliexpress",
+        sourceLabel: null,
       };
       try {
         await save.mutateAsync(draft);

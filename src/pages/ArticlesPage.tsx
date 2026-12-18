@@ -6,6 +6,7 @@ import { StarRating } from '@/components/site/StarRating';
 import { ArticleCover } from '@/components/site/ArticleCover';
 import { PETS, getPet } from '@/data/taxonomy';
 import { useState } from 'react';
+import { AffiliateDisclosure } from '@/components/site/AffiliateDisclosure';
 
 interface ArticlesPageProps {
   onNavigate: (page: string) => void;
@@ -223,6 +224,7 @@ export function ArticleDetailPage({ articleId, onBack, onNavigate }: ArticleDeta
             </div>
           </div>
         )}
+        <AffiliateDisclosure className="mt-10" />
       </div>
     </div>
   );

@@ -4,17 +4,19 @@ import { ExternalLink, Star } from "lucide-react";
 import { getColor, getSubcategory } from "@/data/taxonomy";
 import type { ColorId } from "@/lib/colors";
 import { discountPercent, formatPrice, safeHttpsUrl } from "@/lib/format";
+import { ctaLabel, sourceLabel as storeName } from "@/lib/sources";
 import type { Product } from "@/types/product";
 
-export function BuyButton({ href, className = "" }: { href: string; className?: string }) {
+/** כפתור רכישה: נפתח בלשונית חדשה, מסומן כקישור שותפים, והטקסט נגזר מהחנות. הקישור לעולם לא משתנה. */
+export function BuyButton({ href, source = "aliexpress", sourceLabel, className = "" }: { href: string; source?: string; sourceLabel?: string | null; className?: string }) {
   return (
     <a
       href={safeHttpsUrl(href)}
       target="_blank"
-      rel="noopener noreferrer sponsored"
+      rel="sponsored noopener noreferrer"
       className={`btn-accent text-sm ${className}`}
     >
-      לרכישה ב-AliExpress
+      {ctaLabel(source, sourceLabel)}
       <ExternalLink size={16} aria-hidden />
     </a>
   );
@@ -22,7 +24,7 @@ export function BuyButton({ href, className = "" }: { href: string; className?: 
 
 export function PriceTag({ product, large }: { product: Product; large?: boolean }) {
   if (product.price === null) {
-    return <span className="text-sm text-forest-500">המחיר מופיע ב-AliExpress</span>;
+    return <span className="text-sm text-forest-500">המחיר מופיע באתר החנות</span>;
   }
   return (
     <span className="flex items-baseline gap-2">
@@ -98,7 +100,10 @@ export function ProductCard({ product, activeColor }: { product: Product; active
       </Link>
 
       <div className="p-3 sm:p-4 flex flex-col gap-2 flex-1">
-        {subLabel && <p className="text-xs text-forest-400 font-medium">{subLabel}</p>}
+        <p className="flex items-center justify-between gap-2 text-xs text-forest-400 font-medium">
+          <span>{subLabel}</span>
+          <span className="rounded-full bg-cream-200 text-forest-600 px-2 py-0.5 font-semibold" data-testid="source-badge">{storeName(product.source, product.sourceLabel)}</span>
+        </p>
         <h3 className="font-display text-sm sm:text-base font-semibold text-forest-800 line-clamp-2">
           <Link to="/product/$productId" params={{ productId: product.id }} className="hover:text-forest-600">
             {product.title}
@@ -113,7 +118,7 @@ export function ProductCard({ product, activeColor }: { product: Product; active
         )}
         <div className="mt-auto space-y-3">
           <PriceTag product={product} />
-          <BuyButton href={product.affiliateLink} className="w-full !px-3 !py-2.5" />
+          <BuyButton href={product.affiliateLink} source={product.source} sourceLabel={product.sourceLabel} className="w-full !px-3 !py-2.5" />
         </div>
       </div>
     </article>

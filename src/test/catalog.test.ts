@@ -18,6 +18,8 @@ const product = (id: string, colors: string[], shapes: string[], materials: stri
   petTypes: ["dogs"],
   colors,
   originalTitle: null,
+  source: "aliexpress",
+  sourceLabel: null,
   createdAt: "",
   isActive: true,
   colorVariants: [],

@@ -19,6 +19,10 @@ export interface Product {
   shapes: string[];
   materials: string[];
   originalTitle: string | null;
+  /** slug של החנות/תוכנית השותפים (aliexpress, shein, ebay...). */
+  source: string;
+  /** שם תצוגה למקור מותאם שאינו ברשימה המובנית. */
+  sourceLabel: string | null;
   createdAt: string;
   /** false = הוסתר כי אינו זמין יותר ב-AliExpress. מוצג רק למנהל. */
   isActive: boolean;

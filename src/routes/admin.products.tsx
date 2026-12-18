@@ -6,7 +6,8 @@ import { ProductSearchImport } from "@/components/admin/ProductSearchImport";
 import { ImportPanel } from "@/components/admin/ImportPanel";
 import { emptyProduct, ProductForm } from "@/components/admin/ProductForm";
 import { AddButton, AdminCard, AdminHeader, ConfirmDialog, EmptyState, LoadingState, RowActions } from "@/components/admin/ui";
-import { getCategory, getSubcategory } from "@/data/taxonomy";
+import { CATEGORIES, getCategory, getSubcategory } from "@/data/taxonomy";
+import { activeSources, sourceLabel } from "@/lib/sources";
 import { useProductMutations, useProducts } from "@/hooks/useProducts";
 import { formatPrice } from "@/lib/format";
 import type { Product, ProductDraft } from "@/types/product";
@@ -21,11 +22,18 @@ function AdminProducts() {
   const [draft, setDraft] = useState<ProductDraft | null>(null);
   const [toDelete, setToDelete] = useState<Product | null>(null);
   const [query, setQuery] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState("");
+  const [sourceFilter, setSourceFilter] = useState("");
+  const sources = useMemo(() => activeSources(products), [products]);
 
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return q ? products.filter((p) => `${p.title} ${p.originalTitle ?? ""} ${p.aliexpressProductId ?? ""}`.toLowerCase().includes(q)) : products;
-  }, [products, query]);
+    return products.filter((p) => {
+      if (categoryFilter && p.category !== categoryFilter) return false;
+      if (sourceFilter && p.source !== sourceFilter) return false;
+      return !q || `${p.title} ${p.originalTitle ?? ""} ${p.aliexpressProductId ?? ""}`.toLowerCase().includes(q);
+    });
+  }, [products, query, categoryFilter, sourceFilter]);
 
   const onSave = async (d: ProductDraft) => {
     try {
@@ -59,14 +67,24 @@ function AdminProducts() {
       <ImportPanel onImported={setDraft} />
       <CatalogTools />
 
-      <input
-        type="search"
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-        placeholder="חיפוש לפי שם או מזהה..."
-        aria-label="חיפוש מוצרים"
-        className="input-field mb-4 max-w-md"
-      />
+      <div className="flex flex-wrap gap-3 mb-4">
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="חיפוש לפי שם או מזהה..."
+          aria-label="חיפוש מוצרים"
+          className="input-field max-w-md"
+        />
+        <select aria-label="סינון לפי קטגוריה" value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)} className="input-field !w-auto">
+          <option value="">כל הקטגוריות</option>
+          {CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
+        </select>
+        <select aria-label="סינון לפי חנות" value={sourceFilter} onChange={(e) => setSourceFilter(e.target.value)} className="input-field !w-auto">
+          <option value="">כל החנויות</option>
+          {sources.map((s) => <option key={s.slug} value={s.slug}>{s.label} ({s.count})</option>)}
+        </select>
+      </div>
 
       <AdminCard>
         {isLoading ? (
@@ -91,6 +109,7 @@ function AdminProducts() {
                       <div className="flex items-center gap-3">
                         {p.imageUrl && <img src={p.imageUrl} alt="" loading="lazy" className="w-10 h-10 rounded-lg object-cover" />}
                         <span className="font-medium text-forest-800 line-clamp-2">{p.title}</span>
+                        <span className="tag-pill bg-cream-200 text-forest-600 shrink-0" data-testid="source-badge">{sourceLabel(p.source, p.sourceLabel)}</span>
                         {!p.isActive && <span className="tag-pill bg-warning-100 text-warning-700 shrink-0">מוסתר (לא זמין)</span>}
                       </div>
                     </td>
