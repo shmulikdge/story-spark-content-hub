@@ -28,6 +28,13 @@ export interface Product {
   isActive: boolean;
   /** וריאציות צבע מ-AliExpress (עם תמונה כשקיימת). ריק אם אין. */
   colorVariants: ColorVariant[];
+  /** שדות עריכה (אופציונליים): "מתאים במיוחד ל...", יתרונות/חסרונות, סיכום מקורי ו-SEO. */
+  bestFor?: string;
+  pros?: string[];
+  cons?: string[];
+  summaryHe?: string;
+  seoTitle?: string;
+  seoDescription?: string;
 }
 
 /** מוצר לפני שמירה (חדש או בעריכה). שדות הסנכרון (isActive, colorVariants) נכתבים רק מהשרת. */

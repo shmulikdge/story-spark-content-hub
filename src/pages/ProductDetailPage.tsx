@@ -4,6 +4,7 @@ import { BuyButton, PriceTag, ProductGrid } from "@/components/site/ProductCard"
 import { COLORS, getCategory, getSubcategory } from "@/data/taxonomy";
 import { AffiliateDisclosure } from "@/components/site/AffiliateDisclosure";
 import { sourceLabel } from "@/lib/sources";
+import { OffersTable } from "@/components/site/OffersTable";
 import type { Product } from "@/types/product";
 
 export function ProductDetailPage({ product, related }: { product: Product; related: Product[] }) {
@@ -60,6 +61,33 @@ export function ProductDetailPage({ product, related }: { product: Product; rela
           <p className="text-xs text-forest-400">המחיר הקובע הוא זה שמופיע באתר החנות.</p>
         </div>
       </div>
+
+      <OffersTable product={product} />
+
+      {(product.summaryHe || product.bestFor || product.pros?.length || product.cons?.length) && (
+        <section className="mt-10 space-y-4" data-testid="product-editorial">
+          {product.summaryHe && <p className="text-forest-700 leading-relaxed max-w-3xl">{product.summaryHe}</p>}
+          {product.bestFor && (
+            <p className="rounded-2xl bg-cream-100 p-4 text-forest-700"><strong>למי זה מתאים: </strong>{product.bestFor}</p>
+          )}
+          {(product.pros?.length || product.cons?.length) ? (
+            <div className="grid gap-4 md:grid-cols-2">
+              {product.pros?.length ? (
+                <div className="rounded-2xl border border-success-200 p-4">
+                  <h2 className="font-semibold text-forest-800 mb-2">יתרונות</h2>
+                  <ul className="list-disc ps-5 space-y-1 text-forest-700">{product.pros.map((x) => <li key={x}>{x}</li>)}</ul>
+                </div>
+              ) : null}
+              {product.cons?.length ? (
+                <div className="rounded-2xl border border-cream-300 p-4">
+                  <h2 className="font-semibold text-forest-800 mb-2">חסרונות</h2>
+                  <ul className="list-disc ps-5 space-y-1 text-forest-700">{product.cons.map((x) => <li key={x}>{x}</li>)}</ul>
+                </div>
+              ) : null}
+            </div>
+          ) : null}
+        </section>
+      )}
 
       {related.length > 0 && (
         <section className="mt-14">

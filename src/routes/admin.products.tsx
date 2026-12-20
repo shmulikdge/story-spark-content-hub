@@ -11,6 +11,9 @@ import { activeSources, sourceLabel } from "@/lib/sources";
 import { useProductMutations, useProducts } from "@/hooks/useProducts";
 import { formatPrice } from "@/lib/format";
 import type { Product, ProductDraft } from "@/types/product";
+import { useQueryClient } from "@tanstack/react-query";
+import { saveOffers } from "@/lib/offersApi";
+import type { Offer, StoreAffiliateSettings } from "@/lib/offers";
 
 export const Route = createFileRoute("/admin/products")({
   component: AdminProducts,
@@ -19,6 +22,7 @@ export const Route = createFileRoute("/admin/products")({
 function AdminProducts() {
   const { products, isLoading } = useProducts({ includeHidden: true });
   const { save, remove } = useProductMutations();
+  const queryClient = useQueryClient();
   const [draft, setDraft] = useState<ProductDraft | null>(null);
   const [toDelete, setToDelete] = useState<Product | null>(null);
   const [query, setQuery] = useState("");
@@ -35,9 +39,11 @@ function AdminProducts() {
     });
   }, [products, query, categoryFilter, sourceFilter]);
 
-  const onSave = async (d: ProductDraft) => {
+  const onSave = async (d: ProductDraft, offers?: Offer[], stores: StoreAffiliateSettings[] = []) => {
     try {
-      await save.mutateAsync(d);
+      const id = await save.mutateAsync(d);
+      if (offers) await saveOffers(d.id ?? id, offers, stores);
+      void queryClient.invalidateQueries({ queryKey: ["offers"] });
       toast.success("המוצר נשמר");
       setDraft(null);
     } catch (e) {

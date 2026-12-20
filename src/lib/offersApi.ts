@@ -1,0 +1,62 @@
+import { supabase } from "@/lib/supabase";
+import { applyAffiliateTag, type Offer, type PriceSource, type StoreAffiliateSettings } from "@/lib/offers";
+
+type Row = Record<string, unknown>;
+
+export function offerFromRow(r: Row): Offer {
+  const source = r["price_source"];
+  return {
+    id: r["id"] as string,
+    productId: r["product_id"] as string,
+    store: r["store"] as string,
+    externalProductId: (r["external_product_id"] as string | null) ?? null,
+    affiliateUrl: r["affiliate_url"] as string,
+    price: r["price"] == null ? null : Number(r["price"]),
+    currency: (r["currency"] as string) || "ILS",
+    originalPrice: r["original_price"] == null ? null : Number(r["original_price"]),
+    inStock: r["in_stock"] !== false,
+    priceSource: (source === "api_sync" || source === "manual" ? source : "check_on_store") as PriceSource,
+    lastSyncedAt: (r["last_synced_at"] as string | null) ?? null,
+  };
+}
+
+/** הצעות של מוצר אחד. אם הטבלה עדיין לא קיימת (לפני המיגרציה) מחזירים רשימה ריקה. */
+export async function fetchOffers(productId: string): Promise<Offer[]> {
+  const { data, error } = await supabase.from("product_offers").select("*").eq("product_id", productId);
+  if (error) return [];
+  return (data ?? []).map(offerFromRow);
+}
+
+/**
+ * שומר את כל ההצעות של מוצר: upsert לפי (product_id, store) ומחיקת חנויות שהוסרו.
+ * מצרף פרמטר שותפים של החנות לקישור רק אם הוא חסר (ראו applyAffiliateTag).
+ */
+export async function saveOffers(productId: string, offers: Offer[], stores: StoreAffiliateSettings[]): Promise<void> {
+  const seen = new Set<string>();
+  const rows = offers.map((o) => {
+    if (seen.has(o.store)) throw new Error("אי אפשר להגדיר שתי הצעות לאותה חנות");
+    seen.add(o.store);
+    if (!/^https:\/\//i.test(o.affiliateUrl.trim())) throw new Error("קישור הצעה חייב להתחיל ב-https://");
+    const store = stores.find((s) => s.slug === o.store);
+    const stamped = o.priceSource === "api_sync" ? (o.lastSyncedAt ?? new Date().toISOString()) : o.lastSyncedAt;
+    return {
+      product_id: productId,
+      store: o.store,
+      external_product_id: o.externalProductId || null,
+      affiliate_url: applyAffiliateTag(o.affiliateUrl.trim(), store),
+      price: o.priceSource === "check_on_store" ? null : o.price,
+      currency: o.currency || "ILS",
+      original_price: o.originalPrice,
+      in_stock: o.inStock,
+      price_source: o.priceSource,
+      last_synced_at: stamped,
+    };
+  });
+  if (rows.length) {
+    const { error } = await supabase.from("product_offers").upsert(rows, { onConflict: "product_id,store" });
+    if (error) throw new Error(error.message);
+  }
+  const del = supabase.from("product_offers").delete().eq("product_id", productId);
+  const { error: delErr } = rows.length ? await del.not("store", "in", `(${rows.map((r) => `"${r.store}"`).join(",")})`) : await del;
+  if (delErr) throw new Error(delErr.message);
+}

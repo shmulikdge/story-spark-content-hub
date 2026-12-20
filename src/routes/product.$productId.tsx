@@ -4,6 +4,7 @@ import { ProductDetailPage } from "@/pages/ProductDetailPage";
 import { useProducts } from "@/hooks/useProducts";
 import { supabase } from "@/integrations/supabase/client";
 import { productHead, type ProductSeo } from "@/lib/seo";
+import { fetchOffers } from "@/lib/offersApi";
 import { useAliExpressProduct } from "@/hooks/useAliExpress";
 
 export const Route = createFileRoute("/product/$productId")({
@@ -17,7 +18,16 @@ export const Route = createFileRoute("/product/$productId")({
         .eq("id", params.productId)
         .maybeSingle();
       if (!data) return null;
+      // שדות עריכה והצעות נטענים בנפרד, כדי שהדף ימשיך לעבוד גם לפני שהמיגרציה רצה
+      const [extra, offers] = await Promise.all([
+        supabase.from("products").select("seo_title,seo_description").eq("id", params.productId).maybeSingle().then((r) => r, () => ({ data: null })),
+        fetchOffers(params.productId),
+      ]);
+      const ex = (extra.data ?? {}) as { seo_title?: string | null; seo_description?: string | null };
       return {
+        offers,
+        seoTitle: ex.seo_title ?? undefined,
+        seoDescription: ex.seo_description ?? undefined,
         id: data.id,
         title: data.title,
         description: data.description ?? "",

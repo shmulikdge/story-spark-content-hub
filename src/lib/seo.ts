@@ -1,3 +1,4 @@
+import { aggregateOfferLd, type Offer } from "@/lib/offers";
 import { absUrl } from "@/lib/site";
 import type { Article } from "@/types";
 import { getCategory, getPet, getSubcategory } from "@/data/taxonomy";
@@ -45,13 +46,16 @@ export interface ProductSeo {
   imageUrl: string;
   price: number | null;
   rating: number | null;
+  offers?: Offer[];
+  seoTitle?: string;
+  seoDescription?: string;
 }
 
 /** תגיות head לדף מוצר, כולל נתונים מובנים מסוג Product (מחיר ודירוג) שמאפשרים תוצאות עשירות בגוגל. */
 export function productHead(p: ProductSeo | null | undefined) {
   if (!p) return { meta: [{ title: `פרטי מוצר — ${SITE_NAME}` }, { name: "robots", content: "noindex" }] };
-  const title = `${p.title} | ${SITE_NAME}`;
-  const raw = p.description?.trim() || `${p.title}. מוצר נבחר לחיות מחמד בפטבוטיק, עם קישור רכישה ישיר.`;
+  const title = p.seoTitle?.trim() || `${p.title} | ${SITE_NAME}`;
+  const raw = p.seoDescription?.trim() || p.description?.trim() || `${p.title}. מוצר נבחר לחיות מחמד בפטבוטיק, עם קישור רכישה ישיר.`;
   const description = raw.length > 158 ? `${raw.slice(0, 155)}...` : raw;
   const ld = {
     "@context": "https://schema.org",
@@ -60,7 +64,12 @@ export function productHead(p: ProductSeo | null | undefined) {
     description: raw,
     ...(p.imageUrl ? { image: p.imageUrl } : {}),
     ...(p.rating ? { aggregateRating: { "@type": "AggregateRating", ratingValue: p.rating, reviewCount: 1 } } : {}),
-    ...(p.price !== null ? { offers: { "@type": "Offer", priceCurrency: "ILS", price: p.price, availability: "https://schema.org/InStock" } } : {}),
+    ...(() => {
+      // AggregateOffer רק ממחירים שמוצגים בפועל (לא "בדוק בחנות"); אחרת נופלים להצעה הבודדת הישנה
+      const agg = p.offers?.length ? aggregateOfferLd(p.offers) : null;
+      if (agg) return { offers: agg };
+      return p.price !== null && !p.offers?.length ? { offers: { "@type": "Offer", priceCurrency: "ILS", price: p.price, availability: "https://schema.org/InStock" } } : {};
+    })(),
   };
   return {
     meta: [
@@ -69,6 +78,7 @@ export function productHead(p: ProductSeo | null | undefined) {
       { property: "og:title", content: title },
       { property: "og:description", content: description },
       { property: "og:type", content: "product" },
+      { property: "og:locale", content: "he_IL" },
       { property: "og:url", content: absUrl(`/product/${p.id}`) },
       ...(p.imageUrl ? [{ property: "og:image", content: p.imageUrl }, { name: "twitter:image", content: p.imageUrl }] : []),
     ],

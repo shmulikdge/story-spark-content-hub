@@ -21,7 +21,10 @@ export function useProducts({ includeHidden = false }: { includeHidden?: boolean
 
 export function useProductMutations() {
   const queryClient = useQueryClient();
-  const onSuccess = () => queryClient.invalidateQueries({ queryKey: KEY });
+  const onSuccess = () => {
+    void queryClient.invalidateQueries({ queryKey: ["offers"] });
+    return queryClient.invalidateQueries({ queryKey: KEY });
+  };
   return {
     save: useMutation({ mutationFn: saveProduct, onSuccess }),
     remove: useMutation({ mutationFn: deleteProduct, onSuccess }),

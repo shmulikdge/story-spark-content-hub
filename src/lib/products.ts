@@ -18,7 +18,7 @@ function parseVariants(value: unknown): ColorVariant[] {
   });
 }
 
-function fromRow(row: Tables<"products"> & { is_active?: boolean; color_variants?: unknown; source?: string; source_label?: string | null }): Product {
+function fromRow(row: Tables<"products"> & { is_active?: boolean; color_variants?: unknown; source?: string; source_label?: string | null; best_for?: string | null; pros?: string[] | null; cons?: string[] | null; summary_he?: string | null; seo_title?: string | null; seo_description?: string | null }): Product {
   const variants = parseVariants(row.color_variants);
   const inferred = inferAttributes(row.original_title, row.title, row.description);
   return {
@@ -44,6 +44,12 @@ function fromRow(row: Tables<"products"> & { is_active?: boolean; color_variants
     // לפני שהמיגרציה רצה העמודות לא קיימות, ולכן ברירות מחדל
     isActive: row.is_active ?? true,
     colorVariants: variants,
+    bestFor: row.best_for ?? "",
+    pros: row.pros ?? [],
+    cons: row.cons ?? [],
+    summaryHe: row.summary_he ?? "",
+    seoTitle: row.seo_title ?? "",
+    seoDescription: row.seo_description ?? "",
   };
 }
 
@@ -62,7 +68,7 @@ export async function fetchProducts(): Promise<Product[]> {
   }
 }
 
-export async function saveProduct(draft: ProductDraft): Promise<void> {
+export async function saveProduct(draft: ProductDraft): Promise<string> {
   const row = {
     aliexpress_product_id: draft.aliexpressProductId || null,
     title: draft.title.trim(),
@@ -83,6 +89,13 @@ export async function saveProduct(draft: ProductDraft): Promise<void> {
     ...(draft.source !== "aliexpress" || draft.sourceLabel
       ? { source: draft.source || "aliexpress", source_label: draft.sourceLabel?.trim() || null }
       : {}),
+    // עמודות העריכה נשלחות רק כשמולאו, כדי שהשמירה תעבוד גם לפני שהמיגרציה רצה
+    ...(draft.bestFor?.trim() ? { best_for: draft.bestFor.trim() } : {}),
+    ...(draft.pros?.length ? { pros: draft.pros } : {}),
+    ...(draft.cons?.length ? { cons: draft.cons } : {}),
+    ...(draft.summaryHe?.trim() ? { summary_he: draft.summaryHe.trim() } : {}),
+    ...(draft.seoTitle?.trim() ? { seo_title: draft.seoTitle.trim() } : {}),
+    ...(draft.seoDescription?.trim() ? { seo_description: draft.seoDescription.trim() } : {}),
   };
   // שדות המקור עדיין לא בטיפוסים שנוצרו אוטומטית, לכן הטיפוס רופף כאן
   const payload = row as typeof row & Record<string, never>;
@@ -96,6 +109,7 @@ export async function saveProduct(draft: ProductDraft): Promise<void> {
     throw new Error(error.message);
   }
   if (!data.length) throw new Error("השמירה נחסמה. ודאו שאתם מחוברים כמנהל");
+  return (data[0] as { id: string }).id;
 }
 
 export async function deleteProduct(id: string): Promise<void> {

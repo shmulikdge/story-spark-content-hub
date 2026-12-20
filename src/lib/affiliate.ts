@@ -10,6 +10,9 @@ export interface AffiliateSource {
   payout_currency: string;
   payout_method: string | null;
   dashboard_url: string | null;
+  affiliate_param?: string | null;
+  affiliate_tag?: string | null;
+  api_enabled?: boolean;
 }
 
 export type PayoutStatus = "pending" | "eligible" | "requested" | "paid";

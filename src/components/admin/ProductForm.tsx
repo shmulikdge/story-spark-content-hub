@@ -7,6 +7,8 @@ import { useAffiliateSources } from "@/hooks/useAffiliate";
 import { detectSourceWith } from "@/lib/affiliate";
 import { DEFAULT_SOURCE, SOURCES, isValidSourceSlug, toSourceSlug } from "@/lib/sources";
 import type { ProductDraft } from "@/types/product";
+import { useOffers } from "@/hooks/useOffers";
+import { isValidAffiliateParam, type Offer, type PriceSource, type StoreAffiliateSettings } from "@/lib/offers";
 
 export const emptyProduct = (): ProductDraft => ({
   aliexpressProductId: null,
@@ -26,6 +28,12 @@ export const emptyProduct = (): ProductDraft => ({
   originalTitle: null,
   source: DEFAULT_SOURCE,
   sourceLabel: null,
+  bestFor: "",
+  pros: [],
+  cons: [],
+  summaryHe: "",
+  seoTitle: "",
+  seoDescription: "",
 });
 
 const toggle = <T,>(list: T[], item: T) => (list.includes(item) ? list.filter((x) => x !== item) : [...list, item]);
@@ -34,7 +42,7 @@ const numberOrNull = (v: string) => (v === "" ? null : Number(v));
 interface Props {
   initial: ProductDraft;
   saving: boolean;
-  onSave: (draft: ProductDraft) => void;
+  onSave: (draft: ProductDraft, offers?: Offer[], stores?: StoreAffiliateSettings[]) => void;
   onClose: () => void;
 }
 
@@ -50,6 +58,11 @@ export function ProductForm({ initial, saving, onSave, onClose }: Props) {
     ...SOURCES.map((s) => ({ slug: s.slug, label: s.label })),
     ...dbSources.filter((s) => s.is_active && !SOURCES.some((b) => b.slug === s.slug)).map((s) => ({ slug: s.slug, label: s.display_name })),
   ];
+  const loaded = useOffers(initial.id);
+  const [offers, setOffers] = useState<Offer[] | null>(null);
+  const currentOffers = offers ?? loaded.data ?? [];
+  const offersReady = !initial.id || loaded.isFetched;
+  const patchOffer = (i: number, patch: Partial<Offer>) => setOffers(currentOffers.map((o, j) => (j === i ? { ...o, ...patch } : o)));
   const set = <K extends keyof ProductDraft>(key: K, value: ProductDraft[K]) => setD((x) => ({ ...x, [key]: value }));
 
   const category = CATEGORIES.find((c) => c.id === d.category);
@@ -63,8 +76,16 @@ export function ProductForm({ initial, saving, onSave, onClose }: Props) {
     if (d.price !== null && d.originalPrice !== null && d.originalPrice < d.price) {
       return setError("המחיר המקורי חייב להיות גבוה מהמחיר הנוכחי");
     }
+    for (const o of currentOffers) {
+      if (!o.store || !isValidSourceSlug(o.store)) return setError("בכל הצעה יש לבחור חנות");
+      if (!safeHttpsUrl(o.affiliateUrl)) return setError("קישור הצעה חייב להתחיל ב-https://");
+    }
+    if (new Set(currentOffers.map((o) => o.store)).size !== currentOffers.length) return setError("אי אפשר להגדיר שתי הצעות לאותה חנות");
     setError("");
-    onSave(d);
+    const stores: StoreAffiliateSettings[] = dbSources
+      .filter((s) => s.affiliate_param && s.affiliate_tag && isValidAffiliateParam(s.affiliate_param))
+      .map((s) => ({ slug: s.slug, affiliate_param: s.affiliate_param, affiliate_tag: s.affiliate_tag }));
+    onSave({ ...d, pros: (d.pros ?? []).filter(Boolean), cons: (d.cons ?? []).filter(Boolean) }, offersReady && (offers !== null || !initial.id) ? currentOffers : undefined, stores);
   };
 
   return (
@@ -213,6 +234,75 @@ export function ProductForm({ initial, saving, onSave, onClose }: Props) {
           <Field label="כתובת תמונה">
             <input dir="ltr" className="input-field" value={d.imageUrl} onChange={(e) => set("imageUrl", e.target.value)} placeholder="https://..." />
           </Field>
+        </div>
+
+        <div className="md:col-span-2 border-t border-cream-200 pt-4 space-y-3">
+          <h3 className="font-semibold text-forest-800">תוכן עריכה (מוצג בעמוד המוצר)</h3>
+          <Field label="למי זה מתאים (best_for)">
+            <input className="input-field" value={d.bestFor ?? ""} maxLength={160} onChange={(e) => set("bestFor", e.target.value)} placeholder="לכלבים קטנים שאוהבים ללעוס" />
+          </Field>
+          <div className="grid gap-4 md:grid-cols-2">
+            <Field label="יתרונות" hint="שורה לכל יתרון">
+              <textarea rows={4} className="input-field" value={(d.pros ?? []).join("\n")} onChange={(e) => set("pros", e.target.value.split("\n"))} />
+            </Field>
+            <Field label="חסרונות" hint="שורה לכל חיסרון">
+              <textarea rows={4} className="input-field" value={(d.cons ?? []).join("\n")} onChange={(e) => set("cons", e.target.value.split("\n"))} />
+            </Field>
+          </div>
+          <Field label="סיכום קצר מקורי בעברית" hint="2-3 משפטים: מה זה, למה לבחור, על מה להתפשר. בלי ביקורת אישית מומצאת">
+            <textarea rows={3} className="input-field" value={d.summaryHe ?? ""} onChange={(e) => set("summaryHe", e.target.value)} />
+          </Field>
+          <div className="grid gap-4 md:grid-cols-2">
+            <Field label="כותרת SEO" hint="עד 60 תווים">
+              <input className="input-field" maxLength={70} value={d.seoTitle ?? ""} onChange={(e) => set("seoTitle", e.target.value)} />
+            </Field>
+            <Field label="תיאור SEO" hint="עד 158 תווים">
+              <input className="input-field" maxLength={170} value={d.seoDescription ?? ""} onChange={(e) => set("seoDescription", e.target.value)} />
+            </Field>
+          </div>
+        </div>
+
+        <div className="md:col-span-2 border-t border-cream-200 pt-4 space-y-3">
+          <div className="flex items-center justify-between">
+            <h3 className="font-semibold text-forest-800">הצעות לפי חנות</h3>
+            <button
+              type="button"
+              className="text-sm font-semibold text-forest-700 underline"
+              onClick={() => setOffers([...currentOffers, { store: sourceOptions.find((s) => !currentOffers.some((o) => o.store === s.slug))?.slug ?? "", externalProductId: null, affiliateUrl: "", price: null, currency: "ILS", originalPrice: null, inStock: true, priceSource: "check_on_store", lastSyncedAt: null }])}
+            >
+              + הוספת חנות
+            </button>
+          </div>
+          <p className="text-xs text-forest-500">מוצר אחד, כמה חנויות. בעמוד המוצר תוצג טבלת השוואה. מחיר "בדוק בחנות" לא יוצג באתר. פרמטר שותפים של החנות (אם הוגדר) יתווסף לקישור רק אם הוא חסר.</p>
+          {initial.id && !loaded.isFetched && <p className="text-sm text-forest-500">טוען הצעות...</p>}
+          {currentOffers.length === 0 && offersReady && <p className="text-sm text-forest-500">אין הצעות נוספות. בעמוד המוצר תוצג הצעה אחת מקישור השותפים הראשי.</p>}
+          {currentOffers.map((o, i) => (
+            <div key={i} className="grid gap-2 md:grid-cols-6 items-end rounded-xl border border-cream-200 p-3">
+              <Field label="חנות">
+                <select className="input-field" value={o.store} onChange={(e) => patchOffer(i, { store: e.target.value })}>
+                  <option value="">בחרו...</option>
+                  {sourceOptions.map((s) => <option key={s.slug} value={s.slug}>{s.label}</option>)}
+                </select>
+              </Field>
+              <div className="md:col-span-3">
+                <Field label="קישור שותפים">
+                  <input dir="ltr" className="input-field" value={o.affiliateUrl} onChange={(e) => patchOffer(i, { affiliateUrl: e.target.value })} placeholder="https://..." />
+                </Field>
+              </div>
+              <Field label="מקור מחיר">
+                <select className="input-field" value={o.priceSource} onChange={(e) => patchOffer(i, { priceSource: e.target.value as PriceSource })}>
+                  <option value="check_on_store">בדוק בחנות (בלי מחיר)</option>
+                  <option value="manual">ידני</option>
+                  <option value="api_sync">סנכרון API</option>
+                </select>
+              </Field>
+              <Field label="מחיר (₪)">
+                <input type="number" step="0.01" min={0} disabled={o.priceSource === "check_on_store"} className="input-field" value={o.price ?? ""} onChange={(e) => patchOffer(i, { price: numberOrNull(e.target.value) })} />
+              </Field>
+              <label className="flex items-center gap-1 text-sm"><input type="checkbox" checked={o.inStock} onChange={(e) => patchOffer(i, { inStock: e.target.checked })} /> במלאי</label>
+              <button type="button" className="text-sm text-error-600 underline justify-self-start" onClick={() => setOffers(currentOffers.filter((_, j) => j !== i))}>הסרה</button>
+            </div>
+          ))}
         </div>
       </div>
       {error && <p role="alert" className="text-sm font-semibold text-error-600">{error}</p>}
