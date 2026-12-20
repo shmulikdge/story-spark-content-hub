@@ -12,6 +12,8 @@ import { useProductMutations, useProducts } from "@/hooks/useProducts";
 import { formatPrice } from "@/lib/format";
 import type { Product, ProductDraft } from "@/types/product";
 import { useQueryClient } from "@tanstack/react-query";
+import { CatalogCsv } from "@/components/admin/CatalogCsv";
+import { BulkBar } from "@/components/admin/BulkBar";
 import { saveOffers } from "@/lib/offersApi";
 import type { Offer, StoreAffiliateSettings } from "@/lib/offers";
 
@@ -25,6 +27,7 @@ function AdminProducts() {
   const queryClient = useQueryClient();
   const [draft, setDraft] = useState<ProductDraft | null>(null);
   const [toDelete, setToDelete] = useState<Product | null>(null);
+  const [picked, setPicked] = useState<Set<string>>(new Set());
   const [query, setQuery] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("");
   const [sourceFilter, setSourceFilter] = useState("");
@@ -72,6 +75,7 @@ function AdminProducts() {
       <ProductSearchImport />
       <ImportPanel onImported={setDraft} />
       <CatalogTools />
+      <CatalogCsv products={products} />
 
       <div className="flex flex-wrap gap-3 mb-4">
         <input
@@ -92,6 +96,7 @@ function AdminProducts() {
         </select>
       </div>
 
+      <BulkBar ids={[...picked]} onDone={() => setPicked(new Set())} />
       <AdminCard>
         {isLoading ? (
           <LoadingState />
@@ -102,6 +107,9 @@ function AdminProducts() {
             <table className="w-full text-sm text-start">
               <thead className="bg-cream-100 text-forest-600">
                 <tr>
+                  <th className="px-4 py-3 w-8">
+                    <input type="checkbox" aria-label="בחירת כל המוצרים המוצגים" checked={shown.length > 0 && shown.every((p) => picked.has(p.id))} onChange={(e) => setPicked(e.target.checked ? new Set(shown.map((p) => p.id)) : new Set())} />
+                  </th>
                   <th className="px-4 py-3 font-semibold text-start">מוצר</th>
                   <th className="px-4 py-3 font-semibold text-start">קטגוריה</th>
                   <th className="px-4 py-3 font-semibold text-start">מחיר</th>
@@ -111,6 +119,9 @@ function AdminProducts() {
               <tbody className="divide-y divide-cream-200">
                 {shown.map((p) => (
                   <tr key={p.id} className="hover:bg-cream-50">
+                    <td className="px-4 py-3">
+                      <input type="checkbox" aria-label={`בחירת ${p.title}`} checked={picked.has(p.id)} onChange={() => setPicked((s) => { const n = new Set(s); if (n.has(p.id)) n.delete(p.id); else n.add(p.id); return n; })} />
+                    </td>
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
                         {p.imageUrl && <img src={p.imageUrl} alt="" loading="lazy" className="w-10 h-10 rounded-lg object-cover" />}

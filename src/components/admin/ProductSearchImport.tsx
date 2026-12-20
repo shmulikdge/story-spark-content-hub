@@ -5,6 +5,8 @@ import { CATEGORIES, PETS, type PetId } from "@/data/taxonomy";
 import { searchAliExpress } from "@/lib/aliexpress";
 import { formatPrice } from "@/lib/format";
 import { useProductMutations, useProducts } from "@/hooks/useProducts";
+import { findDuplicate } from "@/lib/catalogIo";
+import { saveOffers } from "@/lib/offersApi";
 import type { Product, ProductDraft } from "@/types/product";
 
 /** חיפוש ב-AliExpress, סימון המוצרים המתאימים וייבוא שלהם בלחיצה אחת לקטגוריה שנבחרה. */
@@ -53,7 +55,7 @@ export function ProductSearchImport() {
     });
 
   const importSelected = async () => {
-    const chosen = results.filter((p) => p.id in selected && !known.has(p.aliexpressProductId));
+    const chosen = results.filter((p) => p.id in selected && !known.has(p.aliexpressProductId) && !findDuplicate({ externalId: p.aliexpressProductId, affiliateUrl: p.affiliateLink, title: selected[p.id] }, existing));
     if (!chosen.length) return;
     setImporting(true);
     let ok = 0;
@@ -78,7 +80,9 @@ export function ProductSearchImport() {
         sourceLabel: null,
       };
       try {
-        await save.mutateAsync(draft);
+        const id = await save.mutateAsync(draft);
+        // הצעת AliExpress עם סנכרון API, כדי שהמחיר יתעדכן אוטומטית ויוצג עם חותמת זמן
+        await saveOffers(id, [{ store: "aliexpress", externalProductId: p.aliexpressProductId, affiliateUrl: p.affiliateLink, price: p.price, currency: "ILS", originalPrice: p.originalPrice, inStock: true, priceSource: "api_sync", lastSyncedAt: new Date().toISOString() }], [], false).catch(() => undefined);
         ok++;
       } catch { /* ממשיכים לשאר */ }
     }

@@ -4,3 +4,6 @@ verify_jwt = false
 
 [functions.admin-login]
 verify_jwt = false
+
+[functions.sync-offers]
+verify_jwt = false

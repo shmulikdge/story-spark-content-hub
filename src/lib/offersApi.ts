@@ -31,7 +31,7 @@ export async function fetchOffers(productId: string): Promise<Offer[]> {
  * שומר את כל ההצעות של מוצר: upsert לפי (product_id, store) ומחיקת חנויות שהוסרו.
  * מצרף פרמטר שותפים של החנות לקישור רק אם הוא חסר (ראו applyAffiliateTag).
  */
-export async function saveOffers(productId: string, offers: Offer[], stores: StoreAffiliateSettings[]): Promise<void> {
+export async function saveOffers(productId: string, offers: Offer[], stores: StoreAffiliateSettings[], prune = true): Promise<void> {
   const seen = new Set<string>();
   const rows = offers.map((o) => {
     if (seen.has(o.store)) throw new Error("אי אפשר להגדיר שתי הצעות לאותה חנות");
@@ -56,7 +56,19 @@ export async function saveOffers(productId: string, offers: Offer[], stores: Sto
     const { error } = await supabase.from("product_offers").upsert(rows, { onConflict: "product_id,store" });
     if (error) throw new Error(error.message);
   }
+  if (!prune) return;
   const del = supabase.from("product_offers").delete().eq("product_id", productId);
   const { error: delErr } = rows.length ? await del.not("store", "in", `(${rows.map((r) => `"${r.store}"`).join(",")})`) : await del;
   if (delErr) throw new Error(delErr.message);
+}
+
+/** כל ההצעות במערכת (לייצוא ולכלי ניהול). מחלק לעמודים של 1000. */
+export async function fetchAllOffers(): Promise<Offer[]> {
+  const all: Offer[] = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await supabase.from("product_offers").select("*").order("id").range(from, from + 999);
+    if (error) return all;
+    all.push(...(data ?? []).map(offerFromRow));
+    if ((data ?? []).length < 1000) return all;
+  }
 }

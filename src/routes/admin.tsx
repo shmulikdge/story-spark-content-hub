@@ -7,6 +7,7 @@ import {
   Handshake,
   Package,
   Wallet,
+  Store,
   LogOut,
   ShieldAlert,
   Loader2,
@@ -37,6 +38,7 @@ const navItems: { to: string; label: string; icon: typeof Package; exact?: boole
   { to: "/admin/quizzes", label: "שאלונים", icon: ListChecks },
   { to: "/admin/services", label: "שירותים", icon: Handshake },
   { to: "/admin/products", label: "מוצרים", icon: Package },
+  { to: "/admin/stores", label: "חנויות וסנכרון", icon: Store },
   { to: "/admin/revenue", label: "הכנסות ותשלומים", icon: Wallet },
 ];
 
