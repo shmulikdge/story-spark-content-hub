@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { resolveVideo } from "@/lib/video";
-import { VideoPlayer } from "@/components/site/VideoPlayer";
+import { VideoPlayer, VideoWatchLink } from "@/components/site/VideoPlayer";
 
 describe("video resolver", () => {
   it.each([
@@ -27,5 +27,13 @@ describe("video resolver", () => {
     expect(f).toContain("video-fallback");
     expect(f).toContain("הסרטון אינו זמין");
     expect(f).not.toContain("<iframe");
+  });
+  it("embeds with a safe referrer policy and offers a Watch on YouTube link", () => {
+    const html = renderToStaticMarkup(<VideoPlayer url="https://youtu.be/dQw4w9WgXcQ" title="t" />);
+    expect(html.toLowerCase()).toContain('referrerpolicy="strict-origin-when-cross-origin"');
+    const link = renderToStaticMarkup(<VideoWatchLink url="https://youtu.be/dQw4w9WgXcQ" lang="en" />);
+    expect(link).toContain("https://www.youtube.com/watch?v=dQw4w9WgXcQ");
+    expect(link).toContain("Watch on YouTube");
+    expect(renderToStaticMarkup(<VideoWatchLink url="" />)).toBe("");
   });
 });

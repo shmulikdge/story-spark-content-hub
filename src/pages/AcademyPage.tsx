@@ -3,7 +3,7 @@ import { PlayCircle, Clock, BarChart, BookOpen, X, Check } from 'lucide-react';
 import { useLang } from '@/i18n/LanguageContext';
 import { usePublicVideos } from '@/hooks/usePublicContent';
 import type { VideoCourse } from '@/types';
-import { VideoPlayer } from '@/components/site/VideoPlayer';
+import { VideoPlayer, VideoWatchLink } from '@/components/site/VideoPlayer';
 import { Modal } from '@/components/site/Modal';
 import { Badge } from '@/components/site/Badge';
 
@@ -111,6 +111,7 @@ export function AcademyPage() {
             <div className="relative aspect-video rounded-xl overflow-hidden bg-forest-950">
               <VideoPlayer url={selectedVideo.embedUrl} title={lang === 'he' ? selectedVideo.titleHe : selectedVideo.title} lang={lang} />
             </div>
+            <VideoWatchLink url={selectedVideo.embedUrl} lang={lang} />
             <p className="text-forest-600 mt-4">{lang === 'he' ? selectedVideo.descriptionHe : selectedVideo.description}</p>
             <div className="mt-4 flex items-center gap-4 text-sm text-forest-500">
               <span className="flex items-center gap-1"><Clock size={14} /> {selectedVideo.duration}</span>

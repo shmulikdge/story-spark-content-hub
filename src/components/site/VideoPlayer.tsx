@@ -32,3 +32,17 @@ export function VideoPlayer({ url, title, lang = "he" }: { url?: string | null; 
     </div>
   );
 }
+
+/** קישור גיבוי מתחת לנגן: אם ההטמעה נכשלת (למשל שגיאה 153 של YouTube), אפשר לצפות ישירות ביוטיוב. */
+export function VideoWatchLink({ url, lang = "he" }: { url?: string | null; lang?: string }) {
+  const v = resolveVideo(url);
+  if (v.kind !== "youtube") return null;
+  return (
+    <p className="mt-2 text-sm text-forest-500">
+      {lang === "he" ? "הסרטון לא נטען? " : "Video not loading? "}
+      <a href={v.watchUrl} target="_blank" rel="noopener" className="font-semibold text-forest-700 underline">
+        {lang === "he" ? "צפו ב-YouTube" : "Watch on YouTube"}
+      </a>
+    </p>
+  );
+}

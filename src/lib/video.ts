@@ -1,7 +1,7 @@
 import { youTubeId } from "@/lib/content";
 
 export type VideoSource =
-  | { kind: "youtube"; src: string }
+  | { kind: "youtube"; src: string; watchUrl: string }
   | { kind: "vimeo"; src: string }
   | { kind: "file"; src: string }
   | { kind: "none"; href?: string };
@@ -13,7 +13,7 @@ export function resolveVideo(input: string | null | undefined): VideoSource {
   const text = (input ?? "").trim();
   if (!text) return { kind: "none" };
   const id = youTubeId(text);
-  if (id && id.length === 11) return { kind: "youtube", src: `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0` };
+  if (id && id.length === 11) return { kind: "youtube", src: `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1`, watchUrl: `https://www.youtube.com/watch?v=${id}` };
   let url: URL;
   try {
     url = new URL(text);
