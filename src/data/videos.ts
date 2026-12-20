@@ -3,6 +3,9 @@ import type { VideoCourse } from '@/types';
 export const videoCourses: VideoCourse[] = [
   {
     id: 'v1',
+    slug: 'v1',
+    kind: 'course',
+    lessonList: [],
     title: 'Positive Reinforcement: The Complete Dog Training Foundation',
     titleHe: 'חיזוק חיובי: יסודות אילוף הכלבים השלם',
     description: 'Master the science of positive reinforcement. Learn marker training, timing, and how to shape any behavior from sit to recall.',
@@ -16,6 +19,9 @@ export const videoCourses: VideoCourse[] = [
   },
   {
     id: 'v2',
+    slug: 'v2',
+    kind: 'course',
+    lessonList: [],
     title: 'Cat Agility: Clicker Training from Scratch',
     titleHe: 'זריזות חתולים: אימון קליקר מההתחלה',
     description: 'Yes, you can train your cat! Build confidence, reduce stress, and teach impressive tricks with this step-by-step clicker course.',
@@ -29,6 +35,9 @@ export const videoCourses: VideoCourse[] = [
   },
   {
     id: 'v3',
+    slug: 'v3',
+    kind: 'course',
+    lessonList: [],
     title: 'Aquascaping Masterclass: Creating Living Underwater Art',
     titleHe: 'מאסטרקלאס אקווסקייפינג: יצירת אמנות תת-ימית חיה',
     description: 'Transform your aquarium into a living landscape. Learn the golden ratio, plant placement, and maintenance techniques from an award-winning aquascaper.',
@@ -42,6 +51,9 @@ export const videoCourses: VideoCourse[] = [
   },
   {
     id: 'v4',
+    slug: 'v4',
+    kind: 'course',
+    lessonList: [],
     title: 'Parrot Enrichment: Preventing Boredom & Behavioral Issues',
     titleHe: 'העשרת תוכים: מניעת שעמום ובעיות התנהגות',
     description: 'Bored parrots develop serious problems. Learn to build a daily enrichment routine with foraging, training, and environmental design.',
@@ -55,6 +67,9 @@ export const videoCourses: VideoCourse[] = [
   },
   {
     id: 'v5',
+    slug: 'v5',
+    kind: 'course',
+    lessonList: [],
     title: 'Small Pet Habitat Design: Building the Perfect Enclosure',
     titleHe: 'עיצוב בית גידול לחיות קטנות: בניית המכל המושלם',
     description: 'Create a natural, enriching habitat for hamsters, gerbils, and rats. Covers substrate, enrichment, and species-specific needs.',
@@ -68,6 +83,9 @@ export const videoCourses: VideoCourse[] = [
   },
   {
     id: 'v6',
+    slug: 'v6',
+    kind: 'course',
+    lessonList: [],
     title: 'Grooming at Home: Professional Techniques for Every Coat Type',
     titleHe: 'טיפוח בבית: טכניקות מקצועיות לכל סוג פרווה',
     description: 'Save hundreds on grooming. Learn brushing, bathing, nail trimming, and coat-specific care from a master groomer.',

@@ -39,8 +39,25 @@ export interface ArticleSection {
   isCuratorsTouch?: boolean;
 }
 
+export interface Lesson {
+  order: number;
+  title: string;
+  youtubeId: string;
+  duration?: string;
+  summary?: string;
+  creatorName?: string;
+  sourceUrl?: string;
+}
+
 export interface VideoCourse {
   id: string;
+  /** מזהה בכתובת /academy/:slug */
+  slug: string;
+  /** course = קורס עם שיעורים; video = סרטון בודד */
+  kind: 'course' | 'video';
+  creatorName?: string;
+  sourceUrl?: string;
+  lessonList: Lesson[];
   title: string;
   titleHe: string;
   description: string;

@@ -46,6 +46,12 @@ export interface VideoRecord {
   lessons: number;
   status: ContentStatus;
   sort_order: number;
+  /** העמודות הבאות נוספו במיגרציה 20261220100000 ועשויות להיות חסרות עד שמריצים אותה. */
+  slug?: string | null;
+  kind?: "course" | "video";
+  creator_name?: string | null;
+  source_url?: string | null;
+  lessons_data?: unknown;
 }
 
 export interface QuizOption {

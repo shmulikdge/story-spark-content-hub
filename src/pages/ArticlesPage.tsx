@@ -1,4 +1,5 @@
-import { Link } from '@tanstack/react-router';
+import { Link, useNavigate, useSearch } from '@tanstack/react-router';
+import { CatalogToolbar, EmptyCatalog } from '@/components/catalog/CatalogToolbar';
 import { ChevronLeft, Clock, User, Calendar, Sparkles } from 'lucide-react';
 import { useLang } from '@/i18n/LanguageContext';
 import { usePublicArticles } from '@/hooks/usePublicContent';
@@ -17,12 +18,22 @@ export function ArticlesPage({ onNavigate }: ArticlesPageProps) {
   const { t, lang, dir } = useLang();
   const { articles } = usePublicArticles();
   const Back = dir === 'rtl' ? ChevronLeft : ChevronLeft;
-  const [pet, setPet] = useState<string>('all');
-  const [topic, setTopic] = useState<string>('all');
-  const inPet = pet === 'all' ? articles : articles.filter((a) => a.category === pet);
+  const search = useSearch({ from: '/articles/' });
+  const navigate = useNavigate({ from: '/articles/' });
+  const set = (patch: Partial<typeof search>) => navigate({ search: (prev: typeof search) => ({ ...prev, ...patch }), replace: true });
+  const reset = () => navigate({ search: {}, replace: true });
+  const pet = search.pet ?? 'all';
+  const q = (search.q ?? '').toLowerCase();
+  const matchesQ = (a: (typeof articles)[number]) => !q || `${a.titleHe} ${a.title} ${a.excerptHe} ${a.excerpt}`.toLowerCase().includes(q);
+  const base = articles.filter(matchesQ);
+  const inPet = pet === 'all' ? base : base.filter((a) => a.category === pet);
   const topics = [...new Set(inPet.map((a) => a.topic).filter((x): x is string => !!x))];
-  const shown = topic === 'all' ? inPet : inPet.filter((a) => a.topic === topic);
+  const byTopic = search.topic ? inPet.filter((a) => a.topic === search.topic) : inPet;
+  const shown = [...byTopic];
+  if (search.sort === 'readtime') shown.sort((x, y) => x.readTime - y.readTime);
+  if (search.sort === 'title') shown.sort((x, y) => x.titleHe.localeCompare(y.titleHe, 'he'));
   const petsWithArticles = PETS.filter((p) => articles.some((a) => a.category === p.id));
+  const hasActive = !!(search.q || search.pet || search.topic || search.sort);
 
   return (
     <div className="pt-20 lg:pt-24 animate-fade-in">
@@ -35,34 +46,24 @@ export function ArticlesPage({ onNavigate }: ArticlesPageProps) {
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="flex flex-wrap gap-2 mb-8" role="tablist" aria-label="סינון לפי חיה">
-          {[{ id: 'all', label: 'הכל', emoji: '🐾' }, ...petsWithArticles].map((p) => (
-            <button
-              key={p.id}
-              role="tab"
-              aria-selected={pet === p.id}
-              onClick={() => { setPet(p.id); setTopic('all'); }}
-              className={`px-4 py-2 rounded-full text-sm font-semibold border transition-colors ${pet === p.id ? 'bg-forest-700 text-white border-forest-700' : 'bg-white text-forest-600 border-cream-200 hover:border-forest-400'}`}
-            >
-              {p.emoji} {p.label}
-            </button>
-          ))}
+        <div className="mb-8">
+          <CatalogToolbar
+            search={search.q ?? ''}
+            onSearch={(v) => set({ q: v.trim() || undefined })}
+            searchPlaceholder="חיפוש מאמר..."
+            searchLabel="חיפוש מאמרים"
+            categoriesLabel="סינון לפי חיה"
+            categories={[{ id: 'all', label: 'הכל', emoji: '🐾', count: base.length }, ...petsWithArticles.map((p) => ({ id: p.id, label: p.label, emoji: p.emoji, count: base.filter((a) => a.category === p.id).length }))]}
+            category={pet}
+            onCategory={(id) => set({ pet: id, topic: undefined })}
+            chipGroups={[{ key: 'topic', label: 'נושא', allLabel: 'כל הנושאים', value: search.topic, onChange: (id) => set({ topic: id }), options: topics.map((tp) => ({ id: tp, label: tp, count: inPet.filter((a) => a.topic === tp).length })) }]}
+            sort={{ value: search.sort ?? 'default', onChange: (id) => set({ sort: id === 'default' ? undefined : (id as 'title' | 'readtime') }), options: [{ id: 'default', label: 'ברירת מחדל' }, { id: 'readtime', label: 'זמן קריאה: קצר לארוך' }, { id: 'title', label: 'שם (א-ת)' }] }}
+            hasActiveFilters={hasActive}
+            onReset={reset}
+            resultCount={shown.length}
+          />
         </div>
-        {topics.length > 0 && (
-          <div className="flex flex-wrap gap-2 mb-8 -mt-4" role="tablist" aria-label="סינון לפי נושא">
-            {['all', ...topics].map((tp) => (
-              <button
-                key={tp}
-                role="tab"
-                aria-selected={topic === tp}
-                onClick={() => setTopic(tp)}
-                className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors ${topic === tp ? 'bg-terra-500 text-white border-terra-500' : 'bg-white text-forest-500 border-cream-200 hover:border-terra-400'}`}
-              >
-                {tp === 'all' ? 'כל הנושאים' : tp}
-              </button>
-            ))}
-          </div>
-        )}
+        {shown.length === 0 && <EmptyCatalog onReset={reset} />}
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
           {shown.map((article, i) => (
             <button

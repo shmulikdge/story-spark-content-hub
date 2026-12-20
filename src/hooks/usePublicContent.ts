@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
 import { articles as staticArticles } from "@/data/articles";
 import { videoCourses as staticVideos } from "@/data/videos";
+import { parseLessons, slugify } from "@/lib/academy";
 import { toYouTubeEmbed, type ArticleRecord, type VideoRecord } from "@/lib/content";
 import type { Article, VideoCourse } from "@/types";
 
@@ -35,8 +36,14 @@ export function articleFromRow(row: ArticleRecord): Article {
 }
 
 export function videoFromRow(row: VideoRecord): VideoCourse {
+  const lessonList = parseLessons(row.lessons_data);
   return {
     id: row.legacy_id || row.id,
+    slug: row.slug || slugify(row.legacy_id || "") || row.id,
+    kind: (row.kind ?? (row.lessons > 1 ? "course" : "video")) === "course" ? "course" : "video",
+    creatorName: row.creator_name || undefined,
+    sourceUrl: row.source_url || undefined,
+    lessonList,
     title: row.title || row.title_he,
     titleHe: row.title_he || row.title,
     description: row.description || row.description_he || "",
@@ -45,7 +52,7 @@ export function videoFromRow(row: VideoRecord): VideoCourse {
     duration: row.duration || "",
     level: row.level,
     category: row.category as VideoCourse["category"],
-    lessons: row.lessons,
+    lessons: lessonList.length || row.lessons,
     embedUrl: toYouTubeEmbed(row.embed_url),
   };
 }

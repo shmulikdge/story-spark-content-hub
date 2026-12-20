@@ -2,7 +2,15 @@ import { createFileRoute } from "@tanstack/react-router";
 import { ArticlesPage } from "@/pages/ArticlesPage";
 import { useSiteNav } from "@/lib/site-nav";
 
+const pick = (v: unknown, max = 60) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : undefined);
+
 export const Route = createFileRoute("/articles/")({
+  validateSearch: (raw: Record<string, unknown>): { q?: string; pet?: string; topic?: string; sort?: "readtime" | "title" } => ({
+    q: pick(raw["q"], 80),
+    pet: pick(raw["pet"], 20),
+    topic: pick(raw["topic"]),
+    sort: raw["sort"] === "readtime" || raw["sort"] === "title" ? raw["sort"] : undefined,
+  }),
   head: () => ({
     meta: [
       { title: "מאמרים ומדריכים — פטבוטיק" },

@@ -10,7 +10,6 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as AcademyRouteImport } from './routes/academy'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CommunityRouteImport } from './routes/community'
@@ -18,6 +17,8 @@ import { Route as QuizRouteImport } from './routes/quiz'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as ServicesRouteImport } from './routes/services'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as AcademyIndexRouteImport } from './routes/academy.index'
+import { Route as AcademySlugRouteImport } from './routes/academy.$slug'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminAcademyRouteImport } from './routes/admin.academy'
 import { Route as AdminArticlesRouteImport } from './routes/admin.articles'
@@ -34,11 +35,6 @@ import { Route as ShopCategoryRouteImport } from './routes/shop.$category'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AcademyRoute = AcademyRouteImport.update({
-  id: '/academy',
-  path: '/academy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminRoute = AdminRouteImport.update({
@@ -74,6 +70,16 @@ const ServicesRoute = ServicesRouteImport.update({
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AcademyIndexRoute = AcademyIndexRouteImport.update({
+  id: '/academy/',
+  path: '/academy/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AcademySlugRoute = AcademySlugRouteImport.update({
+  id: '/academy/$slug',
+  path: '/academy/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
@@ -139,7 +145,6 @@ const ShopCategoryRoute = ShopCategoryRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/academy': typeof AcademyRoute
   '/admin': typeof AdminRouteWithChildren
   '/auth': typeof AuthRoute
   '/community': typeof CommunityRoute
@@ -147,6 +152,7 @@ export interface FileRoutesByFullPath {
   '/robots.txt': typeof RobotsDottxtRoute
   '/services': typeof ServicesRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/academy/$slug': typeof AcademySlugRoute
   '/admin/academy': typeof AdminAcademyRoute
   '/admin/articles': typeof AdminArticlesRoute
   '/admin/products': typeof AdminProductsRoute
@@ -156,19 +162,20 @@ export interface FileRoutesByFullPath {
   '/articles/$articleId': typeof ArticlesArticleIdRoute
   '/product/$productId': typeof ProductProductIdRoute
   '/shop/$category': typeof ShopCategoryRoute
+  '/academy/': typeof AcademyIndexRoute
   '/admin/': typeof AdminIndexRoute
   '/articles/': typeof ArticlesIndexRoute
   '/shop/': typeof ShopIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/academy': typeof AcademyRoute
   '/auth': typeof AuthRoute
   '/community': typeof CommunityRoute
   '/quiz': typeof QuizRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/services': typeof ServicesRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/academy/$slug': typeof AcademySlugRoute
   '/admin/academy': typeof AdminAcademyRoute
   '/admin/articles': typeof AdminArticlesRoute
   '/admin/products': typeof AdminProductsRoute
@@ -178,6 +185,7 @@ export interface FileRoutesByTo {
   '/articles/$articleId': typeof ArticlesArticleIdRoute
   '/product/$productId': typeof ProductProductIdRoute
   '/shop/$category': typeof ShopCategoryRoute
+  '/academy': typeof AcademyIndexRoute
   '/admin': typeof AdminIndexRoute
   '/articles': typeof ArticlesIndexRoute
   '/shop': typeof ShopIndexRoute
@@ -185,7 +193,6 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/academy': typeof AcademyRoute
   '/admin': typeof AdminRouteWithChildren
   '/auth': typeof AuthRoute
   '/community': typeof CommunityRoute
@@ -193,6 +200,7 @@ export interface FileRoutesById {
   '/robots.txt': typeof RobotsDottxtRoute
   '/services': typeof ServicesRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/academy/$slug': typeof AcademySlugRoute
   '/admin/academy': typeof AdminAcademyRoute
   '/admin/articles': typeof AdminArticlesRoute
   '/admin/products': typeof AdminProductsRoute
@@ -202,6 +210,7 @@ export interface FileRoutesById {
   '/articles/$articleId': typeof ArticlesArticleIdRoute
   '/product/$productId': typeof ProductProductIdRoute
   '/shop/$category': typeof ShopCategoryRoute
+  '/academy/': typeof AcademyIndexRoute
   '/admin/': typeof AdminIndexRoute
   '/articles/': typeof ArticlesIndexRoute
   '/shop/': typeof ShopIndexRoute
@@ -210,7 +219,6 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/academy'
     | '/admin'
     | '/auth'
     | '/community'
@@ -218,6 +226,7 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/services'
     | '/sitemap.xml'
+    | '/academy/$slug'
     | '/admin/academy'
     | '/admin/articles'
     | '/admin/products'
@@ -227,19 +236,20 @@ export interface FileRouteTypes {
     | '/articles/$articleId'
     | '/product/$productId'
     | '/shop/$category'
+    | '/academy/'
     | '/admin/'
     | '/articles/'
     | '/shop/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/academy'
     | '/auth'
     | '/community'
     | '/quiz'
     | '/robots.txt'
     | '/services'
     | '/sitemap.xml'
+    | '/academy/$slug'
     | '/admin/academy'
     | '/admin/articles'
     | '/admin/products'
@@ -249,13 +259,13 @@ export interface FileRouteTypes {
     | '/articles/$articleId'
     | '/product/$productId'
     | '/shop/$category'
+    | '/academy'
     | '/admin'
     | '/articles'
     | '/shop'
   id:
     | '__root__'
     | '/'
-    | '/academy'
     | '/admin'
     | '/auth'
     | '/community'
@@ -263,6 +273,7 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/services'
     | '/sitemap.xml'
+    | '/academy/$slug'
     | '/admin/academy'
     | '/admin/articles'
     | '/admin/products'
@@ -272,6 +283,7 @@ export interface FileRouteTypes {
     | '/articles/$articleId'
     | '/product/$productId'
     | '/shop/$category'
+    | '/academy/'
     | '/admin/'
     | '/articles/'
     | '/shop/'
@@ -279,7 +291,6 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  AcademyRoute: typeof AcademyRoute
   AdminRoute: typeof AdminRouteWithChildren
   AuthRoute: typeof AuthRoute
   CommunityRoute: typeof CommunityRoute
@@ -287,9 +298,11 @@ export interface RootRouteChildren {
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   ServicesRoute: typeof ServicesRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  AcademySlugRoute: typeof AcademySlugRoute
   ArticlesArticleIdRoute: typeof ArticlesArticleIdRoute
   ProductProductIdRoute: typeof ProductProductIdRoute
   ShopCategoryRoute: typeof ShopCategoryRoute
+  AcademyIndexRoute: typeof AcademyIndexRoute
   ArticlesIndexRoute: typeof ArticlesIndexRoute
   ShopIndexRoute: typeof ShopIndexRoute
 }
@@ -301,13 +314,6 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/academy': {
-      id: '/academy'
-      path: '/academy'
-      fullPath: '/academy'
-      preLoaderRoute: typeof AcademyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin': {
@@ -357,6 +363,20 @@ declare module '@tanstack/react-router' {
       path: '/sitemap.xml'
       fullPath: '/sitemap.xml'
       preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/academy/': {
+      id: '/academy/'
+      path: '/academy'
+      fullPath: '/academy/'
+      preLoaderRoute: typeof AcademyIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/academy/$slug': {
+      id: '/academy/$slug'
+      path: '/academy/$slug'
+      fullPath: '/academy/$slug'
+      preLoaderRoute: typeof AcademySlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/': {
@@ -470,7 +490,6 @@ const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  AcademyRoute: AcademyRoute,
   AdminRoute: AdminRouteWithChildren,
   AuthRoute: AuthRoute,
   CommunityRoute: CommunityRoute,
@@ -478,9 +497,11 @@ const rootRouteChildren: RootRouteChildren = {
   RobotsDottxtRoute: RobotsDottxtRoute,
   ServicesRoute: ServicesRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  AcademySlugRoute: AcademySlugRoute,
   ArticlesArticleIdRoute: ArticlesArticleIdRoute,
   ProductProductIdRoute: ProductProductIdRoute,
   ShopCategoryRoute: ShopCategoryRoute,
+  AcademyIndexRoute: AcademyIndexRoute,
   ArticlesIndexRoute: ArticlesIndexRoute,
   ShopIndexRoute: ShopIndexRoute,
 }
