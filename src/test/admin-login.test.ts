@@ -72,4 +72,36 @@ describe("YouTube link parsing", () => {
     expect(youTubeId("https://evil.test/watch?v=dQw4w9WgXcQ")).toBeNull();
     expect(youTubeId("not a link")).toBeNull();
   });
+
+  describe("CORS", () => {
+    const origin = "https://www.ourpetpath.com";
+    it("answers the preflight with 204, no body and full CORS headers", async () => {
+      const { handler } = make();
+      const res = await handler(new Request("https://x.test/", { method: "OPTIONS", headers: { origin, "access-control-request-method": "POST", "access-control-request-headers": "authorization,content-type,apikey" } }));
+      expect(res.status).toBe(204);
+      expect(res.headers.get("access-control-allow-origin")).toBe("*");
+      expect(res.headers.get("access-control-allow-methods")).toContain("POST");
+      expect(res.headers.get("access-control-allow-headers")).toContain("apikey");
+      expect(await res.text()).toBe("");
+    });
+    it("adds CORS headers to success and every error response", async () => {
+      const { handler } = make();
+      const cases = [
+        await handler(post({ username: "owner", password: "correct horse" })),
+        await handler(post({ username: "owner", password: "bad" })),
+        await handler(post({})),
+        await handler(new Request("https://x.test/", { method: "GET" })),
+        await handler(new Request("https://x.test/", { method: "POST", body: "not json" })),
+        await make(() => undefined).handler(post({ username: "a", password: "b" })),
+      ];
+      expect(cases.map((r) => r.status)).toEqual([200, 401, 400, 405, 400, 503]);
+      for (const r of cases) expect(r.headers.get("access-control-allow-origin")).toBe("*");
+    });
+    it("returns a CORS-enabled 500 when session issuing throws", async () => {
+      const handler = createAdminLoginHandler({ env: (n) => secrets[n], issueSession: async () => { throw new Error("x"); }, sleep: async () => {} });
+      const res = await handler(post({ username: "owner", password: "correct horse" }));
+      expect(res.status).toBe(500);
+      expect(res.headers.get("access-control-allow-origin")).toBe("*");
+    });
+  });
 });

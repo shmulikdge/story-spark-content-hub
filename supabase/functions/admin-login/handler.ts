@@ -33,13 +33,21 @@ export function createAdminLoginHandler(deps: AdminLoginDeps) {
   const sleep = deps.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
   const fails = new Map<string, number[]>();
 
+  const CORS = {
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+    "Access-Control-Max-Age": "86400",
+    Vary: "Origin",
+  };
+  // 204 חייב להישלח בלי גוף (אחרת Response זורק שגיאה והתשובה חוזרת בלי כותרות CORS). שגיאות כוללות תמיד CORS.
   const reply = (status: number, body: unknown) =>
-    new Response(JSON.stringify(body), {
+    new Response(status === 204 ? null : JSON.stringify(body), {
       status,
-      headers: { "Content-Type": "application/json", "Cache-Control": "no-store", "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type" },
+      headers: { ...CORS, "Content-Type": "application/json", "Cache-Control": "no-store" },
     });
 
-  return async (req: Request): Promise<Response> => {
+  const handle = async (req: Request): Promise<Response> => {
     if (req.method === "OPTIONS") return reply(204, null);
     if (req.method !== "POST") return reply(405, { error: "Method not allowed" });
 
@@ -70,6 +78,14 @@ export function createAdminLoginHandler(deps: AdminLoginDeps) {
       return reply(200, { tokenHash });
     } catch (error) {
       console.error("admin-login failed to issue session", error instanceof Error ? error.name : "Unknown");
+      return reply(500, { error: "הכניסה נכשלה. נסו שוב" });
+    }
+  };
+
+  return async (req: Request): Promise<Response> => {
+    try {
+      return await handle(req);
+    } catch {
       return reply(500, { error: "הכניסה נכשלה. נסו שוב" });
     }
   };
