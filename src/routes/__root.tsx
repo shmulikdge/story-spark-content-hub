@@ -74,6 +74,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { name: "referrer", content: "strict-origin-when-cross-origin" },
+      { name: "impact-site-verification", value: "05eadb9a-9ee0-464b-8f33-c67c64e4a16e" },
       { title: "פטבוטיק — הבוטיק של חיות המחמד" },
       {
         name: "description",
