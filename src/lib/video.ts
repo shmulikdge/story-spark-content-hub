@@ -13,6 +13,8 @@ export function resolveVideo(input: string | null | undefined): VideoSource {
   const text = (input ?? "").trim();
   if (!text) return { kind: "none" };
   const id = youTubeId(text);
+  // קישור לדומיין של יוטיוב עם מזהה לא תקין (למשל מזהה לדוגמה) לא נחשב סרטון, וגם לא מוצע כקישור חיצוני
+  if (/(^|\.)(youtube\.com|youtube-nocookie\.com|youtu\.be)$/i.test(safeHost(text)) && !(id && id.length === 11)) return { kind: "none" };
   if (id && id.length === 11) return { kind: "youtube", src: `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1`, watchUrl: `https://www.youtube.com/watch?v=${id}` };
   let url: URL;
   try {
@@ -29,3 +31,14 @@ export function resolveVideo(input: string | null | undefined): VideoSource {
   if (/\.(mp4|webm|ogg)$/i.test(url.pathname)) return { kind: "file", src: url.toString() };
   return { kind: "none", href: url.toString() };
 }
+
+function safeHost(text: string): string {
+  try {
+    return new URL(/^https?:\/\//i.test(text) ? text : `https://${text}`).hostname.replace(/^www\./, "");
+  } catch {
+    return "";
+  }
+}
+
+/** האם יש לסרטון נגן שאפשר להפעיל (קישור יוטיוב תקין / Vimeo / קובץ). */
+export const isPlayable = (url: string | null | undefined) => resolveVideo(url).kind !== "none";

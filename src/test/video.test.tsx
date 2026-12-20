@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { resolveVideo } from "@/lib/video";
+import { isPlayable, resolveVideo } from "@/lib/video";
 import { VideoPlayer, VideoWatchLink } from "@/components/site/VideoPlayer";
 
 describe("video resolver", () => {
@@ -35,5 +35,11 @@ describe("video resolver", () => {
     expect(link).toContain("https://www.youtube.com/watch?v=dQw4w9WgXcQ");
     expect(link).toContain("Watch on YouTube");
     expect(renderToStaticMarkup(<VideoWatchLink url="" />)).toBe("");
+  });
+  it("placeholder YouTube ids are not playable and never offered as an external link", () => {
+    expect(resolveVideo("https://www.youtube.com/embed/g7h3k2m9")).toEqual({ kind: "none" });
+    expect(isPlayable("https://www.youtube.com/embed/g7h3k2m9")).toBe(false);
+    expect(isPlayable("https://youtu.be/dQw4w9WgXcQ")).toBe(true);
+    expect(isPlayable("")).toBe(false);
   });
 });

@@ -1,3 +1,4 @@
+import { isPlayable } from "@/lib/video";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -133,6 +134,9 @@ function AdminAcademy() {
                           />
                         )}
                         <span className="font-medium text-forest-800">{v.title_he || v.title}</span>
+                        {!isPlayable(v.embed_url) && (
+                          <span className="ms-2 rounded-full bg-terra-500/15 px-2 py-0.5 text-xs font-semibold text-terra-600">חסר קישור יוטיוב תקין</span>
+                        )}
                       </div>
                     </td>
                     <td className="px-4 py-3 text-forest-600">{v.category}</td>

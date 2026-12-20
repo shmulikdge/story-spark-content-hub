@@ -3,6 +3,7 @@ import { PlayCircle, Clock, BarChart, BookOpen, X, Check } from 'lucide-react';
 import { useLang } from '@/i18n/LanguageContext';
 import { usePublicVideos } from '@/hooks/usePublicContent';
 import type { VideoCourse } from '@/types';
+import { isPlayable } from '@/lib/video';
 import { VideoPlayer, VideoWatchLink } from '@/components/site/VideoPlayer';
 import { Modal } from '@/components/site/Modal';
 import { Badge } from '@/components/site/Badge';
@@ -56,6 +57,9 @@ export function AcademyPage() {
                       <Clock size={12} /> {course.duration}
                     </span>
                   </div>
+                  {!isPlayable(course.embedUrl) && (
+                    <span data-testid="coming-soon" className="absolute bottom-3 start-3 tag-pill bg-terra-500 text-white">{lang === 'he' ? 'בקרוב' : 'Coming soon'}</span>
+                  )}
                   <div className="absolute top-3 end-3">
                     <Badge variant={levelColors[course.level]}>{t.academy[course.level]}</Badge>
                   </div>
