@@ -1,0 +1,31 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import { resolveVideo } from "@/lib/video";
+import { VideoPlayer } from "@/components/site/VideoPlayer";
+
+describe("video resolver", () => {
+  it.each([
+    ["https://www.youtube.com/watch?v=dQw4w9WgXcQ", "youtube"],
+    ["https://youtu.be/dQw4w9WgXcQ?t=5", "youtube"],
+    ["https://www.youtube.com/embed/dQw4w9WgXcQ", "youtube"],
+    ["https://vimeo.com/123456789", "vimeo"],
+    ["https://cdn.test/a/clip.mp4", "file"],
+  ])("%s -> %s", (u, kind) => expect(resolveVideo(u).kind).toBe(kind));
+  it("treats empty, malformed, fake-length ids and unsafe schemes as no video", () => {
+    expect(resolveVideo("").kind).toBe("none");
+    expect(resolveVideo(undefined).kind).toBe("none");
+    expect(resolveVideo("https://www.youtube.com/embed/j2j8n5v4").kind).toBe("none");
+    expect(resolveVideo("javascript:alert(1)").kind).toBe("none");
+    expect(resolveVideo("not a url").kind).toBe("none");
+  });
+  it("keeps a valid unknown link as an external fallback", () => {
+    expect(resolveVideo("https://example.com/watch")).toEqual({ kind: "none", href: "https://example.com/watch" });
+  });
+  it("renders iframe for youtube and a fallback message otherwise", () => {
+    expect(renderToStaticMarkup(<VideoPlayer url="https://youtu.be/dQw4w9WgXcQ" title="t" />)).toContain("youtube-nocookie.com/embed/dQw4w9WgXcQ");
+    const f = renderToStaticMarkup(<VideoPlayer url="" title="t" />);
+    expect(f).toContain("video-fallback");
+    expect(f).toContain("הסרטון אינו זמין");
+    expect(f).not.toContain("<iframe");
+  });
+});

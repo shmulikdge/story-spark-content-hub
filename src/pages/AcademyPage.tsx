@@ -3,6 +3,7 @@ import { PlayCircle, Clock, BarChart, BookOpen, X, Check } from 'lucide-react';
 import { useLang } from '@/i18n/LanguageContext';
 import { usePublicVideos } from '@/hooks/usePublicContent';
 import type { VideoCourse } from '@/types';
+import { VideoPlayer } from '@/components/site/VideoPlayer';
 import { Modal } from '@/components/site/Modal';
 import { Badge } from '@/components/site/Badge';
 
@@ -46,7 +47,7 @@ export function AcademyPage() {
             >
               <button onClick={() => setSelectedVideo(course)} className="block w-full text-start">
                 <div className="relative aspect-video overflow-hidden">
-                  <img src={course.thumbnail} alt="" loading="lazy" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
+                  <img src={course.thumbnail} alt={lang === 'he' ? course.titleHe : course.title} loading="lazy" width={640} height={360} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
                   <div className="absolute inset-0 bg-forest-950/40 flex items-center justify-center">
                     <PlayCircle className="text-cream-50 group-hover:scale-110 transition-transform" size={48} />
                   </div>
@@ -108,13 +109,7 @@ export function AcademyPage() {
               </button>
             </div>
             <div className="relative aspect-video rounded-xl overflow-hidden bg-forest-950">
-              <iframe
-                src={selectedVideo.embedUrl}
-                title={selectedVideo.title}
-                className="w-full h-full"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
-              />
+              <VideoPlayer url={selectedVideo.embedUrl} title={lang === 'he' ? selectedVideo.titleHe : selectedVideo.title} lang={lang} />
             </div>
             <p className="text-forest-600 mt-4">{lang === 'he' ? selectedVideo.descriptionHe : selectedVideo.description}</p>
             <div className="mt-4 flex items-center gap-4 text-sm text-forest-500">
@@ -122,7 +117,6 @@ export function AcademyPage() {
               <span className="flex items-center gap-1"><BookOpen size={14} /> {selectedVideo.lessons} {lang === 'he' ? 'שיעורים' : 'lessons'}</span>
               <Badge variant={levelColors[selectedVideo.level]}>{t.academy[selectedVideo.level]}</Badge>
             </div>
-            <button className="btn-primary mt-4 w-full">{t.academy.enrollCourse}</button>
           </div>
         )}
       </Modal>

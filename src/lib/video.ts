@@ -1,0 +1,31 @@
+import { youTubeId } from "@/lib/content";
+
+export type VideoSource =
+  | { kind: "youtube"; src: string }
+  | { kind: "vimeo"; src: string }
+  | { kind: "file"; src: string }
+  | { kind: "none"; href?: string };
+
+const isHttp = (u: URL) => u.protocol === "https:" || u.protocol === "http:";
+
+/** מחליט איך לנגן קישור: YouTube / Vimeo / קובץ וידאו ישיר. כל השאר (או ריק) = אין נגן, עם קישור חיצוני אם הוא תקין. */
+export function resolveVideo(input: string | null | undefined): VideoSource {
+  const text = (input ?? "").trim();
+  if (!text) return { kind: "none" };
+  const id = youTubeId(text);
+  if (id && id.length === 11) return { kind: "youtube", src: `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0` };
+  let url: URL;
+  try {
+    url = new URL(text);
+  } catch {
+    return { kind: "none" };
+  }
+  if (!isHttp(url)) return { kind: "none" };
+  const host = url.hostname.replace(/^www\./, "");
+  if (host === "vimeo.com" || host === "player.vimeo.com") {
+    const vid = url.pathname.match(/(\d{6,})/)?.[1];
+    if (vid) return { kind: "vimeo", src: `https://player.vimeo.com/video/${vid}?autoplay=1` };
+  }
+  if (/\.(mp4|webm|ogg)$/i.test(url.pathname)) return { kind: "file", src: url.toString() };
+  return { kind: "none", href: url.toString() };
+}
