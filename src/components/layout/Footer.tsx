@@ -1,4 +1,3 @@
-import { Dog } from 'lucide-react';
 import { useLang } from '@/i18n/LanguageContext';
 import { PETS } from '@/data/taxonomy';
 
@@ -16,11 +15,8 @@ export function Footer({ onNavigate }: FooterProps) {
           {/* Brand */}
           <div>
             <div className="flex items-center gap-2 mb-4">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-forest-500 to-forest-700 flex items-center justify-center">
-                <Dog className="text-cream-50" size={22} />
-              </div>
-              <span className="font-display text-xl font-700">
-                Pet<span className="text-terra-400">Boutique</span>
+              <span className="inline-flex rounded-2xl bg-cream-50 p-3">
+                <img src="/logo.png" alt="Our Pet Path" width={622} height={514} loading="lazy" className="h-20 w-auto" />
               </span>
             </div>
             <p className="text-sm text-cream-300 leading-relaxed mb-4">{t.footer.tagline}</p>

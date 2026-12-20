@@ -1,7 +1,7 @@
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { useState, useEffect, useRef } from 'react';
 import {
-  Menu, X, Search, ChevronDown, Dog, Home as HomeIcon,
+  Menu, X, Search, ChevronDown, Home as HomeIcon,
   BookOpen, Users, Video, Briefcase, HelpCircle,
 } from 'lucide-react';
 import { useLang } from '@/i18n/LanguageContext';
@@ -57,12 +57,13 @@ export function Header({ currentPage, onNavigate }: HeaderProps) {
           <div className="flex items-center justify-between h-16 lg:h-20">
             {/* Logo */}
             <button onClick={() => handleNav('home')} className="flex items-center gap-2 group">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-forest-500 to-forest-700 flex items-center justify-center shadow-md group-hover:scale-110 transition-transform">
-                <Dog className="text-cream-50" size={22} />
-              </div>
-              <span dir="ltr" className="font-display text-xl font-bold text-forest-800 hidden sm:block">
-                Pet<span className="text-terra-500">Boutique</span>
-              </span>
+              <img
+                src="/logo.png"
+                alt="Our Pet Path"
+                width={622}
+                height={514}
+                className="h-[3.25rem] lg:h-[4.5rem] w-auto transition-transform group-hover:scale-105"
+              />
             </button>
 
             {/* Desktop Nav */}
