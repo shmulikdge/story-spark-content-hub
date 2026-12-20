@@ -5,11 +5,14 @@ import { COLORS, getCategory, getSubcategory } from "@/data/taxonomy";
 import { AffiliateDisclosure } from "@/components/site/AffiliateDisclosure";
 import { sourceLabel } from "@/lib/sources";
 import { OffersTable } from "@/components/site/OffersTable";
+import { usePublicArticles } from "@/hooks/usePublicContent";
+import { relatedArticles } from "@/lib/related";
 import type { Product } from "@/types/product";
 
 export function ProductDetailPage({ product, related }: { product: Product; related: Product[] }) {
   const category = getCategory(product.category);
   const sub = getSubcategory(product.category, product.subcategory);
+  const guides = relatedArticles(product, usePublicArticles().articles);
   const colors = COLORS.filter((c) => product.colors.includes(c.id));
 
   return (
@@ -93,6 +96,20 @@ export function ProductDetailPage({ product, related }: { product: Product; rela
         <section className="mt-14">
           <h2 className="font-display text-xl font-semibold text-forest-800 mb-5">מוצרים דומים</h2>
           <ProductGrid products={related} />
+        </section>
+      )}
+
+      {guides.length > 0 && (
+        <section className="mt-12" data-testid="related-guides">
+          <h2 className="font-display text-xl font-semibold text-forest-800 mb-3">מדריכים קשורים</h2>
+          <ul className="grid gap-3 sm:grid-cols-3">
+            {guides.map((a) => (
+              <li key={a.id} className="rounded-2xl border border-cream-200 bg-white p-4">
+                <Link to="/articles/$articleId" params={{ articleId: a.id }} className="font-semibold text-forest-800 hover:underline">{a.titleHe}</Link>
+                <p className="mt-1 text-xs text-forest-500 line-clamp-2">{a.excerptHe}</p>
+              </li>
+            ))}
+          </ul>
         </section>
       )}
 

@@ -1,3 +1,4 @@
+import { ImageUploader } from "@/components/admin/ImageUploader";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -229,14 +230,11 @@ function AdminArticles() {
                 onChange={(e) => set("read_time", Number(e.target.value))}
               />
             </Field>
-            <Field label="כתובת תמונה">
-              <input
-                dir="ltr"
-                className="input-field"
-                value={draft.image}
-                onChange={(e) => set("image", e.target.value)}
-              />
-            </Field>
+            <div className="md:col-span-2">
+              <Field label="תמונת כיסוי" hint="העלאה ל-Storage או כתובת. טקסט חלופי בעברית משפר נגישות וקידום">
+                <ImageUploader folder="articles" value={draft.image} onChange={(u) => set("image", u)} alt={draft.image_alt ?? ""} onAltChange={(a) => set("image_alt", a)} />
+              </Field>
+            </div>
             <Field label="סטטוס">
               <select
                 className="input-field"

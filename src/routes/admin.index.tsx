@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Newspaper, GraduationCap, ListChecks, Handshake } from "lucide-react";
 import { useArticles, useVideos, useServices, useQuizzes } from "@/hooks/useContent";
+import { AnalyticsWidget } from "@/components/admin/AnalyticsWidget";
 import { AdminHeader } from "@/components/admin/ui";
 
 export const Route = createFileRoute("/admin/")({
@@ -65,6 +66,8 @@ function AdminDashboard() {
           </Link>
         ))}
       </div>
+
+      <AnalyticsWidget />
 
       <div className="mt-8 rounded-2xl bg-white border border-cream-200 p-6">
         <h2 className="font-display text-lg font-semibold text-forest-800">איך זה עובד</h2>

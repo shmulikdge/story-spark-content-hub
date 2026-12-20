@@ -1,3 +1,4 @@
+import { faqLd, guideFor } from "@/data/categoryGuides";
 import { aggregateOfferLd, type Offer } from "@/lib/offers";
 import { absUrl } from "@/lib/site";
 import type { Article } from "@/types";
@@ -10,7 +11,7 @@ export function articleHead(article: Article | undefined) {
   if (!article) return { meta: [{ title: `מאמר — ${SITE_NAME}` }] };
   const title = `${article.titleHe} | ${SITE_NAME}`;
   const description = article.excerptHe.length > 158 ? `${article.excerptHe.slice(0, 155)}...` : article.excerptHe;
-  const image = article.cover ? undefined : article.image;
+  const image = article.cover ? undefined : article.image || undefined;
   const ld = {
     "@context": "https://schema.org",
     "@type": "Article",
@@ -115,7 +116,13 @@ export function shopHead(search: { pet?: string; category?: string; sub?: string
       { property: "og:title", content: title },
       { property: "og:description", content: description },
       { property: "og:type", content: "website" },
+      { property: "og:locale", content: "he_IL" },
       { name: "twitter:card", content: "summary" },
     ],
+    // FAQPage רק כשהמדריך באמת מוצג בעמוד (בלי סינון לקטגוריה)
+    ...(() => {
+      const g = search.category || search.sub ? null : guideFor(search.pet);
+      return g ? { scripts: [{ type: "application/ld+json", children: JSON.stringify(faqLd(g)) }] } : {};
+    })(),
   };
 }

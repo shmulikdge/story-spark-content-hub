@@ -7,6 +7,7 @@ import { useAffiliateSources } from "@/hooks/useAffiliate";
 import { detectSourceWith } from "@/lib/affiliate";
 import { DEFAULT_SOURCE, SOURCES, isValidSourceSlug, toSourceSlug } from "@/lib/sources";
 import type { ProductDraft } from "@/types/product";
+import { ImageUploader } from "@/components/admin/ImageUploader";
 import { useOffers } from "@/hooks/useOffers";
 import { isValidAffiliateParam, type Offer, type PriceSource, type StoreAffiliateSettings } from "@/lib/offers";
 
@@ -232,7 +233,7 @@ export function ProductForm({ initial, saving, onSave, onClose }: Props) {
         )}
         <div className="md:col-span-2">
           <Field label="כתובת תמונה">
-            <input dir="ltr" className="input-field" value={d.imageUrl} onChange={(e) => set("imageUrl", e.target.value)} placeholder="https://..." />
+            <ImageUploader folder="products" value={d.imageUrl} onChange={(u) => set("imageUrl", u)} />
           </Field>
         </div>
 

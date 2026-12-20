@@ -13,6 +13,8 @@ export interface Article {
   readTime: number;
   category: string;
   image: string;
+  /** טקסט חלופי לתמונה (נגישות ו-SEO). אם חסר, משתמשים בכותרת. */
+  imageAlt?: string;
   content: ArticleSection[];
   /** קישורים לקטגוריות בחנות שקשורות למאמר (מוצגים בסוף המאמר). */
   shopLinks?: ArticleShopLink[];

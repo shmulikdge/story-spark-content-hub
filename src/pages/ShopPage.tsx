@@ -1,3 +1,4 @@
+import { CategoryGuide } from "@/components/site/CategoryGuide";
 import { useState } from "react";
 import { Loader2 } from "lucide-react";
 import { CategoryNav } from "@/components/catalog/CategoryNav";
@@ -119,6 +120,7 @@ export function ShopPage({ search, onSearchChange }: Props) {
           </p>
         </>
       )}
+      {!filtered && <CategoryGuide pet={search.pet} category={search.category} sub={search.sub} />}
     </div>
   );
 }

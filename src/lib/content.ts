@@ -29,6 +29,8 @@ export interface ArticleRecord {
   sort_order: number;
   /** "טיפ אישי מהניסיון שלנו" (עמודה personal_tip; חסרה עד שמריצים את המיגרציה). */
   personal_tip?: string | null;
+  /** טקסט חלופי לתמונת הכיסוי (עמודה image_alt, מיגרציה 20261222110000). */
+  image_alt?: string | null;
 }
 
 export interface VideoRecord {
