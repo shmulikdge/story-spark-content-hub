@@ -1,3 +1,4 @@
+import { RecommendedProducts } from '@/components/site/RecommendedProducts';
 import { Link, useNavigate, useParams, useSearch } from '@tanstack/react-router';
 import { ArrowRight, ChevronLeft, ChevronRight, Clock, PlayCircle } from 'lucide-react';
 import { useLang } from '@/i18n/LanguageContext';
@@ -107,6 +108,7 @@ export function CoursePage() {
             </aside>
           </div>
         )}
+        <RecommendedProducts pet={course.category} text={`${course.titleHe} ${course.descriptionHe}`} />
       </div>
     </div>
   );

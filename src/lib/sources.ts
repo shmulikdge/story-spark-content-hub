@@ -22,6 +22,7 @@ export const SOURCES: SourceDef[] = [
   { slug: "amazon", label: "Amazon", hosts: [/(^|\.)amazon\.[a-z.]+$/, /(^|\.)amzn\.(to|com|eu|asia)$/, /(^|\.)a\.co$/] },
   { slug: "banggood", label: "Banggood", hosts: [/(^|\.)banggood\.com$/, /(^|\.)bnggd\.com$/] },
   { slug: "dhgate", label: "DHgate", hosts: [/(^|\.)dhgate\.com$/, /(^|\.)dhgate\.cn$/] },
+  { slug: "impact", label: "Impact (רשת שותפים)", hosts: [] },
   { slug: "ksp", label: "KSP", hosts: [/(^|\.)ksp\.co\.il$/] },
 ];
 

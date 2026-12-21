@@ -7,6 +7,7 @@ import { StarRating } from '@/components/site/StarRating';
 import { ArticleCover } from '@/components/site/ArticleCover';
 import { PETS, getPet } from '@/data/taxonomy';
 import { useState } from 'react';
+import { RecommendedProducts } from '@/components/site/RecommendedProducts';
 import { PersonalTip } from '@/components/site/PersonalTip';
 import { AffiliateDisclosure } from '@/components/site/AffiliateDisclosure';
 
@@ -184,6 +185,8 @@ export function ArticleDetailPage({ articleId, onBack, onNavigate }: ArticleDeta
             </div>
           </div>
         )}
+
+        <RecommendedProducts pet={article.category} text={`${article.titleHe} ${article.excerptHe} ${article.topic ?? ''}`} shopLinks={article.shopLinks} />
 
         {article.category === 'dogs' && (
           <div className="mt-10 rounded-2xl bg-forest-800 text-cream-50 p-6 text-center">

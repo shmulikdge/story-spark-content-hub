@@ -6,18 +6,22 @@ import { AffiliateDisclosure } from "@/components/site/AffiliateDisclosure";
 import { sourceLabel } from "@/lib/sources";
 import { OffersTable } from "@/components/site/OffersTable";
 import { usePublicArticles } from "@/hooks/usePublicContent";
-import { relatedArticles } from "@/lib/related";
+import { relatedArticles, relatedCourses } from "@/lib/related";
+import { usePublicVideos } from "@/hooks/usePublicContent";
 import type { Product } from "@/types/product";
 
 export function ProductDetailPage({ product, related }: { product: Product; related: Product[] }) {
   const category = getCategory(product.category);
   const sub = getSubcategory(product.category, product.subcategory);
   const guides = relatedArticles(product, usePublicArticles().articles);
+  const lessons = relatedCourses(product, usePublicVideos().videos);
   const colors = COLORS.filter((c) => product.colors.includes(c.id));
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-20 lg:pt-28 pb-10">
       <nav aria-label="מיקום באתר" className="flex flex-wrap items-center gap-1 text-sm text-forest-500 mb-5">
+        <Link to="/" className="hover:text-forest-800">בית</Link>
+        <ChevronLeft size={14} aria-hidden />
         <Link to="/shop" search={{}} className="hover:text-forest-800">חנות</Link>
         {category && (
           <>
@@ -99,10 +103,17 @@ export function ProductDetailPage({ product, related }: { product: Product; rela
         </section>
       )}
 
-      {guides.length > 0 && (
+      {(guides.length > 0 || lessons.length > 0) && (
         <section className="mt-12" data-testid="related-guides">
-          <h2 className="font-display text-xl font-semibold text-forest-800 mb-3">מדריכים קשורים</h2>
+          <h2 className="font-display text-xl font-semibold text-forest-800 mb-3">מדריכים ושיעורים קשורים</h2>
           <ul className="grid gap-3 sm:grid-cols-3">
+            {lessons.map((c) => (
+              <li key={c.id} className="rounded-2xl border border-cream-200 bg-white p-4">
+                <span className="text-xs text-forest-400">שיעור באקדמיה</span>
+                <Link to="/academy/$slug" params={{ slug: c.slug }} className="block font-semibold text-forest-800 hover:underline">{c.titleHe}</Link>
+                <p className="mt-1 text-xs text-forest-500 line-clamp-2">{c.descriptionHe}</p>
+              </li>
+            ))}
             {guides.map((a) => (
               <li key={a.id} className="rounded-2xl border border-cream-200 bg-white p-4">
                 <Link to="/articles/$articleId" params={{ articleId: a.id }} className="font-semibold text-forest-800 hover:underline">{a.titleHe}</Link>

@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { CatalogTools } from "@/components/admin/CatalogTools";
+import { UnifiedSearch } from "@/components/admin/UnifiedSearch";
 import { ProductSearchImport } from "@/components/admin/ProductSearchImport";
 import { ImportPanel } from "@/components/admin/ImportPanel";
 import { emptyProduct, ProductForm } from "@/components/admin/ProductForm";
@@ -72,7 +73,11 @@ function AdminProducts() {
         subtitle={`${products.filter((p) => p.isActive).length} מוצרים פעילים${products.some((p) => !p.isActive) ? `, ${products.filter((p) => !p.isActive).length} מוסתרים` : ""}`}
         action={<AddButton label="הוספה ידנית" onClick={() => setDraft(emptyProduct())} />}
       />
-      <ProductSearchImport />
+      <UnifiedSearch />
+      <details className="mb-6">
+        <summary className="cursor-pointer text-sm font-semibold text-forest-700">חיפוש AliExpress מתקדם (תרגום לעברית וסינון רלוונטיות)</summary>
+        <div className="mt-3"><ProductSearchImport /></div>
+      </details>
       <ImportPanel onImported={setDraft} />
       <CatalogTools />
       <CatalogCsv products={products} />

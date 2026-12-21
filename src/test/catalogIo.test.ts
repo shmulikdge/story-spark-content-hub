@@ -46,3 +46,16 @@ describe("duplicates + plan", () => {
     expect(rowToOffer({ ...blank(), store: "", affiliate_url: "https://x" })).toBeNull();
   });
 });
+
+import { applyMapping, guessMapping } from "@/lib/catalogIo";
+describe("column mapping", () => {
+  const table = [["Name", "Url", "CurrentPrice", "Gtin", "ImageUrl", "Category", "CampaignName"], ["Dog Stroller", "https://imp.i1/x", "$99.90", "0123", "https://i.com/a.jpg", "Pets", "Acme"]];
+  it("guesses impact headers", () => {
+    const m = guessMapping(table[0]!);
+    expect(m).toMatchObject({ title: 0, affiliate_url: 1, price: 2, ean_upc_sku: 3, image_url: 4 });
+  });
+  it("applies mapping with default store, unknown store falls back, SKU becomes external id", () => {
+    const rows = applyMapping(table, { ...guessMapping(table[0]!), store: 6 }, { store: "impact", knownStores: new Set(["impact", "ebay"]) });
+    expect(rows[0]).toMatchObject({ title: "Dog Stroller", store: "impact", price: "99.90", external_product_id: "0123", category: "", price_source: "manual" });
+  });
+});

@@ -4,7 +4,17 @@ import { absUrl } from "@/lib/site";
 import type { Article } from "@/types";
 import { getCategory, getPet, getSubcategory } from "@/data/taxonomy";
 
-export const SITE_NAME = "פטבוטיק";
+export const SITE_NAME = "Our Pet Path";
+
+/** BreadcrumbList ל-JSON-LD. הנתיבים יחסיים ויהפכו לכתובות מוחלטות באתר הראשי. */
+export function breadcrumbLd(items: { name: string; path: string }[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((it, i) => ({ "@type": "ListItem", position: i + 1, name: it.name, item: absUrl(it.path) })),
+  };
+}
+const ldScript = (o: unknown) => ({ type: "application/ld+json", children: JSON.stringify(o) });
 
 /** תגיות head לעמוד מאמר: כותרת, תיאור, Open Graph, canonical ונתונים מובנים (Article) לגוגל. */
 export function articleHead(article: Article | undefined) {
@@ -31,12 +41,16 @@ export function articleHead(article: Article | undefined) {
       { property: "og:title", content: title },
       { property: "og:description", content: description },
       { property: "og:type", content: "article" },
+      { property: "og:locale", content: "he_IL" },
       { property: "article:published_time", content: article.date },
       { property: "og:url", content: absUrl(`/articles/${article.id}`) },
       ...(image ? [{ property: "og:image", content: image }, { name: "twitter:image", content: image }] : []),
     ],
     links: [{ rel: "canonical", href: absUrl(`/articles/${article.id}`) }],
-    scripts: [{ type: "application/ld+json", children: JSON.stringify(ld) }],
+    scripts: [
+      { type: "application/ld+json", children: JSON.stringify(ld) },
+      ldScript(breadcrumbLd([{ name: "בית", path: "/" }, { name: "מאמרים", path: "/articles" }, { name: article.titleHe, path: `/articles/${article.id}` }])),
+    ],
   };
 }
 
@@ -50,13 +64,14 @@ export interface ProductSeo {
   offers?: Offer[];
   seoTitle?: string;
   seoDescription?: string;
+  category?: string;
 }
 
 /** תגיות head לדף מוצר, כולל נתונים מובנים מסוג Product (מחיר ודירוג) שמאפשרים תוצאות עשירות בגוגל. */
 export function productHead(p: ProductSeo | null | undefined) {
   if (!p) return { meta: [{ title: `פרטי מוצר — ${SITE_NAME}` }, { name: "robots", content: "noindex" }] };
   const title = p.seoTitle?.trim() || `${p.title} | ${SITE_NAME}`;
-  const raw = p.seoDescription?.trim() || p.description?.trim() || `${p.title}. מוצר נבחר לחיות מחמד בפטבוטיק, עם קישור רכישה ישיר.`;
+  const raw = p.seoDescription?.trim() || p.description?.trim() || `${p.title}. מוצר נבחר לחיות מחמד ב-Our Pet Path, עם קישור רכישה ישיר.`;
   const description = raw.length > 158 ? `${raw.slice(0, 155)}...` : raw;
   const ld = {
     "@context": "https://schema.org",
@@ -64,7 +79,6 @@ export function productHead(p: ProductSeo | null | undefined) {
     name: p.title,
     description: raw,
     ...(p.imageUrl ? { image: p.imageUrl } : {}),
-    ...(p.rating ? { aggregateRating: { "@type": "AggregateRating", ratingValue: p.rating, reviewCount: 1 } } : {}),
     ...(() => {
       // AggregateOffer רק ממחירים שמוצגים בפועל (לא "בדוק בחנות"); אחרת נופלים להצעה הבודדת הישנה
       const agg = p.offers?.length ? aggregateOfferLd(p.offers) : null;
@@ -84,8 +98,21 @@ export function productHead(p: ProductSeo | null | undefined) {
       ...(p.imageUrl ? [{ property: "og:image", content: p.imageUrl }, { name: "twitter:image", content: p.imageUrl }] : []),
     ],
     links: [{ rel: "canonical", href: absUrl(`/product/${p.id}`) }],
-    scripts: [{ type: "application/ld+json", children: JSON.stringify(ld) }],
+    scripts: [
+      { type: "application/ld+json", children: JSON.stringify(ld) },
+      ldScript(breadcrumbLd(productCrumbs(p))),
+    ],
   };
+}
+
+/** בית > קטגוריה > מוצר (ב-JSON-LD; בעמוד עצמו יש גם תת-קטגוריה). */
+export function productCrumbs(p: { id: string; title: string; category?: string }) {
+  const cat = getCategory(p.category);
+  return [
+    { name: "בית", path: "/" },
+    ...(cat ? [{ name: cat.label, path: `/shop?category=${cat.id}` }] : [{ name: "חנות", path: "/shop" }]),
+    { name: p.title, path: `/product/${p.id}` },
+  ];
 }
 
 /** כותרת ותיאור ייחודיים לעמוד חנות לפי חיה / קטגוריה / תת-קטגוריה. */
@@ -124,5 +151,44 @@ export function shopHead(search: { pet?: string; category?: string; sub?: string
       const g = search.category || search.sub ? null : guideFor(search.pet);
       return g ? { scripts: [{ type: "application/ld+json", children: JSON.stringify(faqLd(g)) }] } : {};
     })(),
+  };
+}
+
+export interface CourseSeo {
+  slug: string;
+  title: string;
+  description: string;
+  thumbnail: string;
+  kind: "course" | "video";
+  creatorName?: string;
+  embedUrl?: string;
+  /** תאריך העלאה (ISO). נדרש ל-VideoObject; בלעדיו משתמשים ב-Course. */
+  uploadDate?: string;
+  lessonCount: number;
+}
+
+/** כותרת, canonical ונתונים מובנים לעמוד קורס באקדמיה: VideoObject לסרטון בודד עם תאריך, אחרת Course. */
+export function courseHead(c: CourseSeo | null | undefined) {
+  if (!c) return { meta: [{ title: `קורס באקדמיה | ${SITE_NAME}` }] };
+  const title = `${c.title} | ${SITE_NAME}`;
+  const raw = c.description || `${c.title}: קורס וידאו עם שיעורים באקדמיה של ${SITE_NAME}.`;
+  const description = raw.length > 158 ? `${raw.slice(0, 155)}...` : raw;
+  const path = `/academy/${c.slug}`;
+  const ld = c.kind === "video" && c.uploadDate && c.thumbnail
+    ? { "@context": "https://schema.org", "@type": "VideoObject", name: c.title, description: raw, thumbnailUrl: c.thumbnail, uploadDate: c.uploadDate, inLanguage: "he", ...(c.embedUrl ? { embedUrl: c.embedUrl } : {}) }
+    : { "@context": "https://schema.org", "@type": "Course", name: c.title, description: raw, inLanguage: "he", provider: { "@type": "Organization", name: SITE_NAME, sameAs: absUrl("/") }, ...(c.creatorName ? { author: { "@type": "Person", name: c.creatorName } } : {}), ...(c.lessonCount ? { numberOfLessons: c.lessonCount } : {}) };
+  return {
+    meta: [
+      { title },
+      { name: "description", content: description },
+      { property: "og:title", content: title },
+      { property: "og:description", content: description },
+      { property: "og:type", content: c.kind === "video" ? "video.other" : "website" },
+      { property: "og:locale", content: "he_IL" },
+      { property: "og:url", content: absUrl(path) },
+      ...(c.thumbnail ? [{ property: "og:image", content: c.thumbnail }, { name: "twitter:image", content: c.thumbnail }] : []),
+    ],
+    links: [{ rel: "canonical", href: absUrl(path) }],
+    scripts: [ldScript(ld), ldScript(breadcrumbLd([{ name: "בית", path: "/" }, { name: "אקדמיה", path: "/academy" }, { name: c.title, path }]))],
   };
 }

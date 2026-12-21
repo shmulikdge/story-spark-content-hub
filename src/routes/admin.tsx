@@ -21,9 +21,9 @@ export const Route = createFileRoute("/admin")({
   ssr: false,
   head: () => ({
     meta: [
-      { title: "לוח ניהול — פטבוטיק" },
+      { title: "לוח ניהול — Our Pet Path" },
       { name: "description", content: "ניהול תוכן האתר: מאמרים, אקדמיה, שאלונים ושירותים." },
-      { property: "og:title", content: "לוח ניהול — פטבוטיק" },
+      { property: "og:title", content: "לוח ניהול — Our Pet Path" },
       { property: "og:description", content: "ניהול תוכן האתר: מאמרים, אקדמיה, שאלונים ושירותים." },
       { name: "robots", content: "noindex" },
     ],

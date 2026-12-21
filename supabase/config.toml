@@ -7,3 +7,6 @@ verify_jwt = false
 
 [functions.sync-offers]
 verify_jwt = false
+
+[functions.search-all-stores]
+verify_jwt = false

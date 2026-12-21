@@ -1,3 +1,4 @@
+import { ShopCrossLinks } from "@/components/site/ShopCrossLinks";
 import { CategoryGuide } from "@/components/site/CategoryGuide";
 import { useState } from "react";
 import { Loader2 } from "lucide-react";
@@ -120,6 +121,7 @@ export function ShopPage({ search, onSearchChange }: Props) {
           </p>
         </>
       )}
+      <ShopCrossLinks pet={search.pet} category={search.category} sub={search.sub} />
       {!filtered && <CategoryGuide pet={search.pet} category={search.category} sub={search.sub} />}
     </div>
   );

@@ -8,10 +8,10 @@ import { supabase as client } from "@/integrations/supabase/client";
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
-      { title: "כניסה לניהול — פטבוטיק" },
-      { name: "description", content: "התחברות לפאנל הניהול של פטבוטיק." },
-      { property: "og:title", content: "כניסה לניהול — פטבוטיק" },
-      { property: "og:description", content: "התחברות לפאנל הניהול של פטבוטיק." },
+      { title: "כניסה לניהול — Our Pet Path" },
+      { name: "description", content: "התחברות לפאנל הניהול של Our Pet Path." },
+      { property: "og:title", content: "כניסה לניהול — Our Pet Path" },
+      { property: "og:description", content: "התחברות לפאנל הניהול של Our Pet Path." },
       { name: "robots", content: "noindex" },
     ],
   }),

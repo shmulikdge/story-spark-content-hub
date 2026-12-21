@@ -6,12 +6,12 @@ import { useSiteNav } from "@/lib/site-nav";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "פטבוטיק — הבוטיק של חיות המחמד" },
+      { title: "Our Pet Path — מדריכים וציוד לחיות מחמד" },
       {
         name: "description",
         content: "מוצרים נבחרים, מדריכים מקצועיים, אקדמיה ושירותים לבעלי חיות מחמד.",
       },
-      { property: "og:title", content: "פטבוטיק — הבוטיק של חיות המחמד" },
+      { property: "og:title", content: "Our Pet Path — מדריכים וציוד לחיות מחמד" },
       {
         property: "og:description",
         content: "מוצרים נבחרים, מדריכים מקצועיים, אקדמיה ושירותים לבעלי חיות מחמד.",

@@ -35,6 +35,8 @@ export interface Product {
   summaryHe?: string;
   seoTitle?: string;
   seoDescription?: string;
+  /** ברקוד/מק"ט לאיחוד מוצרים בין חנויות. */
+  eanUpcSku?: string;
 }
 
 /** מוצר לפני שמירה (חדש או בעריכה). שדות הסנכרון (isActive, colorVariants) נכתבים רק מהשרת. */

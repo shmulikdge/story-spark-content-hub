@@ -1,5 +1,5 @@
 import { absUrl } from "@/lib/site";
-import { analyticsHead } from "@/lib/analytics";
+import { GTM_ID, analyticsHead } from "@/lib/analytics";
 import type { ErrorComponentProps } from "@tanstack/react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
@@ -75,13 +75,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { name: "referrer", content: "strict-origin-when-cross-origin" },
       { name: "impact-site-verification", value: "05eadb9a-9ee0-464b-8f33-c67c64e4a16e" },
-      { title: "פטבוטיק — הבוטיק של חיות המחמד" },
+      { title: "Our Pet Path — מדריכים וציוד לחיות מחמד" },
       {
         name: "description",
         content: "מוצרים, מדריכים, אקדמיה ושירותים לבעלי חיות מחמד.",
       },
       { property: "og:type", content: "website" },
-      { property: "og:site_name", content: "פטבוטיק" },
+      { property: "og:site_name", content: "Our Pet Path" },
       { property: "og:locale", content: "he_IL" },
       ...analyticsHead().meta,
       { name: "twitter:card", content: "summary_large_image" },
@@ -97,8 +97,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         children: JSON.stringify({
           "@context": "https://schema.org",
           "@type": "WebSite",
-          name: "פטבוטיק",
-          alternateName: "PetBoutique",
+          name: "Our Pet Path",
+          alternateName: "ourpetpath.com",
           inLanguage: "he",
           description: "מוצרים, מדריכים, אקדמיה ושירותים לבעלי חיות מחמד.",
         }),
@@ -130,6 +130,11 @@ function RootShell({ children }: { children: ReactNode }) {
         <HeadContent />
       </head>
       <body>
+        {GTM_ID && (
+          <noscript>
+            <iframe src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`} height="0" width="0" style={{ display: "none", visibility: "hidden" }} title="gtm" />
+          </noscript>
+        )}
         {children}
         <Scripts />
       </body>

@@ -52,3 +52,42 @@ describe("images + related", () => {
     expect(res.map((r) => r.id)).toEqual(["x"]);
   });
 });
+
+import { analyticsHead, GTM_ID } from "@/lib/analytics";
+import { breadcrumbLd, courseHead, productCrumbs, productHead, SITE_NAME } from "@/lib/seo";
+import { recommendCategories, recommendProducts, relatedCourses } from "@/lib/related";
+describe("gtm, breadcrumbs, course schema, recommendations", () => {
+  it("loads GTM once, standard snippet, no gtag.js alongside", () => {
+    expect(GTM_ID).toBe("GTM-T99NHZ3Z");
+    const scripts = analyticsHead().scripts as { src?: string; children?: string }[];
+    expect(scripts).toHaveLength(1);
+    expect(scripts[0]!.children).toContain("gtm.start");
+    expect(scripts[0]!.children).toContain("GTM-T99NHZ3Z");
+    expect(scripts.some((s) => s.src?.includes("gtag/js"))).toBe(false);
+  });
+  it("breadcrumb: home > category > product", () => {
+    const c = productCrumbs({ id: "p", title: "מיטה", category: "beds" });
+    expect(c.map((x) => x.name)).toEqual(["בית", "מיטות ומנוחה", "מיטה"]);
+    expect(breadcrumbLd(c).itemListElement[2]!.item).toBe("https://www.ourpetpath.com/product/p");
+  });
+  it("product JSON-LD has AggregateOffer + BreadcrumbList and no invented ratings", () => {
+    const h = productHead({ id: "p", title: "T", description: "", imageUrl: "", price: 5, rating: 4.8, category: "beds", offers: [{ store: "a", externalProductId: null, affiliateUrl: "https://a.com", price: 10, currency: "ILS", originalPrice: null, inStock: true, priceSource: "manual", lastSyncedAt: null }] });
+    const all = JSON.stringify(h.scripts);
+    expect(all).toContain("AggregateOffer");
+    expect(all).toContain("BreadcrumbList");
+    expect(all).not.toContain("aggregateRating");
+    expect(SITE_NAME).toBe("Our Pet Path");
+  });
+  it("course: VideoObject only with an upload date, else Course", () => {
+    const base = { slug: "s", title: "קורס", description: "d", thumbnail: "https://i.com/a.jpg", lessonCount: 3 };
+    expect(JSON.stringify(courseHead({ ...base, kind: "video", uploadDate: "2026-01-01" }).scripts)).toContain("VideoObject");
+    expect(JSON.stringify(courseHead({ ...base, kind: "video" }).scripts)).toContain('\\"Course\\"');
+    expect(courseHead({ ...base, kind: "course" }).links?.[0]?.href).toBe("https://www.ourpetpath.com/academy/s");
+  });
+  it("recommends only relevant items", () => {
+    const prods = [{ id: "1", isActive: true, petTypes: ["dogs"], category: "beds", subcategory: "beds", createdAt: "2026" }, { id: "2", isActive: true, petTypes: ["cats"], category: "beds", subcategory: "beds", createdAt: "2026" }, { id: "3", isActive: true, petTypes: ["dogs"], category: "toys", subcategory: "x", createdAt: "2026" }] as never;
+    expect(recommendProducts({ pet: "dogs", text: "איך בוחרים מיטות מנוחה לכלב" }, prods).map((p) => p.id)).toEqual(["1"]);
+    expect(recommendCategories({ pet: "dogs", text: "איך בוחרים מיטות לכלב" })[0]!.category).toBe("beds");
+    expect(relatedCourses({ petTypes: ["dogs"], category: "beds", subcategory: "beds" }, [{ id: "a", category: "dogs", titleHe: "מיטות לכלב", descriptionHe: "" }, { id: "b", category: "cats", titleHe: "מיטות", descriptionHe: "" }] as never).map((c) => c.id)).toEqual(["a"]);
+  });
+});

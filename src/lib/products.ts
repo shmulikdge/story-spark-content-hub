@@ -18,7 +18,7 @@ function parseVariants(value: unknown): ColorVariant[] {
   });
 }
 
-function fromRow(row: Tables<"products"> & { is_active?: boolean; color_variants?: unknown; source?: string; source_label?: string | null; best_for?: string | null; pros?: string[] | null; cons?: string[] | null; summary_he?: string | null; seo_title?: string | null; seo_description?: string | null }): Product {
+function fromRow(row: Tables<"products"> & { is_active?: boolean; color_variants?: unknown; source?: string; source_label?: string | null; best_for?: string | null; pros?: string[] | null; cons?: string[] | null; summary_he?: string | null; seo_title?: string | null; seo_description?: string | null; ean_upc_sku?: string | null }): Product {
   const variants = parseVariants(row.color_variants);
   const inferred = inferAttributes(row.original_title, row.title, row.description);
   return {
@@ -50,6 +50,7 @@ function fromRow(row: Tables<"products"> & { is_active?: boolean; color_variants
     summaryHe: row.summary_he ?? "",
     seoTitle: row.seo_title ?? "",
     seoDescription: row.seo_description ?? "",
+    eanUpcSku: row.ean_upc_sku ?? "",
   };
 }
 
@@ -94,6 +95,7 @@ export async function saveProduct(draft: ProductDraft): Promise<string> {
     ...(draft.pros?.length ? { pros: draft.pros } : {}),
     ...(draft.cons?.length ? { cons: draft.cons } : {}),
     ...(draft.summaryHe?.trim() ? { summary_he: draft.summaryHe.trim() } : {}),
+    ...(draft.eanUpcSku?.trim() ? { ean_upc_sku: draft.eanUpcSku.trim() } : {}),
     ...(draft.seoTitle?.trim() ? { seo_title: draft.seoTitle.trim() } : {}),
     ...(draft.seoDescription?.trim() ? { seo_description: draft.seoDescription.trim() } : {}),
   };

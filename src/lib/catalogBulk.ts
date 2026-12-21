@@ -59,6 +59,7 @@ export async function applyImportItem(item: ImportPlanItem, stores: StoreAffilia
     summaryHe: pick(r.summary_he, ex?.summaryHe ?? ""),
     seoTitle: ex?.seoTitle ?? "",
     seoDescription: ex?.seoDescription ?? "",
+    eanUpcSku: ex?.eanUpcSku || r.ean_upc_sku,
   };
   // קטגוריה בלי תת-קטגוריה: לוקחים את הראשונה של הקטגוריה
   if (!draft.subcategory) {

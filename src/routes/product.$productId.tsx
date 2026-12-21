@@ -14,7 +14,7 @@ export const Route = createFileRoute("/product/$productId")({
     try {
       const { data } = await supabase
         .from("products")
-        .select("id,title,description,image_url,price,rating")
+        .select("id,title,description,image_url,price,rating,category")
         .eq("id", params.productId)
         .maybeSingle();
       if (!data) return null;
@@ -34,6 +34,7 @@ export const Route = createFileRoute("/product/$productId")({
         imageUrl: data.image_url ?? "",
         price: data.price === null ? null : Number(data.price),
         rating: data.rating === null ? null : Number(data.rating),
+        category: (data as { category?: string }).category,
       };
     } catch {
       return null;

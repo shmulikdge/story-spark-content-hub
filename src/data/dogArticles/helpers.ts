@@ -1,7 +1,7 @@
 import type { Article, ArticleShopLink } from "@/types";
 
 const DOG_IMAGE = "https://images.pexels.com/photos/8434637/pexels-photo-8434637.jpeg?auto=compress&cs=tinysrgb&h=650&w=940";
-const AUTHOR = "צוות פטבוטיק";
+const AUTHOR = "צוות Our Pet Path";
 const DATE = "2026-12-10";
 
 /** כיסוי לכל מאמר: אימוג'י שקשור לנושא וגוון רקע, כך שאין שני מאמרים זהים. */

@@ -66,7 +66,7 @@ export function Footer({ onNavigate }: FooterProps) {
 
         <div className="mt-10 pt-8 border-t border-forest-800 flex flex-col sm:flex-row items-center justify-between gap-4">
           <p className="text-xs text-cream-400">
-            © {new Date().getFullYear()} PetBoutique. {t.footer.rights}
+            © {new Date().getFullYear()} Our Pet Path. {t.footer.rights}
           </p>
           <p className="text-xs text-cream-400">
             האתר משתתף בתוכנית השותפים של AliExpress, וייתכן שנקבל עמלה על רכישה דרך הקישורים.

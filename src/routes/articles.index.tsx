@@ -13,9 +13,9 @@ export const Route = createFileRoute("/articles/")({
   }),
   head: () => ({
     meta: [
-      { title: "מאמרים ומדריכים — פטבוטיק" },
+      { title: "מאמרים ומדריכים — Our Pet Path" },
       { name: "description", content: "מדריכים מקצועיים על תזונה, אילוף, בריאות וטיפוח חיות מחמד." },
-      { property: "og:title", content: "מאמרים ומדריכים — פטבוטיק" },
+      { property: "og:title", content: "מאמרים ומדריכים — Our Pet Path" },
       {
         property: "og:description",
         content: "מדריכים מקצועיים על תזונה, אילוף, בריאות וטיפוח חיות מחמד.",
