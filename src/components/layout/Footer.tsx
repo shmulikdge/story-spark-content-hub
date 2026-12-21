@@ -1,5 +1,6 @@
 import { useLang } from '@/i18n/LanguageContext';
 import { PETS } from '@/data/taxonomy';
+import { PetIcon } from '@/components/site/PetIcon';
 
 interface FooterProps {
   onNavigate: (page: string) => void;
@@ -32,7 +33,7 @@ export function Footer({ onNavigate }: FooterProps) {
                     onClick={() => onNavigate(`shop:${pet.id}`)}
                     className="text-sm text-cream-300 hover:text-terra-400 transition-colors"
                   >
-                    {pet.emoji} {pet.label}
+                    <span className="inline-flex items-center gap-2"><PetIcon id={pet.id} size={14} />{pet.label}</span>
                   </button>
                 </li>
               ))}

@@ -52,11 +52,11 @@ export const partnerServices: PartnerService[] = [
 ];
 
 export const pollOptions = [
-  { id: 'p1', label: 'Reptiles & Amphibians 🦎', emoji: '🦎', votes: 3421 },
-  { id: 'p2', label: 'Horses & Equine 🐴', emoji: '🐴', votes: 2105 },
-  { id: 'p3', label: 'Exotic Pets 🦔', emoji: '🦔', votes: 1789 },
-  { id: 'p4', label: 'Farm Animals 🐐', emoji: '🐐', votes: 934 },
-  { id: 'p5', label: 'Insects & Terrariums 🐜', emoji: '🐜', votes: 567 },
+  { id: 'p1', label: 'Reptiles & Amphibians', emoji: '🦎', votes: 3421 },
+  { id: 'p2', label: 'Horses & Equine', emoji: '🐴', votes: 2105 },
+  { id: 'p3', label: 'Exotic Pets', emoji: '🦔', votes: 1789 },
+  { id: 'p4', label: 'Farm Animals', emoji: '🐐', votes: 934 },
+  { id: 'p5', label: 'Insects & Terrariums', emoji: '🐜', votes: 567 },
 ];
 
 export const initialCommunityPosts = [

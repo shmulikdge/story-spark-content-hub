@@ -14,12 +14,12 @@ export const Route = createFileRoute("/sitemap.xml")({
         let productUrls: string[] = [];
         try {
           const { data } = await supabase.from("products").select("id,created_at").order("created_at", { ascending: false }).limit(5000);
-          productUrls = (data ?? []).map((p) => `<url><loc>${origin}/product/${p.id}</loc><lastmod>${String(p.created_at).slice(0, 10)}</lastmod></url>`);
+          productUrls = (data ?? []).map((p) => `<url><loc>${origin}/product/${p.id}</loc>${p.created_at ? `<lastmod>${String(p.created_at).slice(0, 10)}</lastmod>` : ""}</url>`);
         } catch { /* אם המסד לא זמין, הסייטמאפ ממשיך בלי מוצרים */ }
         let articleUrls = articles.map((a) => `<url><loc>${origin}/articles/${a.id}</loc><lastmod>${a.date}</lastmod></url>`);
         try {
           const { data } = await supabase.from("articles").select("id,legacy_id,published_date").eq("status", "published").limit(5000);
-          if (data?.length) articleUrls = data.map((a) => `<url><loc>${origin}/articles/${a.legacy_id || a.id}</loc><lastmod>${String(a.published_date).slice(0, 10)}</lastmod></url>`);
+          if (data?.length) articleUrls = data.map((a) => `<url><loc>${origin}/articles/${a.legacy_id || a.id}</loc>${a.published_date ? `<lastmod>${String(a.published_date).slice(0, 10)}</lastmod>` : ""}</url>`);
         } catch { /* נשארים עם התוכן המובנה */ }
         const shopUrls = [
           ...PETS.map((p) => `/shop?pet=${p.id}`),

@@ -130,7 +130,7 @@ export function CommunityPage() {
                 <h3 className="font-display text-base font-semibold text-forest-800 mb-1">{post.title}</h3>
                 <p className="text-sm text-forest-600 leading-relaxed">{post.story}</p>
                 <div className="mt-3 flex items-center justify-between">
-                  <span className="text-sm font-semibold text-forest-700">{post.petName} 🐾</span>
+                  <span className="text-sm font-semibold text-forest-700">{post.petName}</span>
                   <button
                     onClick={() => toggleLike(post.id)}
                     className={`flex items-center gap-1.5 text-sm transition-colors ${
@@ -165,11 +165,11 @@ export function CommunityPage() {
               <label className="text-sm font-semibold text-forest-700 block mb-1">{t.community.petType}</label>
               <select value={petType} onChange={(e) => setPetType(e.target.value)} className="input-field">
                 <option value="">—</option>
-                <option value="Dog">🐶 {t.community.petTypeDog}</option>
-                <option value="Cat">🐱 {t.community.petTypeCat}</option>
-                <option value="Rodent">🐹 {t.community.petTypeRodent}</option>
-                <option value="Fish">🐠 {t.community.petTypeFish}</option>
-                <option value="Bird">🦜 {t.community.petTypeBird}</option>
+                <option value="Dog">{t.community.petTypeDog}</option>
+                <option value="Cat">{t.community.petTypeCat}</option>
+                <option value="Rodent">{t.community.petTypeRodent}</option>
+                <option value="Fish">{t.community.petTypeFish}</option>
+                <option value="Bird">{t.community.petTypeBird}</option>
               </select>
             </div>
             <div>

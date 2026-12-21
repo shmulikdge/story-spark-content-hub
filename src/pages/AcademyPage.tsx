@@ -21,7 +21,7 @@ function Card({ v, lang, i, onPlay }: { v: VideoCourse; lang: string; i: number;
   const body = (
     <>
       <div className="relative aspect-video overflow-hidden bg-forest-100">
-        <img src={displayThumbnail(v)} alt={title} loading="lazy" width={640} height={360} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
+        <img src={displayThumbnail(v)} alt={title} loading="lazy" width={640} height={360} onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
         <div className="absolute inset-0 bg-forest-950/40 flex items-center justify-center">
           <PlayCircle className="text-cream-50 group-hover:scale-110 transition-transform" size={48} />
         </div>

@@ -143,7 +143,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
               className="group glass-card rounded-2xl overflow-hidden text-start card-hover animate-fade-in-up"
               style={{ animationDelay: `${i * 0.1}s` }}
             >
-              <div className="aspect-[16/10] overflow-hidden">
+              <div className="aspect-[16/9] overflow-hidden bg-cream-100">
                 <img src={article.image} alt="" loading="lazy" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
               </div>
               <div className="p-5">

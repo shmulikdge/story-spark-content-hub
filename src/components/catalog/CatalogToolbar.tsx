@@ -1,12 +1,13 @@
 import type { ReactNode } from "react";
 import { Search, X } from "lucide-react";
+import { PetIcon } from "@/components/site/PetIcon";
 import { useDebouncedField } from "@/hooks/useDebouncedCallback";
 
 export interface ToolbarOption {
   id: string;
   label: string;
   count?: number;
-  emoji?: string;
+  icon?: string;
 }
 
 export interface ChipGroup {
@@ -39,9 +40,9 @@ interface Props {
 }
 
 const pill = (active: boolean) =>
-  `rounded-full border px-4 py-2 text-sm font-semibold transition-colors ${active ? "border-forest-700 bg-forest-700 text-white" : "border-cream-200 bg-white text-forest-600 hover:border-forest-400"}`;
+  `inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-sm font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terra-500 focus-visible:ring-offset-1 cursor-pointer active:scale-[0.97] ${active ? "border-forest-700 bg-forest-700 text-white" : "border-cream-200 bg-white text-forest-600 hover:border-forest-400"}`;
 const chip = (active: boolean) =>
-  `rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${active ? "border-terra-500 bg-terra-500 text-white" : "border-cream-200 bg-white text-forest-500 hover:border-terra-400"}`;
+  `rounded-full border px-3 py-1 text-xs font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terra-500 focus-visible:ring-offset-1 cursor-pointer active:scale-[0.97] ${active ? "border-terra-500 bg-terra-500 text-white" : "border-cream-200 bg-white text-forest-500 hover:border-terra-400"}`;
 
 /** סרגל סינון משותף: חיפוש (עם השהיה), פילים של קטגוריות, צ'יפים משניים, מיון ואיפוס. מתאים ל-RTL. */
 export function CatalogToolbar(p: Props) {
@@ -74,7 +75,7 @@ export function CatalogToolbar(p: Props) {
         <div role="group" aria-label={p.categoriesLabel ?? "קטגוריות"} className="flex flex-wrap gap-2">
           {p.categories.map((c) => (
             <button key={c.id} type="button" aria-pressed={(p.category ?? "all") === c.id} onClick={() => p.onCategory?.(c.id === "all" ? undefined : c.id)} className={pill((p.category ?? "all") === c.id)}>
-              {c.emoji ? `${c.emoji} ` : ""}{c.label}{c.count !== undefined ? ` (${c.count})` : ""}
+              {c.icon ? <PetIcon id={c.icon} size={14} /> : null}{c.label}{c.count !== undefined ? ` (${c.count})` : ""}
             </button>
           ))}
         </div>

@@ -54,7 +54,7 @@ export function ArticlesPage({ onNavigate }: ArticlesPageProps) {
             searchPlaceholder="חיפוש מאמר..."
             searchLabel="חיפוש מאמרים"
             categoriesLabel="סינון לפי חיה"
-            categories={[{ id: 'all', label: 'הכל', emoji: '🐾', count: base.length }, ...petsWithArticles.map((p) => ({ id: p.id, label: p.label, emoji: p.emoji, count: base.filter((a) => a.category === p.id).length }))]}
+            categories={[{ id: 'all', label: 'הכל', icon: 'all', count: base.length }, ...petsWithArticles.map((p) => ({ id: p.id, label: p.label, icon: p.id, count: base.filter((a) => a.category === p.id).length }))]}
             category={pet}
             onCategory={(id) => set({ pet: id, topic: undefined })}
             chipGroups={[{ key: 'topic', label: 'נושא', allLabel: 'כל הנושאים', value: search.topic, onChange: (id) => set({ topic: id }), options: topics.map((tp) => ({ id: tp, label: tp, count: inPet.filter((a) => a.topic === tp).length })) }]}
@@ -73,7 +73,7 @@ export function ArticlesPage({ onNavigate }: ArticlesPageProps) {
               className="group glass-card rounded-2xl overflow-hidden text-start card-hover animate-fade-in-up flex flex-col"
               style={{ animationDelay: `${i * 0.1}s` }}
             >
-              <div className="aspect-[16/10] overflow-hidden relative">
+              <div className="aspect-[16/9] overflow-hidden relative bg-cream-100">
                 <ArticleCover article={article} className="transition-transform duration-500 group-hover:scale-110" />
                 <span className="absolute top-3 start-3 tag-pill bg-forest-950/70 text-cream-100 backdrop-blur-sm">
                   {getPet(article.category)?.label ?? article.category}

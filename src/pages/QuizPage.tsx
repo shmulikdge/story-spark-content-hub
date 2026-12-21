@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight, Check, RotateCcw, Sparkles } from 'lucide-re
 import { useLang } from '@/i18n/LanguageContext';
 import { useProducts } from '@/hooks/useProducts';
 import { ProductGrid } from '@/components/site/ProductCard';
+import { PetIcon } from '@/components/site/PetIcon';
 import { PETS, type PetId } from '@/data/taxonomy';
 import { forPet } from '@/lib/catalog';
 
@@ -140,7 +141,7 @@ export function QuizPage() {
                     : 'border-cream-200 bg-white/50 hover:border-forest-300 hover:bg-forest-50'
                 }`}
               >
-                <span className="text-4xl block mb-2 transition-transform group-hover:scale-110">{option.emoji}</span>
+                <span className="mb-3 flex justify-center text-forest-600 transition-transform duration-300 group-hover:scale-110"><PetIcon id={option.id} size={34} /></span>
                 <span className={`text-sm font-semibold ${selected ? 'text-terra-700' : 'text-forest-700'}`}>
                   {option.label}
                 </span>

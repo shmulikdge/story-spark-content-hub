@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { BarChart3, Check } from 'lucide-react';
+import { BarChart3, Check, PawPrint } from 'lucide-react';
 import { useLang } from '@/i18n/LanguageContext';
 import { pollOptions } from '@/data/services';
 
@@ -69,7 +69,7 @@ export function LivePoll() {
               )}
               <div className="relative flex items-center justify-between px-4 py-3">
                 <div className="flex items-center gap-3">
-                  <span className="text-2xl">{option.emoji}</span>
+                  <PawPrint size={22} strokeWidth={1.5} className="text-forest-500" aria-hidden />
                   <span className={`font-semibold text-sm ${isSelected ? 'text-terra-700' : 'text-forest-700'}`}>
                     {option.label}
                   </span>

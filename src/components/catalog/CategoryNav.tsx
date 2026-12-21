@@ -1,7 +1,8 @@
+import { PetIcon } from "@/components/site/PetIcon";
 import { categoryTree, type ShopSearch } from "@/lib/catalog";
 
 const chip = (active: boolean) =>
-  `shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
+  `shrink-0 inline-flex items-center gap-1.5 cursor-pointer rounded-full px-4 py-2 text-sm font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terra-500 focus-visible:ring-offset-1 active:scale-[0.97] ${
     active ? "bg-forest-600 text-cream-50" : "bg-cream-100 text-forest-700 hover:bg-cream-200"
   }`;
 
@@ -28,7 +29,7 @@ export function CategoryNav({ tree, search, onChange }: Props) {
             className={chip(search.category === c.id)}
             onClick={() => onChange({ category: c.id, sub: undefined })}
           >
-            <span aria-hidden>{c.emoji}</span> {c.label} <span className="opacity-60">({c.count})</span>
+            <PetIcon id={c.id} size={15} /> {c.label} <span className="opacity-60">({c.count})</span>
           </button>
         ))}
       </nav>
