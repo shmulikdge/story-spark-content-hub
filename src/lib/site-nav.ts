@@ -29,3 +29,18 @@ export function useSiteNav() {
 
   return { onNavigate };
 }
+
+const PAGE_PATHS: Record<string, string> = {
+  home: "/", articles: "/articles", academy: "/academy", services: "/services",
+  community: "/community", quiz: "/quiz", shop: "/shop",
+};
+
+/** כתובת אמיתית (href) לכל מפתח ניווט, כדי שהקישורים יהיו ניתנים לזחילה. */
+export function hrefFor(page: string): string {
+  if (page.startsWith("shop:")) {
+    const pet = PETS.find((p) => p.id === page.slice(5))?.id;
+    return pet ? `/shop?pet=${pet}` : "/shop";
+  }
+  if (page.startsWith("article:")) return `/articles/${encodeURIComponent(page.slice(8))}`;
+  return PAGE_PATHS[page] ?? "/";
+}

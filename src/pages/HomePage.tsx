@@ -1,5 +1,7 @@
 import { ArrowRight, Sparkles, PlayCircle, ChevronLeft } from 'lucide-react';
 import { useLang } from '@/i18n/LanguageContext';
+import { ArticleCover } from '@/components/site/ArticleCover';
+import { NavA } from '@/components/site/NavA';
 import { PetTabs } from '@/components/catalog/PetTabs';
 import { useProducts } from '@/hooks/useProducts';
 import { usePublicArticles, usePublicVideos } from '@/hooks/usePublicContent';
@@ -47,13 +49,13 @@ export function HomePage({ onNavigate }: HomePageProps) {
               {t.home.heroSubtitle}
             </p>
             <div className="mt-8 flex flex-wrap gap-4 animate-fade-in-up" style={{ animationDelay: '0.2s' }}>
-              <button onClick={() => onNavigate('shop')} className="btn-accent text-base">
+              <NavA page={'shop'} onGo={onNavigate} className="btn-accent text-base">
                 {t.home.heroCta}
                 <Arrow size={18} />
-              </button>
-              <button onClick={() => onNavigate('quiz')} className="px-6 py-3 rounded-full bg-white/10 backdrop-blur-md border border-white/30 text-cream-50 font-semibold hover:bg-white/20 transition-all hover:-translate-y-0.5">
+              </NavA>
+              <NavA page={'quiz'} onGo={onNavigate} className="px-6 py-3 rounded-full bg-white/10 backdrop-blur-md border border-white/30 text-cream-50 font-semibold hover:bg-white/20 transition-all hover:-translate-y-0.5">
                 {t.home.heroCtaSecondary}
-              </button>
+              </NavA>
             </div>
 
           </div>
@@ -76,9 +78,9 @@ export function HomePage({ onNavigate }: HomePageProps) {
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <div className="flex items-end justify-between mb-8">
             <h2 className="section-title">חדשים בחנות</h2>
-            <button onClick={() => onNavigate('shop')} className="btn-ghost text-sm">
+            <NavA page={'shop'} onGo={onNavigate} className="btn-ghost text-sm">
               {t.home.viewAll} <Arrow size={16} />
-            </button>
+            </NavA>
           </div>
           <ProductGrid products={products.slice(0, 8)} />
         </section>
@@ -100,9 +102,9 @@ export function HomePage({ onNavigate }: HomePageProps) {
                   <h3 className="font-display text-xl font-semibold text-forest-800">{t.home.communityTitle}</h3>
                   <p className="text-sm text-forest-500">{t.home.communitySub}</p>
                 </div>
-                <button onClick={() => onNavigate('community')} className="btn-ghost text-sm">
+                <NavA page={'community'} onGo={onNavigate} className="btn-ghost text-sm">
                   {t.home.viewAll} <Arrow size={16} />
-                </button>
+                </NavA>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 {initialCommunityPosts.slice(0, 4).map((post) => (
@@ -116,9 +118,9 @@ export function HomePage({ onNavigate }: HomePageProps) {
                   </div>
                 ))}
               </div>
-              <button onClick={() => onNavigate('community')} className="btn-primary w-full mt-4 text-sm">
+              <NavA page={'community'} onGo={onNavigate} className="btn-primary w-full mt-4 text-sm">
                 {t.home.communityCta}
-              </button>
+              </NavA>
             </div>
           </div>
         </div>
@@ -131,20 +133,16 @@ export function HomePage({ onNavigate }: HomePageProps) {
             <h2 className="section-title">{t.home.articlesTitle}</h2>
             <p className="section-subtitle">{t.home.articlesSub}</p>
           </div>
-          <button onClick={() => onNavigate('articles')} className="btn-ghost text-sm hidden sm:flex">
+          <NavA page={'articles'} onGo={onNavigate} className="btn-ghost text-sm hidden sm:flex">
             {t.home.viewAll} <Arrow size={16} />
-          </button>
+          </NavA>
         </div>
         <div className="grid md:grid-cols-3 gap-6">
           {articles.map((article, i) => (
-            <button
-              key={article.id}
-              onClick={() => onNavigate(`article:${article.id}`)}
-              className="group glass-card rounded-2xl overflow-hidden text-start card-hover animate-fade-in-up"
-              style={{ animationDelay: `${i * 0.1}s` }}
-            >
+            <NavA page={`article:${article.id}`} onGo={onNavigate} key={article.id} className="group glass-card rounded-2xl overflow-hidden text-start card-hover animate-fade-in-up"
+              style={{ animationDelay: `${i * 0.1}s` }}>
               <div className="aspect-[16/9] overflow-hidden bg-cream-100">
-                <img src={article.image} alt="" loading="lazy" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
+                <ArticleCover article={article} className="transition-transform duration-500 group-hover:scale-110" emojiSize="text-5xl" />
               </div>
               <div className="p-5">
                 <span className="tag-pill bg-forest-100 text-forest-700 mb-2">{article.category}</span>
@@ -158,7 +156,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
                   <span>{article.readTime} {t.articles.minRead}</span>
                 </div>
               </div>
-            </button>
+            </NavA>
           ))}
         </div>
       </section>
@@ -175,14 +173,10 @@ export function HomePage({ onNavigate }: HomePageProps) {
           </div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {videoCourses.slice(0, 3).map((course, i) => (
-              <button
-                key={course.id}
-                onClick={() => onNavigate('academy')}
-                className="group glass-card-dark rounded-2xl overflow-hidden text-start card-hover animate-fade-in-up"
-                style={{ animationDelay: `${i * 0.1}s` }}
-              >
+              <NavA page={'academy'} onGo={onNavigate} key={course.id} className="group glass-card-dark rounded-2xl overflow-hidden text-start card-hover animate-fade-in-up"
+                style={{ animationDelay: `${i * 0.1}s` }}>
                 <div className="relative aspect-video overflow-hidden">
-                  <img src={course.thumbnail} alt="" loading="lazy" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
+                  <img src={course.thumbnail} alt={course.titleHe || course.title} loading="lazy" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
                   <div className="absolute inset-0 bg-forest-950/40 flex items-center justify-center">
                     <PlayCircle className="text-cream-50 group-hover:scale-110 transition-transform" size={48} />
                   </div>
@@ -194,13 +188,13 @@ export function HomePage({ onNavigate }: HomePageProps) {
                   </h3>
                   <p className="text-sm text-cream-300 mt-1 line-clamp-2">{lang === 'he' ? course.descriptionHe : course.description}</p>
                 </div>
-              </button>
+              </NavA>
             ))}
           </div>
           <div className="text-center mt-8">
-            <button onClick={() => onNavigate('academy')} className="btn-accent">
+            <NavA page={'academy'} onGo={onNavigate} className="btn-accent">
               {t.home.academyCta} <Arrow size={18} />
-            </button>
+            </NavA>
           </div>
         </div>
       </section>

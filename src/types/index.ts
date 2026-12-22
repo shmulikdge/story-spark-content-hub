@@ -10,6 +10,8 @@ export interface Article {
   excerptHe: string;
   author: string;
   date: string;
+  /** תאריך עדכון אחרון אמיתי (מהמסד), אם קיים. */
+  updatedAt?: string;
   readTime: number;
   category: string;
   image: string;

@@ -7,6 +7,7 @@ import { FilterBar } from "@/components/catalog/FilterBar";
 import { PetTabs } from "@/components/catalog/PetTabs";
 import { ProductGrid } from "@/components/site/ProductCard";
 import { getCategory, getPet, getSubcategory } from "@/data/taxonomy";
+import type { Product } from "@/types/product";
 import { useProducts } from "@/hooks/useProducts";
 import { useAliExpressSearch } from "@/hooks/useAliExpress";
 import { categoryTree, filterProducts, forPet, type ShopSearch } from "@/lib/catalog";
@@ -16,10 +17,11 @@ const PAGE = 24;
 interface Props {
   search: ShopSearch;
   onSearchChange: (next: ShopSearch) => void;
+  initialProducts?: Product[];
 }
 
-export function ShopPage({ search, onSearchChange }: Props) {
-  const { products, isLoading, isError, refetch } = useProducts();
+export function ShopPage({ search, onSearchChange, initialProducts }: Props) {
+  const { products, isLoading, isError, refetch } = useProducts({ initialData: initialProducts });
   const [visible, setVisible] = useState(PAGE);
   const [liveRequest, setLiveRequest] = useState<{ keywords: string; page: number } | null>(null);
   const live = useAliExpressSearch(liveRequest);

@@ -1,10 +1,12 @@
 import { SITE_URL } from "@/lib/site";
 import { createFileRoute } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
+import { videoCourses } from "@/data/videos";
 import { articles } from "@/data/articles";
 import { CATEGORIES, PETS } from "@/data/taxonomy";
 
-const PAGES = ["/", "/shop", "/articles", "/academy", "/community", "/services", "/quiz"];
+// /community הוא noindex (תוכן דמו), ולכן לא נכלל. רק כתובות קנוניות שניתנות לאינדוקס.
+const PAGES = ["/", "/shop", "/articles", "/academy", "/services", "/quiz"];
 
 export const Route = createFileRoute("/sitemap.xml")({
   server: {
@@ -21,6 +23,12 @@ export const Route = createFileRoute("/sitemap.xml")({
           const { data } = await supabase.from("articles").select("id,legacy_id,published_date").eq("status", "published").limit(5000);
           if (data?.length) articleUrls = data.map((a) => `<url><loc>${origin}/articles/${a.legacy_id || a.id}</loc>${a.published_date ? `<lastmod>${String(a.published_date).slice(0, 10)}</lastmod>` : ""}</url>`);
         } catch { /* נשארים עם התוכן המובנה */ }
+        let academyUrls = videoCourses.map((v) => `<url><loc>${origin}/academy/${v.slug}</loc></url>`);
+        try {
+          const res = await supabase.from("videos").select("*").eq("status", "published").limit(2000);
+          const data = res.data as unknown as { slug?: string | null; legacy_id?: string | null; updated_at?: string | null }[] | null;
+          if (data?.length) academyUrls = data.filter((v) => v.slug || v.legacy_id).map((v) => `<url><loc>${origin}/academy/${v.slug || v.legacy_id}</loc>${v.updated_at ? `<lastmod>${String(v.updated_at).slice(0, 10)}</lastmod>` : ""}</url>`);
+        } catch { /* נשארים עם התוכן המובנה */ }
         const shopUrls = [
           ...PETS.map((p) => `/shop?pet=${p.id}`),
           ...CATEGORIES.map((c) => `/shop?category=${c.id}`),
@@ -30,6 +38,7 @@ export const Route = createFileRoute("/sitemap.xml")({
           ...productUrls,
           ...PAGES.map((p) => `<url><loc>${origin}${p}</loc></url>`),
           ...articleUrls,
+          ...academyUrls,
         ];
         const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>`;
         return new Response(xml, { headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=3600" } });

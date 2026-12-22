@@ -1,5 +1,6 @@
 import { useLang } from '@/i18n/LanguageContext';
 import { PETS } from '@/data/taxonomy';
+import { NavA } from '@/components/site/NavA';
 import { PetIcon } from '@/components/site/PetIcon';
 
 interface FooterProps {
@@ -29,12 +30,9 @@ export function Footer({ onNavigate }: FooterProps) {
             <ul className="space-y-2">
               {PETS.map((pet) => (
                 <li key={pet.id}>
-                  <button
-                    onClick={() => onNavigate(`shop:${pet.id}`)}
-                    className="text-sm text-cream-300 hover:text-terra-400 transition-colors"
-                  >
+                  <NavA page={`shop:${pet.id}`} onGo={onNavigate} className="text-sm text-cream-300 hover:text-terra-400 transition-colors">
                     <span className="inline-flex items-center gap-2"><PetIcon id={pet.id} size={14} />{pet.label}</span>
-                  </button>
+                  </NavA>
                 </li>
               ))}
             </ul>
@@ -52,12 +50,9 @@ export function Footer({ onNavigate }: FooterProps) {
                 { id: 'quiz', label: t.nav.quiz },
               ].map((link) => (
                 <li key={link.id}>
-                  <button
-                    onClick={() => onNavigate(link.id)}
-                    className="text-sm text-cream-300 hover:text-terra-400 transition-colors"
-                  >
+                  <NavA page={link.id} onGo={onNavigate} className="text-sm text-cream-300 hover:text-terra-400 transition-colors">
                     {link.label}
-                  </button>
+                  </NavA>
                 </li>
               ))}
             </ul>

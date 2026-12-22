@@ -1,5 +1,6 @@
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { useState, useEffect, useRef } from 'react';
+import { NavA } from '@/components/site/NavA';
 import {
   Menu, X, Search, ChevronDown, Home as HomeIcon,
   BookOpen, Users, Video, Briefcase, HelpCircle,
@@ -57,7 +58,7 @@ export function Header({ currentPage, onNavigate }: HeaderProps) {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16 lg:h-20">
             {/* Logo */}
-            <button onClick={() => handleNav('home')} className="flex items-center gap-2 group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terra-500 focus-visible:ring-offset-2 focus-visible:ring-offset-cream-50 rounded-lg">
+            <NavA page={'home'} onGo={handleNav} className="flex items-center gap-2 group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terra-500 focus-visible:ring-offset-2 focus-visible:ring-offset-cream-50 rounded-lg">
               <img
                 src="/logo.png"
                 alt="Our Pet Path"
@@ -65,7 +66,7 @@ export function Header({ currentPage, onNavigate }: HeaderProps) {
                 height={514}
                 className="h-[3.25rem] lg:h-[4.5rem] w-auto transition-transform group-hover:scale-105"
               />
-            </button>
+            </NavA>
 
             {/* Desktop Nav */}
             <nav className="hidden lg:flex items-center gap-1">
@@ -90,25 +91,17 @@ export function Header({ currentPage, onNavigate }: HeaderProps) {
                 >
                   <p className="px-5 pt-4 pb-2 text-[11px] font-semibold tracking-[0.14em] text-forest-400">קנו לפי חיה</p>
                   {PETS.map((pet) => (
-                    <button
-                      key={pet.id}
+                    <NavA page={`shop:${pet.id}`} onGo={handleNav} key={pet.id}
                       role="menuitem"
-                      tabIndex={shopOpen ? 0 : -1}
-                      onClick={() => handleNav(`shop:${pet.id}`)}
-                      className="group w-full flex items-center gap-3 px-5 py-2.5 cursor-pointer text-start transition-colors duration-150 hover:bg-forest-50 focus-visible:bg-forest-50 focus-visible:outline-none"
-                    >
+                      tabIndex={shopOpen ? 0 : -1} className="group w-full flex items-center gap-3 px-5 py-2.5 cursor-pointer text-start transition-colors duration-150 hover:bg-forest-50 focus-visible:bg-forest-50 focus-visible:outline-none">
                       <PetIcon id={pet.id} size={18} className="text-forest-500 group-hover:text-terra-600 transition-colors" />
                       <span className="text-sm font-medium text-forest-800">{pet.label}</span>
-                    </button>
+                    </NavA>
                   ))}
-                  <button
-                    role="menuitem"
-                    tabIndex={shopOpen ? 0 : -1}
-                    onClick={() => handleNav('shop')}
-                    className="mt-1 w-full px-5 py-3 border-t border-cream-200 cursor-pointer text-sm font-semibold text-terra-600 hover:bg-forest-50 focus-visible:bg-forest-50 focus-visible:outline-none transition-colors text-start"
-                  >
+                  <NavA page={'shop'} onGo={handleNav} role="menuitem"
+                    tabIndex={shopOpen ? 0 : -1} className="mt-1 w-full px-5 py-3 border-t border-cream-200 cursor-pointer text-sm font-semibold text-terra-600 hover:bg-forest-50 focus-visible:bg-forest-50 focus-visible:outline-none transition-colors text-start">
                     לכל המוצרים
-                  </button>
+                  </NavA>
                 </div>
               </div>
 
@@ -116,17 +109,13 @@ export function Header({ currentPage, onNavigate }: HeaderProps) {
                 const Icon = item.icon;
                 const active = currentPage === item.id;
                 return (
-                  <button
-                    key={item.id}
-                    onClick={() => handleNav(item.id)}
-                    className={`cursor-pointer px-3 py-2 rounded-full text-sm font-semibold tracking-wide transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terra-500 focus-visible:ring-offset-2 focus-visible:ring-offset-cream-50 ${
+                  <NavA page={item.id} onGo={handleNav} key={item.id} className={`cursor-pointer px-3 py-2 rounded-full text-sm font-semibold tracking-wide transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terra-500 focus-visible:ring-offset-2 focus-visible:ring-offset-cream-50 ${
                       active
                         ? 'bg-forest-600 text-cream-50 shadow-md'
                         : 'text-forest-600 hover:text-forest-800 hover:bg-forest-50'
-                    }`}
-                  >
+                    }`}>
                     {item.label}
-                  </button>
+                  </NavA>
                 );
               })}
             </nav>
@@ -134,13 +123,10 @@ export function Header({ currentPage, onNavigate }: HeaderProps) {
             {/* Right actions */}
             <div className="flex items-center gap-1 sm:gap-2">
               <LanguageSwitcher />
-              <button
-                onClick={() => handleNav('shop')}
-                className="cursor-pointer p-2 rounded-full text-forest-600 hover:bg-forest-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terra-500 focus-visible:ring-offset-2 focus-visible:ring-offset-cream-50"
-                aria-label="חיפוש מוצרים"
-              >
+              <NavA page={'shop'} onGo={handleNav} className="cursor-pointer p-2 rounded-full text-forest-600 hover:bg-forest-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terra-500 focus-visible:ring-offset-2 focus-visible:ring-offset-cream-50"
+                aria-label="חיפוש מוצרים">
                 <Search size={20} strokeWidth={1.5} />
-              </button>
+              </NavA>
 
               <button
                 onClick={() => setMobileOpen(!mobileOpen)}
@@ -160,32 +146,24 @@ export function Header({ currentPage, onNavigate }: HeaderProps) {
               <div className="pb-2">
                 <p className="text-xs font-bold text-forest-400 uppercase tracking-wide px-3 mb-1">{t.nav.shop}</p>
                 {[...PETS, { id: '', label: 'לכל המוצרים' }].map((pet) => (
-                  <button
-                    key={pet.id}
-                    onClick={() => handleNav(pet.id ? `shop:${pet.id}` : 'shop')}
-                    tabIndex={mobileOpen ? 0 : -1}
-                    className="w-full cursor-pointer flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-forest-50 active:bg-forest-100 transition-colors text-start"
-                  >
+                  <NavA page={pet.id ? `shop:${pet.id}` : 'shop'} onGo={handleNav} key={pet.id} tabIndex={mobileOpen ? 0 : -1}
+                    className="w-full cursor-pointer flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-forest-50 active:bg-forest-100 transition-colors text-start">
                     <PetIcon id={pet.id} size={18} className="text-forest-500" />
                     <span className="text-sm font-semibold text-forest-800">{pet.label}</span>
-                  </button>
+                  </NavA>
                 ))}
               </div>
               <div className="pt-2 border-t border-cream-200">
                 {navItems.map((item) => {
                   const Icon = item.icon;
                   return (
-                    <button
-                      key={item.id}
-                      onClick={() => handleNav(item.id)}
-                      tabIndex={mobileOpen ? 0 : -1}
+                    <NavA page={item.id} onGo={handleNav} key={item.id} tabIndex={mobileOpen ? 0 : -1}
                       className={`w-full cursor-pointer flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors text-start ${
                         currentPage === item.id ? 'bg-forest-600 text-cream-50' : 'hover:bg-forest-50 text-forest-700'
-                      }`}
-                    >
+                      }`}>
                       <Icon size={18} strokeWidth={1.5} />
                       <span className="text-sm font-semibold">{item.label}</span>
-                    </button>
+                    </NavA>
                   );
                 })}
               </div>

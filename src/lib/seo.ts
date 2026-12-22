@@ -29,8 +29,8 @@ export function articleHead(article: Article | undefined) {
     description: article.excerptHe,
     inLanguage: "he",
     datePublished: article.date,
-    dateModified: article.date,
-    author: { "@type": "Organization", name: SITE_NAME },
+    dateModified: article.updatedAt && article.updatedAt >= article.date ? article.updatedAt : article.date,
+    author: article.author?.trim() && article.author.trim() !== SITE_NAME ? { "@type": "Person", name: article.author.trim() } : { "@type": "Organization", name: SITE_NAME },
     publisher: { "@type": "Organization", name: SITE_NAME },
     ...(image ? { image } : {}),
   };
@@ -43,6 +43,7 @@ export function articleHead(article: Article | undefined) {
       { property: "og:type", content: "article" },
       { property: "og:locale", content: "he_IL" },
       { property: "article:published_time", content: article.date },
+      ...(article.updatedAt ? [{ property: "article:modified_time", content: article.updatedAt }] : []),
       { property: "og:url", content: absUrl(`/articles/${article.id}`) },
       ...(image ? [{ property: "og:image", content: image }, { name: "twitter:image", content: image }] : []),
     ],
@@ -129,6 +130,11 @@ export function shopMeta(search: { pet?: string; category?: string; sub?: string
   return { heading, title, description };
 }
 
+/** סינון, חיפוש ומיון הם ממשק פנימי: לא מאנדקסים אותם (follow נשאר), וה-canonical מצביע לכתובת הנקייה. */
+export function isFilteredShop(search: Record<string, unknown>) {
+  return ["q", "min", "max", "color", "shape", "material", "source", "sale", "sort"].some((k) => search[k] !== undefined && search[k] !== "");
+}
+
 export function shopHead(search: { pet?: string; category?: string; sub?: string }) {
   const { title, description } = shopMeta(search);
   const q = new URLSearchParams();
@@ -137,6 +143,7 @@ export function shopHead(search: { pet?: string; category?: string; sub?: string
   return {
     links: [{ rel: "canonical", href: url }],
     meta: [
+      ...(isFilteredShop(search as Record<string, unknown>) ? [{ name: "robots", content: "noindex,follow" }] : []),
       { property: "og:url", content: url },
       { title },
       { name: "description", content: description },

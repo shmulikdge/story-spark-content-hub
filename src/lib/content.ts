@@ -31,6 +31,7 @@ export interface ArticleRecord {
   personal_tip?: string | null;
   /** טקסט חלופי לתמונת הכיסוי (עמודה image_alt, מיגרציה 20261222110000). */
   image_alt?: string | null;
+  updated_at?: string | null;
 }
 
 export interface VideoRecord {

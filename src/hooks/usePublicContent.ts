@@ -23,6 +23,7 @@ export function articleFromRow(row: ArticleRecord): Article {
     excerptHe: row.excerpt_he || row.excerpt || "",
     author: row.author || "",
     date: String(row.published_date ?? "").slice(0, 10),
+    ...(row.updated_at ? { updatedAt: String(row.updated_at).slice(0, 10) } : {}),
     readTime: row.read_time || 5,
     category: row.category,
     image: row.image || base?.image || "",

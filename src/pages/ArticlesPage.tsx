@@ -1,5 +1,6 @@
 import { Link, useNavigate, useSearch } from '@tanstack/react-router';
 import { CatalogToolbar, EmptyCatalog } from '@/components/catalog/CatalogToolbar';
+import { NavA } from '@/components/site/NavA';
 import { ChevronLeft, Clock, User, Calendar, Sparkles } from 'lucide-react';
 import { useLang } from '@/i18n/LanguageContext';
 import { usePublicArticles } from '@/hooks/usePublicContent';
@@ -67,12 +68,8 @@ export function ArticlesPage({ onNavigate }: ArticlesPageProps) {
         {shown.length === 0 && <EmptyCatalog onReset={reset} />}
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
           {shown.map((article, i) => (
-            <button
-              key={article.id}
-              onClick={() => onNavigate(`article:${article.id}`)}
-              className="group glass-card rounded-2xl overflow-hidden text-start card-hover animate-fade-in-up flex flex-col"
-              style={{ animationDelay: `${i * 0.1}s` }}
-            >
+            <NavA page={`article:${article.id}`} onGo={onNavigate} key={article.id} className="group glass-card rounded-2xl overflow-hidden text-start card-hover animate-fade-in-up flex flex-col"
+              style={{ animationDelay: `${i * 0.1}s` }}>
               <div className="aspect-[16/9] overflow-hidden relative bg-cream-100">
                 <ArticleCover article={article} className="transition-transform duration-500 group-hover:scale-110" />
                 <span className="absolute top-3 start-3 tag-pill bg-forest-950/70 text-cream-100 backdrop-blur-sm">
@@ -91,7 +88,7 @@ export function ArticlesPage({ onNavigate }: ArticlesPageProps) {
                   <span className="flex items-center gap-1"><Clock size={12} /> {article.readTime} {t.articles.minRead}</span>
                 </div>
               </div>
-            </button>
+            </NavA>
           ))}
         </div>
       </div>
@@ -212,11 +209,7 @@ export function ArticleDetailPage({ articleId, onBack, onNavigate }: ArticleDeta
             <h3 className="font-display text-xl font-semibold text-forest-800 mb-4">{t.articles.relatedArticles}</h3>
             <div className="grid sm:grid-cols-2 gap-4">
               {related.map((rel) => (
-                <button
-                  key={rel.id}
-                  onClick={() => onNavigate(`article:${rel.id}`)}
-                  className="group flex gap-3 glass-card rounded-2xl overflow-hidden text-start card-hover p-2"
-                >
+                <NavA page={`article:${rel.id}`} onGo={onNavigate} key={rel.id} className="group flex gap-3 glass-card rounded-2xl overflow-hidden text-start card-hover p-2">
                   <div className="w-24 h-24 rounded-xl overflow-hidden flex-shrink-0">
                     <ArticleCover article={rel} className="transition-transform duration-500 group-hover:scale-110" emojiSize="text-5xl" />
                   </div>
@@ -226,7 +219,7 @@ export function ArticleDetailPage({ articleId, onBack, onNavigate }: ArticleDeta
                     </h4>
                     <span className="text-xs text-forest-400 mt-1">{rel.readTime} {t.articles.minRead}</span>
                   </div>
-                </button>
+                </NavA>
               ))}
             </div>
           </div>
