@@ -19,7 +19,7 @@ export interface StoreResult {
 }
 
 export type StoreStatus = "ok" | "not_configured" | "error" | "timeout";
-export const SEARCH_STORES = ["aliexpress", "impact", "ebay"] as const;
+export const SEARCH_STORES = ["aliexpress", "amazon", "ebay", "impact"] as const;
 
 export const resultKey = (r: Pick<StoreResult, "store" | "external_product_id">) => `${r.store}:${r.external_product_id}`;
 

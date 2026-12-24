@@ -7,6 +7,7 @@ import { supabase as fn } from "@/integrations/supabase/client";
 import { useProducts } from "@/hooks/useProducts";
 import { fetchAllOffers, saveOffers } from "@/lib/offersApi";
 import { saveProduct } from "@/lib/products";
+import { bulkSetActive } from "@/lib/catalogBulk";
 import { useAffiliateSources } from "@/hooks/useAffiliate";
 import { isValidAffiliateParam, type Offer } from "@/lib/offers";
 import { sourceLabel } from "@/lib/sources";
@@ -31,6 +32,7 @@ export function UnifiedSearch() {
   const [pet, setPet] = useState<PetId>("dogs");
   const [category, setCategory] = useState("accessories");
   const [subcategory, setSubcategory] = useState("");
+  const [asDraft, setAsDraft] = useState(true);
 
   const offersByProduct = useMemo(() => {
     const m = new Map<string, Offer[]>();
@@ -85,6 +87,7 @@ export function UnifiedSearch() {
         const draft = resultToDraft(a.result, { title: selected[resultKey(a.result)] ?? a.result.title, category, subcategory: effectiveSub, pet });
         const id = await saveProduct(draft);
         await saveOffers(id, [offer], trackers, false);
+        if (asDraft) await bulkSetActive([id], false);
         fresh.push({ product: { ...draft, id } as never, offers: [offer] });
         created++;
       } catch { failed++; }
@@ -124,7 +127,7 @@ export function UnifiedSearch() {
           <div className="flex flex-wrap gap-2 items-center text-sm">
             <span className="text-forest-500">מוצרים חדשים ייווצרו ב:</span>
             <select aria-label="חיה" value={pet} onChange={(e) => { const p = e.target.value as PetId; setPet(p); const c = CATEGORIES.find((x) => x.subcategories.some((s) => s.pets.includes(p))); setCategory(c?.id ?? ""); setSubcategory(""); }} className="input-field w-auto">
-              {PETS.map((p) => <option key={p.id} value={p.id}>{p.emoji} {p.label}</option>)}
+              {PETS.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
             </select>
             <select aria-label="קטגוריה" value={category} onChange={(e) => { setCategory(e.target.value); setSubcategory(""); }} className="input-field w-auto">
               {cats.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
@@ -133,6 +136,8 @@ export function UnifiedSearch() {
               {subs.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
             </select>
             <button type="button" className="btn-outline text-sm" onClick={() => setSelected(Object.fromEntries(results.map((r) => [resultKey(r), selected[resultKey(r)] ?? r.title])))}>בחירת הכל</button>
+            <button type="button" className="btn-outline text-sm" onClick={() => setSelected({})}>ניקוי בחירה</button>
+            <label className="flex items-center gap-1.5 text-forest-700"><input type="checkbox" checked={asDraft} onChange={(e) => setAsDraft(e.target.checked)} /> ייבא כטיוטה (לפרסם אחרי בדיקה)</label>
             <button type="button" disabled={!chosen.length || busy !== ""} onClick={() => void importSelected()} className="btn-primary text-sm disabled:opacity-60 ms-auto">
               {busy === "import" && <Loader2 className="w-4 h-4 animate-spin" />} ייבא ואיחד נבחרים {chosen.length ? `(${chosen.length})` : ""}
             </button>
@@ -167,7 +172,7 @@ export function UnifiedSearch() {
               </tbody>
             </table>
           </div>
-          <p className="text-xs text-forest-400">מחיר בדולרים לא יוצג באתר (בדוק בחנות), עד שתזינו מחיר בשקלים בעורך ההצעות. הקישורים הם קישורי שותפים כפי שהחנות החזירה.</p>
+          <p className="text-xs text-forest-400">מוצרים חדשים נוצרים עם קישור השותפים שלכם (נוסף אוטומטית לפי הגדרות החנות) ואפשר לפרסם אותם יחד מסרגל הפעולות. מחיר בדולרים לא יוצג באתר (בדוק בחנות), עד שתזינו מחיר בשקלים בעורך ההצעות. הקישורים הם קישורי שותפים כפי שהחנות החזירה.</p>
         </>
       )}
     </section>

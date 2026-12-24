@@ -22,7 +22,7 @@ export function toCsv(rows: CsvRow[]): string {
 }
 
 /** מפענח CSV (RFC 4180): מרכאות, פסיקים ושורות חדשות בתוך תאים, BOM. */
-export function parseCsv(text: string): string[][] {
+export function parseCsv(text: string, delimiter = ","): string[][] {
   const src = text.replace(/^\uFEFF/, "");
   const out: string[][] = [];
   let row: string[] = [];
@@ -35,7 +35,7 @@ export function parseCsv(text: string): string[][] {
         if (src[i + 1] === '"') { cell += '"'; i++; } else q = false;
       } else cell += ch;
     } else if (ch === '"') q = true;
-    else if (ch === ",") { row.push(cell); cell = ""; }
+    else if (ch === delimiter) { row.push(cell); cell = ""; }
     else if (ch === "\n" || ch === "\r") {
       if (ch === "\r" && src[i + 1] === "\n") i++;
       row.push(cell); cell = "";
@@ -173,15 +173,15 @@ export const MAP_FIELDS: { id: MapField; label: string; required?: boolean }[] =
 ];
 
 const SYNONYMS: Record<MapField, string[]> = {
-  title: ["title", "name", "product name", "productname", "item name", "כותרת", "שם"],
-  affiliate_url: ["affiliate_url", "affiliate_link", "url", "tracking url", "trackingurl", "link", "product url", "producturl", "deeplink", "קישור"],
-  store: ["store", "merchant", "campaignname", "campaign name", "brand", "חנות"],
-  price: ["price", "currentprice", "current price", "sale price", "saleprice", "מחיר"],
+  title: ["title", "name", "product name", "productname", "item name", "goods_name", "goods name", "product title", "item_title", "listing title", "כותרת", "שם"],
+  affiliate_url: ["affiliate_url", "affiliate_link", "url", "tracking url", "trackingurl", "link", "product url", "producturl", "deeplink", "item_url", "itemweburl", "goods_url", "goods url", "product link", "detail page url", "detailpageurl", "epn_url", "affiliate link", "קישור"],
+  store: ["store", "merchant", "campaignname", "campaign name", "חנות"],
+  price: ["price", "currentprice", "current price", "sale price", "saleprice", "current_price", "price.value", "sale_price", "מחיר"],
   original_price: ["original_price", "originalprice", "original price", "list price", "msrp"],
-  image_url: ["image_url", "imageurl", "image url", "image", "image link", "image_link", "תמונה"],
-  ean_upc_sku: ["ean_upc_sku", "gtin", "upc", "ean", "sku", "mpn", "barcode", "ברקוד"],
-  external_product_id: ["external_product_id", "aliexpress_product_id", "catalogitemid", "catalog item id", "product id", "productid", "id", "item id"],
-  description: ["description", "תיאור"],
+  image_url: ["image_url", "imageurl", "image url", "image", "image link", "image_link", "goods_image", "goods image", "image_url_1", "main image", "images.primary.large.url", "imageurl", "תמונה"],
+  ean_upc_sku: ["ean_upc_sku", "gtin", "upc", "ean", "sku", "mpn", "barcode", "gtin13", "ברקוד"],
+  external_product_id: ["external_product_id", "aliexpress_product_id", "catalogitemid", "catalog item id", "product id", "productid", "id", "item id", "item_id", "itemid", "goods_id", "goods id", "asin", "product_id"],
+  description: ["description", "short description", "תיאור"],
   category: ["category", "קטגוריה"],
 };
 
@@ -226,4 +226,21 @@ export function applyMapping(table: string[][], mapping: Mapping, defaults: { st
     r.in_stock = "1";
     return r;
   }).filter((r) => r.title || r.affiliate_url);
+}
+
+/** מזהה את המטבע לפי תוכן עמודת המחיר ("12.50 USD", "$9", "₪39"). מחזיר undefined אם לא ברור. */
+export function detectCurrency(table: string[][], priceCol: number | undefined): "ILS" | "USD" | "EUR" | "GBP" | undefined {
+  if (priceCol === undefined) return undefined;
+  const sample = table.slice(1, 40).map((r) => r[priceCol] ?? "").join(" ");
+  if (/₪|\bILS\b|\bNIS\b|ש"ח/i.test(sample)) return "ILS";
+  if (/\$|\bUSD\b/i.test(sample)) return "USD";
+  if (/€|\bEUR\b/i.test(sample)) return "EUR";
+  if (/£|\bGBP\b/i.test(sample)) return "GBP";
+  return undefined;
+}
+
+/** מנחש חנות ברירת מחדל משם הקובץ, למשל "temu-products.xlsx" או "amazon_feed.csv". */
+export function guessStoreFromFilename(name: string, known: string[]): string | undefined {
+  const n = name.toLowerCase();
+  return known.find((s) => n.includes(s));
 }

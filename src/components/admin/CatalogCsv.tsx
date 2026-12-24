@@ -2,7 +2,8 @@ import { useRef, useState } from "react";
 import { Download, FileUp, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
-import { MAP_FIELDS, applyMapping, csvToRows, exportRows, guessMapping, parseCsv, type Mapping, type MapField, planImport, templateRows, toCsv, type ImportPlanItem } from "@/lib/catalogIo";
+import { ACCEPT, fileToTable } from "@/lib/fileTable";
+import { MAP_FIELDS, applyMapping, detectCurrency, guessStoreFromFilename, csvToRows, exportRows, guessMapping, parseCsv, type Mapping, type MapField, planImport, templateRows, toCsv, type ImportPlanItem } from "@/lib/catalogIo";
 import { applyImportItem } from "@/lib/catalogBulk";
 import { fetchAllOffers } from "@/lib/offersApi";
 import { useAffiliateSources } from "@/hooks/useAffiliate";
@@ -46,15 +47,20 @@ export function CatalogCsv({ products }: { products: Product[] }) {
 
   const onFile = async (f: File | undefined) => {
     if (!f) return;
-    if (f.size > 5_000_000) return void toast.error("הקובץ גדול מדי (עד 5MB)");
-    const text = await f.text();
-    const table = parseCsv(text);
-    if (table.length < 2) return void toast.error("הקובץ ריק");
-    const { rows, missing } = csvToRows(text);
+    let table: string[][];
+    try { table = await fileToTable(f); } catch (e) { return void toast.error(e instanceof Error ? e.message : "לא הצלחתי לקרוא את הקובץ"); }
+    if (table.length < 2) return void toast.error("הקובץ ריק או בפורמט שלא זוהה");
+    // קובץ בפורמט הפנימי שלנו (ייצוא/תבנית) נכנס ישר לתצוגה מקדימה
+    const { rows, missing } = csvToRows(table.map((r) => r.map((c) => `"${c.replace(/"/g, '""')}"`).join(",")).join("\n"));
     if (!missing.length && rows.length) { setRaw(null); return void setPlan(planImport(rows, products)); }
-    // קובץ חיצוני (למשל Impact): פותחים מסך מיפוי עמודות
+    // קובץ חיצוני (Amazon / Temu / eBay / Impact / Google feed ...): מסך מיפוי עמודות עם ניחוש אוטומטי
+    const guessed = guessMapping(table[0] ?? []);
     setRaw(table);
-    setMapping(guessMapping(table[0] ?? []));
+    setMapping(guessed);
+    const cur = detectCurrency(table, guessed.price);
+    if (cur) setCurrency(cur);
+    const st = guessStoreFromFilename(f.name, dbSources.map((s) => s.slug));
+    if (st) setDefaultStore(st);
     setPlan(null);
   };
 
@@ -85,14 +91,14 @@ export function CatalogCsv({ products }: { products: Product[] }) {
 
   return (
     <section className="rounded-2xl bg-white border border-cream-200 p-4 mb-6 space-y-3">
-      <h2 className="font-semibold text-forest-800">ייבוא וייצוא CSV</h2>
+      <h2 className="font-semibold text-forest-800">ייבוא מקובץ (CSV, TSV, Excel, JSON, XML)</h2>
       <div className="flex flex-wrap gap-2">
         <button type="button" onClick={() => void exportAll()} disabled={busy} className="btn-outline text-sm"><Download size={16} aria-hidden /> ייצוא CSV (גיבוי מלא)</button>
         <button type="button" onClick={() => download("products-template.csv", toCsv(templateRows()))} className="btn-outline text-sm"><Download size={16} aria-hidden /> הורדת תבנית</button>
-        <button type="button" onClick={() => input.current?.click()} className="btn-primary text-sm"><FileUp size={16} aria-hidden /> ייבוא קובץ CSV</button>
-        <input ref={input} type="file" accept=".csv,text/csv" hidden onChange={(e) => { void onFile(e.target.files?.[0]); e.target.value = ""; }} />
+        <button type="button" onClick={() => input.current?.click()} className="btn-primary text-sm"><FileUp size={16} aria-hidden /> בחירת קובץ לייבוא</button>
+        <input ref={input} type="file" accept={ACCEPT} hidden onChange={(e) => { void onFile(e.target.files?.[0]); e.target.value = ""; }} />
       </div>
-      <p className="text-xs text-forest-400">שורה לכל הצעה. מוצר קיים מזוהה לפי product_id, קישור או כותרת, ורק שדות שמולאו מתעדכנים. אקסל: שמרו כ-CSV UTF-8.</p>
+      <p className="text-xs text-forest-400">שורה לכל הצעה. מוצר קיים מזוהה לפי product_id, קישור או כותרת, ורק שדות שמולאו מתעדכנים. קבצים מ-Amazon, Temu, eBay (EPN), AliExpress, Impact ו-Google Shopping מזוהים אוטומטית, ותוכלו לתקן את מיפוי העמודות לפני האישור.</p>
       {raw && (
         <div className="space-y-3" data-testid="csv-mapping">
           <p className="text-sm font-semibold text-forest-800">מיפוי עמודות ({raw.length - 1} שורות)</p>

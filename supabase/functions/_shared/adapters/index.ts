@@ -1,3 +1,4 @@
+import { amazonAdapter } from "./amazon.ts";
 import { aliexpressAdapter } from "./aliexpress.ts";
 import { ebayAdapter } from "./ebay.ts";
 import { impactAdapter } from "./impact.ts";
@@ -8,4 +9,5 @@ export const SEARCH_ADAPTERS: Record<string, StoreSearchAdapter> = {
   [aliexpressAdapter.store]: aliexpressAdapter,
   [impactAdapter.store]: impactAdapter,
   [ebayAdapter.store]: ebayAdapter,
+  [amazonAdapter.store]: amazonAdapter,
 };

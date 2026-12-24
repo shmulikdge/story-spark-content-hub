@@ -12,6 +12,7 @@ import {
   ShieldAlert,
   Loader2,
   ArrowRight,
+  Wrench,
 } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAdminAuth } from "@/hooks/useAdminAuth";
@@ -40,6 +41,7 @@ const navItems: { to: string; label: string; icon: typeof Package; exact?: boole
   { to: "/admin/products", label: "מוצרים", icon: Package },
   { to: "/admin/stores", label: "חנויות וסנכרון", icon: Store },
   { to: "/admin/revenue", label: "הכנסות ותשלומים", icon: Wallet },
+  { to: "/admin/tools", label: "כלים וקישורים", icon: Wrench },
 ];
 
 function AdminLayout() {
