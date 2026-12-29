@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { formatDuration } from "@/lib/format";
 import { Link, useNavigate, useSearch } from '@tanstack/react-router';
 import { PlayCircle, Clock, BarChart, BookOpen, X, Info } from 'lucide-react';
 import { useLang } from '@/i18n/LanguageContext';
@@ -26,7 +27,7 @@ function Card({ v, lang, i, onPlay }: { v: VideoCourse; lang: string; i: number;
           <PlayCircle className="text-cream-50 group-hover:scale-110 transition-transform" size={48} />
         </div>
         {v.duration && (
-          <span className="absolute top-3 start-3 tag-pill bg-forest-950/70 text-cream-100 backdrop-blur-sm"><Clock size={12} /> {v.duration}</span>
+          <span className="absolute top-3 start-3 tag-pill bg-forest-950/70 text-cream-100 backdrop-blur-sm"><Clock size={12} /> {formatDuration(v.duration)}</span>
         )}
         {soon && <span data-testid="coming-soon" className="absolute bottom-3 start-3 tag-pill bg-terra-500 text-white">{lang === 'he' ? 'בקרוב' : 'Coming soon'}</span>}
         <div className="absolute top-3 end-3"><Badge variant={levelColors[v.level]}>{LEVEL_LABEL[v.level]}</Badge></div>
@@ -133,7 +134,7 @@ export function AcademyPage() {
             <VideoPlayer url={selected.embedUrl} title={displayTitle(selected, lang)} lang={lang} creatorName={selected.creatorName} sourceUrl={selected.sourceUrl} />
             <p className="text-forest-600 mt-4">{displayDescription(selected, lang)}</p>
             <div className="mt-4 flex items-center gap-4 text-sm text-forest-500">
-              {selected.duration && <span className="flex items-center gap-1"><Clock size={14} /> {selected.duration}</span>}
+              {selected.duration && <span className="flex items-center gap-1"><Clock size={14} /> {formatDuration(selected.duration)}</span>}
               <Badge variant={levelColors[selected.level]}>{LEVEL_LABEL[selected.level]}</Badge>
             </div>
           </div>

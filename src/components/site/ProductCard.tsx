@@ -9,6 +9,7 @@ import { trackAffiliateClick } from "@/lib/analytics";
 import { useStoreRules } from "@/hooks/useStoreRules";
 import { productPriceAllowed, relFor } from "@/lib/compliance";
 import type { Product } from "@/types/product";
+import { ProductImage } from "@/components/site/ProductImage";
 
 /** כפתור רכישה: נפתח בלשונית חדשה, מסומן כקישור שותפים, והטקסט נגזר מהחנות. הקישור לעולם לא משתנה. */
 export function BuyButton({ href, source = "aliexpress", sourceLabel, className = "", productId, productName, offerType = "card" }: { href: string; source?: string; sourceLabel?: string | null; className?: string; productId?: string; productName?: string; offerType?: string }) {
@@ -41,7 +42,7 @@ export function PriceTag({ product, large }: { product: Product; large?: boolean
         {formatPrice(product.price)}
       </span>
       {discountPercent(product.price, product.originalPrice) > 0 && (
-        <span className="text-sm text-forest-400 line-through">{formatPrice(product.originalPrice!)}</span>
+        <span className="text-sm text-forest-500 line-through">{formatPrice(product.originalPrice!)}</span>
       )}
     </span>
   );
@@ -93,14 +94,12 @@ export function ProductCard({ product, activeColor }: { product: Product; active
         params={{ productId: product.id }}
         className="relative block aspect-square overflow-hidden bg-cream-100"
       >
-        {imageUrl && (
-          <img
-            src={imageUrl}
-            alt={product.title}
-            loading="lazy"
-            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-          />
-        )}
+        <ProductImage
+          src={imageUrl}
+          alt={product.title}
+          pet={product.petTypes[0] ?? product.category}
+          className="transition-transform duration-500 group-hover:scale-105"
+        />
         {discount > 0 && (
           <span className="absolute top-3 end-3 tag-pill bg-error-600 text-white">
             <bdi dir="ltr">-{discount}%</bdi>
@@ -109,9 +108,14 @@ export function ProductCard({ product, activeColor }: { product: Product; active
       </Link>
 
       <div className="p-3 sm:p-4 flex flex-col gap-2 flex-1">
-        <p className="flex items-center justify-between gap-2 text-xs text-forest-400 font-medium">
-          <span>{subLabel}</span>
-          <span className="rounded-full bg-cream-200 text-forest-600 px-2 py-0.5 font-semibold" data-testid="source-badge">{storeName(product.source, product.sourceLabel)}</span>
+        <p className="flex items-center justify-between gap-2 text-xs text-forest-500 font-medium">
+          <span className="line-clamp-1">{subLabel}</span>
+          {product.rating !== null && (
+            <span className="flex items-center gap-1 text-forest-600" data-testid="card-rating">
+              <Star size={12} className="fill-warning-500 text-warning-500" aria-hidden />
+              {product.rating.toFixed(1)}
+            </span>
+          )}
         </p>
         <h3 className="font-display text-sm sm:text-base font-semibold text-forest-800 line-clamp-2">
           <Link to="/product/$productId" params={{ productId: product.id }} className="hover:text-forest-600">
@@ -119,12 +123,6 @@ export function ProductCard({ product, activeColor }: { product: Product; active
           </Link>
         </h3>
         <ColorSwatches product={product} value={picked} onChange={setPicked} />
-        {product.rating !== null && (
-          <p className="flex items-center gap-1 text-sm text-forest-600">
-            <Star size={14} className="fill-warning-500 text-warning-500" aria-hidden />
-            {product.rating.toFixed(1)}
-          </p>
-        )}
         <div className="mt-auto space-y-3">
           <PriceTag product={product} />
           <BuyButton href={product.affiliateLink} source={product.source} sourceLabel={product.sourceLabel} productId={product.id} productName={product.title} className="w-full !px-3 !py-2.5" />

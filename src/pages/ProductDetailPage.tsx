@@ -3,6 +3,7 @@ import { ChevronLeft, Star } from "lucide-react";
 import { BuyButton, PriceTag, ProductGrid } from "@/components/site/ProductCard";
 import { COLORS, getCategory, getSubcategory } from "@/data/taxonomy";
 import { AffiliateDisclosure } from "@/components/site/AffiliateDisclosure";
+import { ProductImage } from "@/components/site/ProductImage";
 import { sourceLabel } from "@/lib/sources";
 import { OffersTable } from "@/components/site/OffersTable";
 import { usePublicArticles } from "@/hooks/usePublicContent";
@@ -43,9 +44,12 @@ export function ProductDetailPage({ product, related }: { product: Product; rela
 
       <div className="grid md:grid-cols-2 gap-8">
         <div className="aspect-square rounded-3xl overflow-hidden bg-cream-100">
-          {product.imageUrl && (
-            <img src={product.imageUrl} alt={product.title} width={800} height={800} fetchPriority="high" className="w-full h-full object-cover" />
-          )}
+          <ProductImage
+            src={product.imageUrl}
+            alt={product.title}
+            pet={product.petTypes[0] ?? product.category}
+            priority
+          />
         </div>
 
         <div className="space-y-5">
@@ -71,7 +75,7 @@ export function ProductDetailPage({ product, related }: { product: Product; rela
 
       <OffersTable product={product} />
 
-      {(product.summaryHe || product.bestFor || product.pros?.length || product.cons?.length) && (
+      {(product.summaryHe || product.bestFor || (product.pros?.length ?? 0) > 0 || (product.cons?.length ?? 0) > 0) && (
         <section className="mt-10 space-y-4" data-testid="product-editorial">
           {product.summaryHe && <p className="text-forest-700 leading-relaxed max-w-3xl">{product.summaryHe}</p>}
           {product.bestFor && (

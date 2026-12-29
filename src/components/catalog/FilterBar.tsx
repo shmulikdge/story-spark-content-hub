@@ -31,6 +31,8 @@ export function FilterBar({ products, search, onChange }: Props) {
   const sizes = SIZES.map((item) => ({ ...item, count: scoped.filter((p) => p.petSize === item.id || p.petSize === "all").length }));
   const needs = NEEDS.map((item) => ({ ...item, count: scoped.filter((p) => (p.useCases ?? []).includes(item.id)).length })).filter((n) => n.count > 0 || search.need === n.id);
   const hasSale = products.some((p) => p.price !== null && p.originalPrice !== null && p.originalPrice > p.price);
+  // הסינון המתקדם סגור כברירת מחדל, ונפתח לבד כשיש סינון פעיל — כדי שהמוצרים יופיעו מיד במסך הנייד.
+  const advancedActive = !!(search.color || search.shape || search.material || search.size || search.need || search.source || search.sale);
   const hasRating = products.some((p) => p.rating !== null);
 
   return (
@@ -67,7 +69,7 @@ export function FilterBar({ products, search, onChange }: Props) {
         )}
       </CatalogToolbar>
 
-      <details open className="group glass-card rounded-2xl">
+      <details open={advancedActive} className="group glass-card rounded-2xl">
       <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-sm font-semibold text-forest-800 [&::-webkit-details-marker]:hidden">
         סינון מתקדם
         <ChevronDown size={18} strokeWidth={1.5} aria-hidden className="transition-transform duration-200 group-open:rotate-180" />

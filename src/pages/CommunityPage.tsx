@@ -4,6 +4,7 @@ import { useLang } from '@/i18n/LanguageContext';
 import { initialCommunityPosts } from '@/data/services';
 import { Modal } from '@/components/site/Modal';
 import type { CommunityPost } from '@/types';
+import { formatDateHe } from "@/lib/format";
 
 const STORAGE_KEY = 'petboutique-community-posts';
 
@@ -124,7 +125,7 @@ export function CommunityPage() {
                   </div>
                   <div>
                     <p className="font-semibold text-forest-800 text-sm">{post.ownerName}</p>
-                    <p className="text-xs text-forest-400">{post.date}</p>
+                    <p className="text-xs text-forest-400">{formatDateHe(post.date)}</p>
                   </div>
                 </div>
                 <h3 className="font-display text-base font-semibold text-forest-800 mb-1">{post.title}</h3>

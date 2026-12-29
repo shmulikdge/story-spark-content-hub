@@ -15,3 +15,22 @@ export function safeHttpsUrl(url: string): string | undefined {
     return undefined;
   }
 }
+
+/** ממיר משך בפורמט "2h 45m" לעברית: "2 ש' 45 ד'". מחזיר את המקור אם אין התאמה. */
+export function formatDuration(value?: string | null): string {
+  if (!value) return '';
+  const hours = value.match(/(\d+)\s*h/i)?.[1];
+  const mins = value.match(/(\d+)\s*m/i)?.[1];
+  const parts: string[] = [];
+  if (hours) parts.push(`${hours} ש'`);
+  if (mins) parts.push(`${mins} ד'`);
+  return parts.length ? parts.join(' ') : value;
+}
+
+/** ממיר תאריך ISO (YYYY-MM-DD) לתצוגה עברית, למשל "20 ביולי 2025". */
+export function formatDateHe(value?: string | null): string {
+  if (!value) return '';
+  const d = new Date(`${value}T00:00:00`);
+  if (Number.isNaN(d.getTime())) return value;
+  return new Intl.DateTimeFormat('he-IL', { day: 'numeric', month: 'long', year: 'numeric' }).format(d);
+}
