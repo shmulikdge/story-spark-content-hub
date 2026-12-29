@@ -8,6 +8,10 @@ import { detectSourceWith } from "@/lib/affiliate";
 import { DEFAULT_SOURCE, SOURCES, isValidSourceSlug, toSourceSlug } from "@/lib/sources";
 import type { ProductDraft } from "@/types/product";
 import { ImageUploader } from "@/components/admin/ImageUploader";
+import { autoTag, mergeAutoTags } from "@/lib/autoTagger";
+import { NEEDS, SIZES } from "@/lib/catalog";
+import { useStoreRules } from "@/hooks/useStoreRules";
+import { ruleFor } from "@/lib/compliance";
 import { useOffers } from "@/hooks/useOffers";
 import { isValidAffiliateParam, type Offer, type PriceSource, type StoreAffiliateSettings } from "@/lib/offers";
 
@@ -30,6 +34,10 @@ export const emptyProduct = (): ProductDraft => ({
   source: DEFAULT_SOURCE,
   sourceLabel: null,
   bestFor: "",
+  petSize: null,
+  useCases: [],
+  notFor: "",
+  tagsManual: false,
   pros: [],
   cons: [],
   summaryHe: "",
@@ -50,6 +58,7 @@ interface Props {
 /** טופס יחיד גם להוספה ידנית, גם לעריכה, וגם לאישור מוצר שיובא מ-AliExpress. */
 export function ProductForm({ initial, saving, onSave, onClose }: Props) {
   const [d, setD] = useState(initial);
+  const rules = useStoreRules();
   const [error, setError] = useState("");
   const [manualSource, setManualSource] = useState(!!initial.id);
   const dbSources = useAffiliateSources().data ?? [];
@@ -234,6 +243,9 @@ export function ProductForm({ initial, saving, onSave, onClose }: Props) {
         <div className="md:col-span-2">
           <Field label="כתובת תמונה">
             <ImageUploader folder="products" value={d.imageUrl} onChange={(u) => set("imageUrl", u)} />
+            {ruleFor(rules.data, d.source).image_policy !== "mirror_allowed" && (
+              <p className="text-xs text-warning-700 mt-1">מדיניות התמונות של החנות: {ruleFor(rules.data, d.source).image_policy === "api_only" ? "רק תמונות מה-API שלה" : "הטמעה מקישור בלבד"}. העלאת עותק משלכם עלולה לחרוג מתנאי התוכנית.</p>
+            )}
           </Field>
         </div>
 
@@ -242,6 +254,33 @@ export function ProductForm({ initial, saving, onSave, onClose }: Props) {
           <Field label="למי זה מתאים (best_for)">
             <input className="input-field" value={d.bestFor ?? ""} maxLength={160} onChange={(e) => set("bestFor", e.target.value)} placeholder="לכלבים קטנים שאוהבים ללעוס" />
           </Field>
+          <Field label="למי זה פחות מתאים (not_for)">
+            <input className="input-field" value={d.notFor ?? ""} maxLength={160} onChange={(e) => set("notFor", e.target.value)} placeholder="פחות מתאים לכלבים גדולים" />
+          </Field>
+          <div className="rounded-xl border border-cream-200 p-3 space-y-3" data-testid="tag-editor">
+            <div className="flex flex-wrap items-center gap-3">
+              <h4 className="font-medium text-forest-800 me-auto">תיוג לסינון בחנות</h4>
+              <button type="button" className="btn-outline text-sm" onClick={() => setD((o) => mergeAutoTags({ ...o, tagsManual: false }, autoTag(o.title, o.originalTitle, o.summaryHe)))}>תייג אוטומטית</button>
+              <label className="flex items-center gap-1 text-sm"><input type="checkbox" checked={!!d.tagsManual} onChange={(e) => set("tagsManual", e.target.checked)} /> תוייג ידנית (ייבוא לא ידרוס)</label>
+            </div>
+            <Field label="גודל חיה">
+              <select className="input-field" value={d.petSize ?? ""} onChange={(e) => set("petSize", (e.target.value || null) as ProductDraft["petSize"])}>
+                <option value="">לא מוגדר</option>
+                {SIZES.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
+                <option value="all">כל הגדלים</option>
+              </select>
+            </Field>
+            <Field label="צורך / בעיה">
+              <div className="flex flex-wrap gap-2">
+                {NEEDS.map((n) => (
+                  <label key={n.id} className="flex items-center gap-1 text-sm">
+                    <input type="checkbox" checked={(d.useCases ?? []).includes(n.id)} onChange={() => set("useCases", toggle(d.useCases ?? [], n.id))} />
+                    {n.label}
+                  </label>
+                ))}
+              </div>
+            </Field>
+          </div>
           <div className="grid gap-4 md:grid-cols-2">
             <Field label="יתרונות" hint="שורה לכל יתרון">
               <textarea rows={4} className="input-field" value={(d.pros ?? []).join("\n")} onChange={(e) => set("pros", e.target.value.split("\n"))} />

@@ -26,6 +26,11 @@ export interface Article {
   personalTip?: string;
   /** כיסוי מאויר (אימוג'י על רקע צבעוני) במקום תמונה. אם חסר, משתמשים ב-image. */
   cover?: { emoji: string; hue: number };
+  /** תיאור meta ל-SEO (אם ריק, משתמשים בתקציר). */
+  metaDescription?: string;
+  tags?: string[];
+  /** מוצרים שהמנהל קישר למאמר (מוצגים בבלוק "מוצרים מומלצים"). */
+  relatedProductIds?: string[];
 }
 
 export interface ArticleShopLink {

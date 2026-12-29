@@ -19,6 +19,7 @@ import { saveOffers } from "@/lib/offersApi";
 import type { Offer, StoreAffiliateSettings } from "@/lib/offers";
 
 export const Route = createFileRoute("/admin/products")({
+  validateSearch: (s: Record<string, unknown>): { store?: string } => ({ store: typeof s.store === "string" && /^[a-z0-9-]{1,40}$/.test(s.store) ? s.store : undefined }),
   component: AdminProducts,
 });
 
@@ -31,7 +32,8 @@ function AdminProducts() {
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [query, setQuery] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("");
-  const [sourceFilter, setSourceFilter] = useState("");
+  const initialStore = Route.useSearch().store;
+  const [sourceFilter, setSourceFilter] = useState(initialStore ?? "");
   const sources = useMemo(() => activeSources(products), [products]);
 
   const shown = useMemo(() => {

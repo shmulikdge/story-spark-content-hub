@@ -5,6 +5,7 @@ import { useProducts } from "@/hooks/useProducts";
 import { supabase } from "@/integrations/supabase/client";
 import { productHead, type ProductSeo } from "@/lib/seo";
 import { fetchOffers } from "@/lib/offersApi";
+import { applyOfferCompliance, type StoreRule } from "@/lib/compliance";
 import { useAliExpressProduct } from "@/hooks/useAliExpress";
 
 export const Route = createFileRoute("/product/$productId")({
@@ -19,10 +20,13 @@ export const Route = createFileRoute("/product/$productId")({
         .maybeSingle();
       if (!data) return null;
       // שדות עריכה והצעות נטענים בנפרד, כדי שהדף ימשיך לעבוד גם לפני שהמיגרציה רצה
-      const [extra, offers] = await Promise.all([
+      const [extra, rawOffers, rulesRes] = await Promise.all([
         supabase.from("products").select("seo_title,seo_description").eq("id", params.productId).maybeSingle().then((r) => r, () => ({ data: null })),
         fetchOffers(params.productId),
+        supabase.from("store_compliance_rules" as never).select("slug,allow_static_price,image_policy,link_rel").then((r) => r, () => ({ data: null })),
       ]);
+      const rules = Object.fromEntries((((rulesRes as { data: unknown }).data ?? []) as StoreRule[]).map((r) => [r.slug, r]));
+      const offers = applyOfferCompliance(rawOffers, rules);
       const ex = (extra.data ?? {}) as { seo_title?: string | null; seo_description?: string | null };
       return {
         offers,

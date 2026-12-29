@@ -2,7 +2,10 @@ import { ImageUploader } from "@/components/admin/ImageUploader";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2, Wand2 } from "lucide-react";
+import { useProducts } from "@/hooks/useProducts";
+import { ArticleBody } from "@/components/site/ArticleBody";
+import { isValidSlug, pasteToSections, slugify } from "@/lib/articleFormat";
 import { useArticles, useArticlesCrud } from "@/hooks/useContent";
 import type { ArticleRecord, ArticleSection } from "@/lib/content";
 import { emptyArticle } from "@/lib/content";
@@ -27,6 +30,59 @@ export const Route = createFileRoute("/admin/articles")({
 
 type Draft = Omit<ArticleRecord, "id"> & { id?: string };
 
+/** בוחר מוצרים לקישור למאמר. */
+function ProductPicker({ value, onChange }: { value: string[]; onChange: (ids: string[]) => void }) {
+  const { products } = useProducts({ includeHidden: true });
+  const [q, setQ] = useState("");
+  const hits = q.trim() ? products.filter((p) => `${p.title} ${p.originalTitle ?? ""}`.toLowerCase().includes(q.trim().toLowerCase())).slice(0, 8) : [];
+  const byId = (id: string) => products.find((p) => p.id === id);
+  return (
+    <div className="space-y-2" data-testid="product-picker">
+      <input type="search" className="input-field" placeholder="חיפוש מוצר לפי שם" value={q} onChange={(e) => setQ(e.target.value)} />
+      {hits.length > 0 && (
+        <ul className="border border-cream-200 rounded-xl divide-y divide-cream-200 bg-white">
+          {hits.map((p) => (
+            <li key={p.id}>
+              <button type="button" disabled={value.includes(p.id)} className="w-full text-start px-3 py-2 text-sm hover:bg-cream-50 disabled:opacity-50" onClick={() => { onChange([...value, p.id]); setQ(""); }}>
+                {p.title} {value.includes(p.id) && "✓"}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <ul className="flex flex-wrap gap-2">
+        {value.map((id) => (
+          <li key={id} className="tag-pill bg-cream-100 text-forest-700 flex items-center gap-1">
+            {byId(id)?.title ?? id}
+            <button type="button" aria-label="הסרה" className="text-error-600" onClick={() => onChange(value.filter((x) => x !== id))}>×</button>
+          </li>
+        ))}
+        {!value.length && <li className="text-xs text-forest-400">לא קושרו מוצרים. בלי קישור, יוצגו המלצות אוטומטיות לפי נושא.</li>}
+      </ul>
+    </div>
+  );
+}
+
+function Preview({ d }: { d: Draft }) {
+  return (
+    <article dir="rtl" className="max-w-3xl mx-auto rounded-2xl border border-cream-200 bg-white p-6" data-testid="article-preview">
+      {d.image && <img src={d.image} alt={d.image_alt ?? ""} className="w-full aspect-video object-cover rounded-xl mb-4" />}
+      <h1 className="font-display text-3xl font-bold text-forest-800 mb-2">{d.title_he || "(ללא כותרת)"}</h1>
+      <p className="text-sm text-forest-500 mb-4">{d.author} · {d.published_date?.slice(0, 10)} · {d.read_time} דק' קריאה</p>
+      {d.excerpt_he && <p className="text-lg text-forest-600 font-medium border-s-4 border-terra-500 ps-4 mb-6">{d.excerpt_he}</p>}
+      <div className="space-y-6">
+        {d.content.map((s, i) => (
+          <section key={i}>
+            {s.headingHe && <h2 className="font-display text-xl font-semibold text-forest-800 mb-2">{s.headingHe}</h2>}
+            <ArticleBody text={s.bodyHe} />
+          </section>
+        ))}
+      </div>
+      {(d.related_product_ids ?? []).length > 0 && <p className="mt-6 text-sm text-forest-500">בסוף המאמר יוצג בלוק "מוצרים מומלצים" עם {(d.related_product_ids ?? []).length} מוצרים.</p>}
+    </article>
+  );
+}
+
 function AdminArticles() {
   const { data, isLoading } = useArticles();
   const { create, update, remove } = useArticlesCrud();
@@ -34,6 +90,9 @@ function AdminArticles() {
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const qc = useQueryClient();
   const [seeding, setSeeding] = useState(false);
+  const [tab, setTab] = useState<"edit" | "preview">("edit");
+  const [pasteText, setPasteText] = useState("");
+  const [slugTouched, setSlugTouched] = useState(false);
 
   const seed = async () => {
     setSeeding(true);
@@ -58,9 +117,24 @@ function AdminArticles() {
         : d,
     );
 
+  const applyPaste = (mode: "replace" | "append") => {
+    const r = pasteToSections(pasteText);
+    if (!r.sections.length) { toast.error("לא זוהה תוכן בטקסט שהודבק"); return; }
+    setDraft((d) => d ? { ...d, title_he: d.title_he || r.title || "", content: mode === "replace" ? r.sections : [...d.content.filter((s) => s.headingHe || s.bodyHe), ...r.sections] } : d);
+    setPasteText("");
+    toast.success(`נוצרו ${r.sections.length} פסקאות`);
+  };
+
   const save = async () => {
     if (!draft) return;
+    const slug = (draft.slug ?? "").trim();
+    if (slug && !isValidSlug(slug)) { toast.error("הסלאג חייב להיות באנגלית: אותיות קטנות, ספרות ומקפים"); return; }
+    if (draft.status === "published" && !slug) { toast.error("למאמר מפורסם חובה סלאג באנגלית"); return; }
+    if (slug && (data ?? []).some((a) => a.slug === slug && a.id !== draft.id)) { toast.error("הסלאג כבר בשימוש במאמר אחר"); return; }
+    if ((draft.meta_description ?? "").length > 160) { toast.error("תיאור meta ארוך מ-160 תווים"); return; }
     try {
+      draft.slug = slug || null;
+      draft.updated_at = new Date().toISOString();
       if (draft.id) {
         await update.mutateAsync(draft as never);
         toast.success("המאמר עודכן");
@@ -95,7 +169,7 @@ function AdminArticles() {
             <button type="button" onClick={() => void seed()} disabled={seeding} className="btn-outline text-sm disabled:opacity-60">
               ייבוא מאמרים קיימים מהקוד
             </button>
-            <AddButton label="מאמר חדש" onClick={() => setDraft(emptyArticle())} />
+            <AddButton label="מאמר חדש" onClick={() => { setTab("edit"); setSlugTouched(false); setDraft(emptyArticle()); }} />
           </div>
         }
       />
@@ -130,7 +204,7 @@ function AdminArticles() {
                     </td>
                     <td className="px-4 py-3">
                       <RowActions
-                        onEdit={() => setDraft({ ...a, content: a.content ?? [] })}
+                        onEdit={() => { setTab("edit"); setSlugTouched(true); setDraft({ ...a, content: a.content ?? [] }); }}
                         onDelete={() => setDeleteId(a.id)}
                       />
                     </td>
@@ -150,6 +224,22 @@ function AdminArticles() {
           onSubmit={save}
           saving={create.isPending || update.isPending}
         >
+          <div className="flex gap-2 mb-4" role="tablist">
+            {([["edit", "עריכה"], ["preview", "תצוגה מקדימה"]] as const).map(([k, v]) => (
+              <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`px-4 py-1.5 rounded-full text-sm border ${tab === k ? "bg-forest-700 text-cream-50 border-forest-700" : "bg-white text-forest-700 border-cream-300"}`}>{v}</button>
+            ))}
+          </div>
+          {tab === "preview" && <Preview d={draft} />}
+          <div className={tab === "preview" ? "hidden" : "space-y-4"}>
+          <div className="rounded-2xl border border-terra-200 bg-cream-50 p-4 space-y-2">
+            <div className="flex items-center gap-2 font-semibold text-forest-800"><Wand2 className="w-4 h-4" /> הדבקה חכמה (Paste &amp; Format)</div>
+            <p className="text-xs text-forest-500">הדביקו Markdown או טקסט מעוצב: כותרות (#, ##), רשימות (- או 1.) וטבלאות (| a | b |) יהפכו לפסקאות מובנות.</p>
+            <textarea dir="rtl" rows={5} className="input-field" value={pasteText} onChange={(e) => setPasteText(e.target.value)} placeholder="הדביקו כאן את הטקסט" />
+            <div className="flex gap-2">
+              <button type="button" className="btn-primary text-sm" disabled={!pasteText.trim()} onClick={() => applyPaste("replace")}>החלפת התוכן</button>
+              <button type="button" className="btn-outline text-sm" disabled={!pasteText.trim()} onClick={() => applyPaste("append")}>הוספה לסוף</button>
+            </div>
+          </div>
           <div className="grid gap-4 md:grid-cols-2">
             <Field label="כותרת (עברית)">
               <input
@@ -159,12 +249,31 @@ function AdminArticles() {
                 onChange={(e) => set("title_he", e.target.value)}
               />
             </Field>
+            <Field label="סלאג (כתובת באנגלית)" hint="אותיות קטנות, ספרות ומקפים. נוצר אוטומטית מהכותרת האנגלית">
+              <div className="flex gap-2">
+                <input dir="ltr" className="input-field" value={draft.slug ?? ""} onChange={(e) => { setSlugTouched(true); set("slug", e.target.value.toLowerCase()); }} placeholder="best-no-pull-harness" />
+                <button type="button" className="btn-outline text-sm shrink-0" onClick={() => { setSlugTouched(true); set("slug", slugify(draft.title) || slugify(draft.slug ?? "")); }}>יצירה</button>
+              </div>
+            </Field>
+            <div className="md:col-span-2">
+              <Field label={`תיאור meta לגוגל (${(draft.meta_description ?? "").length}/160)`}>
+                <textarea rows={2} maxLength={160} className="input-field" value={draft.meta_description ?? ""} onChange={(e) => set("meta_description", e.target.value)} placeholder="אם ריק, ישמש התקציר" />
+              </Field>
+            </div>
+            <Field label="תגיות" hint="מופרדות בפסיק">
+              <input className="input-field" value={(draft.tags ?? []).join(", ")} onChange={(e) => set("tags", e.target.value.split(",").map((x) => x.trim()).filter(Boolean))} />
+            </Field>
+            <div className="md:col-span-2">
+              <Field label="קשר מוצרים למאמר" hint="יוצגו בבלוק &quot;מוצרים מומלצים&quot; עם קישור לדף המוצר">
+                <ProductPicker value={draft.related_product_ids ?? []} onChange={(ids) => set("related_product_ids", ids)} />
+              </Field>
+            </div>
             <Field label="כותרת (אנגלית)">
               <input
                 className="input-field"
                 dir="ltr"
                 value={draft.title}
-                onChange={(e) => set("title", e.target.value)}
+                onChange={(e) => { set("title", e.target.value); if (!slugTouched) set("slug", slugify(e.target.value)); }}
               />
             </Field>
             <Field label="תקציר (עברית)">
@@ -325,6 +434,7 @@ function AdminArticles() {
                 </div>
               ))}
             </div>
+          </div>
           </div>
         </AdminModal>
       )}

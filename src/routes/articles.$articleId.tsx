@@ -12,8 +12,10 @@ export const Route = createFileRoute("/articles/$articleId")({
   loader: async ({ params }) => {
     try {
       const id = params.articleId;
-      const col = /^[0-9a-f-]{36}$/i.test(id) ? "id" : "legacy_id";
-      const { data } = await supabase.from("articles").select("*").eq(col, id).eq("status", "published").maybeSingle();
+      const q = () => supabase.from("articles").select("*").eq("status", "published");
+      let { data } = await q().filter("slug", "eq", id).maybeSingle();
+      if (!data) ({ data } = await q().eq("legacy_id", id).maybeSingle());
+      if (!data && /^[0-9a-f-]{36}$/i.test(id)) ({ data } = await q().eq("id", id).maybeSingle());
       if (data) return articleFromRow(data as unknown as ArticleRecord);
     } catch { /* נופלים לתוכן המובנה */ }
     return getArticleById(params.articleId) ?? null;

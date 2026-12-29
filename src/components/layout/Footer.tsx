@@ -64,8 +64,8 @@ export function Footer({ onNavigate }: FooterProps) {
           <p className="text-xs text-cream-400">
             © {new Date().getFullYear()} Our Pet Path. {t.footer.rights}
           </p>
-          <p className="text-xs text-cream-400">
-            האתר משתתף בתוכנית השותפים של AliExpress, וייתכן שנקבל עמלה על רכישה דרך הקישורים.
+          <p className="text-xs text-cream-400" data-testid="footer-disclosure">
+            גילוי נאות: חלק מהקישורים באתר הם קישורי שותפים. אם תרכשו דרכם ייתכן שנקבל עמלה, ללא עלות נוספת עבורכם.
           </p>
         </div>
       </div>

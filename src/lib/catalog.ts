@@ -3,6 +3,24 @@ import { getMaterial, getShape } from "@/lib/attributes";
 import { isValidSourceSlug } from "@/lib/sources";
 import type { Product } from "@/types/product";
 
+export const SIZES = [
+  { id: "small", label: "קטן" },
+  { id: "medium", label: "בינוני" },
+  { id: "large", label: "גדול" },
+] as const;
+
+/** צורך / בעיה: תואם ל-use_cases שה-auto-tagger מפיק. */
+export const NEEDS = [
+  { id: "no_pull", label: "מניעת משיכה" },
+  { id: "anxiety", label: "חרדה והרגעה" },
+  { id: "hygiene", label: "היגיינה וטיפוח" },
+  { id: "travel", label: "נסיעות" },
+  { id: "training", label: "אילוף" },
+  { id: "interactive", label: "משחק אינטראקטיבי" },
+  { id: "feeding", label: "האכלה ושתייה" },
+  { id: "comfort", label: "נוחות ומנוחה" },
+] as const;
+
 export type SortKey = "newest" | "price-asc" | "price-desc" | "rating";
 
 /** מצב הסינון נשמר בכתובת העמוד, כך שאפשר לשתף קישור ולחזור אחורה. */
@@ -17,6 +35,8 @@ export interface ShopSearch {
   shape?: string;
   material?: string;
   sale?: boolean;
+  size?: string;
+  need?: string;
   /** slug של החנות/מקור (aliexpress, shein...). */
   source?: string;
   sort?: SortKey;
@@ -44,6 +64,8 @@ export function parseShopSearch(raw: Record<string, unknown>): ShopSearch {
     shape: getShape(text(raw["shape"]))?.id,
     material: getMaterial(text(raw["material"]))?.id,
     source: (() => { const v = text(raw["source"])?.toLowerCase(); return v && isValidSourceSlug(v) ? v : undefined; })(),
+    size: SIZES.find((s) => s.id === raw["size"])?.id,
+    need: NEEDS.find((n) => n.id === raw["need"])?.id,
     sale: raw["sale"] === true || raw["sale"] === "true" ? true : undefined,
     sort: SORTS.find((s) => s === raw["sort"]),
   };
@@ -78,6 +100,8 @@ export function filterProducts(products: Product[], s: ShopSearch): Product[] {
     if (s.color && !p.colors.includes(s.color)) return false;
     if (s.shape && !p.shapes.includes(s.shape)) return false;
     if (s.material && !p.materials.includes(s.material)) return false;
+    if (s.size && p.petSize !== s.size && p.petSize !== "all") return false;
+    if (s.need && !(p.useCases ?? []).includes(s.need)) return false;
     if (s.sale && !(p.originalPrice !== null && p.price !== null && p.originalPrice > p.price)) return false;
     if (s.min !== undefined && (p.price === null || p.price < s.min)) return false;
     if (s.max !== undefined && (p.price === null || p.price > s.max)) return false;

@@ -13,6 +13,11 @@ export interface AffiliateSource {
   affiliate_param?: string | null;
   affiliate_tag?: string | null;
   api_enabled?: boolean;
+  category?: string | null;
+  integration_type?: string | null;
+  status?: string | null;
+  signup_url?: string | null;
+  sort_order?: number | null;
 }
 
 export type PayoutStatus = "pending" | "eligible" | "requested" | "paid";

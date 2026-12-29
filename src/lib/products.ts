@@ -18,7 +18,7 @@ function parseVariants(value: unknown): ColorVariant[] {
   });
 }
 
-function fromRow(row: Tables<"products"> & { is_active?: boolean; color_variants?: unknown; source?: string; source_label?: string | null; best_for?: string | null; pros?: string[] | null; cons?: string[] | null; summary_he?: string | null; seo_title?: string | null; seo_description?: string | null; ean_upc_sku?: string | null }): Product {
+function fromRow(row: Tables<"products"> & { is_active?: boolean; color_variants?: unknown; source?: string; source_label?: string | null; best_for?: string | null; pros?: string[] | null; cons?: string[] | null; summary_he?: string | null; seo_title?: string | null; seo_description?: string | null; ean_upc_sku?: string | null; pet_size?: string | null; use_cases?: string[] | null; not_for?: string | null; tags_manual?: boolean | null }): Product {
   const variants = parseVariants(row.color_variants);
   const inferred = inferAttributes(row.original_title, row.title, row.description);
   return {
@@ -51,6 +51,10 @@ function fromRow(row: Tables<"products"> & { is_active?: boolean; color_variants
     seoTitle: row.seo_title ?? "",
     seoDescription: row.seo_description ?? "",
     eanUpcSku: row.ean_upc_sku ?? "",
+    petSize: (row.pet_size as Product["petSize"]) ?? null,
+    useCases: row.use_cases ?? [],
+    notFor: row.not_for ?? "",
+    tagsManual: row.tags_manual ?? false,
   };
 }
 
@@ -96,6 +100,10 @@ export async function saveProduct(draft: ProductDraft): Promise<string> {
     ...(draft.cons?.length ? { cons: draft.cons } : {}),
     ...(draft.summaryHe?.trim() ? { summary_he: draft.summaryHe.trim() } : {}),
     ...(draft.eanUpcSku?.trim() ? { ean_upc_sku: draft.eanUpcSku.trim() } : {}),
+    ...(draft.petSize ? { pet_size: draft.petSize } : {}),
+    ...(draft.useCases?.length ? { use_cases: draft.useCases } : {}),
+    ...(draft.notFor?.trim() ? { not_for: draft.notFor.trim() } : {}),
+    ...(draft.tagsManual !== undefined ? { tags_manual: draft.tagsManual } : {}),
     ...(draft.seoTitle?.trim() ? { seo_title: draft.seoTitle.trim() } : {}),
     ...(draft.seoDescription?.trim() ? { seo_description: draft.seoDescription.trim() } : {}),
   };

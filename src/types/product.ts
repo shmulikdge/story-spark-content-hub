@@ -37,6 +37,12 @@ export interface Product {
   seoDescription?: string;
   /** ברקוד/מק"ט לאיחוד מוצרים בין חנויות. */
   eanUpcSku?: string;
+  /** תגיות סינון מובנות (אוטומטיות, עם עקיפה ידנית). */
+  petSize?: "small" | "medium" | "large" | "all" | null;
+  useCases?: string[];
+  notFor?: string;
+  /** true = התגיות נערכו ידנית וה-auto-tagger לא דורס אותן. */
+  tagsManual?: boolean;
 }
 
 /** מוצר לפני שמירה (חדש או בעריכה). שדות הסנכרון (isActive, colorVariants) נכתבים רק מהשרת. */

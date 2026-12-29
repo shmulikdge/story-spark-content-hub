@@ -1,3 +1,4 @@
+import { AffiliateDisclosure } from "@/components/site/AffiliateDisclosure";
 import { ShopCrossLinks } from "@/components/site/ShopCrossLinks";
 import { CategoryGuide } from "@/components/site/CategoryGuide";
 import { useState } from "react";
@@ -39,7 +40,7 @@ export function ShopPage({ search, onSearchChange, initialProducts }: Props) {
   const title = [sub?.label ?? category?.label ?? "כל המוצרים", pet && `ל${pet.label}`]
     .filter(Boolean)
     .join(" ");
-  const filtered = !!(search.q || search.min !== undefined || search.max !== undefined || search.color || search.shape || search.material || search.sale);
+  const filtered = !!(search.q || search.min !== undefined || search.max !== undefined || search.color || search.shape || search.material || search.sale || search.size || search.need);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 lg:pt-28 pb-10 space-y-4">
@@ -103,7 +104,7 @@ export function ShopPage({ search, onSearchChange, initialProducts }: Props) {
               : "לא נמצאו מוצרים שמתאימים לסינון."}
           </p>
           {(filtered || category) && (
-            <button onClick={() => onChange({ category: undefined, sub: undefined, q: undefined, min: undefined, max: undefined, color: undefined, shape: undefined, material: undefined, sale: undefined })} className="btn-outline text-sm">
+            <button onClick={() => onChange({ category: undefined, sub: undefined, q: undefined, min: undefined, max: undefined, color: undefined, shape: undefined, material: undefined, sale: undefined, size: undefined, need: undefined })} className="btn-outline text-sm">
               ניקוי הסינון
             </button>
           )}
@@ -123,6 +124,7 @@ export function ShopPage({ search, onSearchChange, initialProducts }: Props) {
           </p>
         </>
       )}
+      <AffiliateDisclosure className="text-center" />
       <ShopCrossLinks pet={search.pet} category={search.category} sub={search.sub} />
       {!filtered && <CategoryGuide pet={search.pet} category={search.category} sub={search.sub} />}
     </div>

@@ -1,7 +1,8 @@
+import { ChevronDown } from "lucide-react";
 import { CatalogToolbar } from "@/components/catalog/CatalogToolbar";
 import { getColor } from "@/data/taxonomy";
 import { MATERIALS, SHAPES } from "@/lib/attributes";
-import { filterProducts, type ShopSearch, type SortKey } from "@/lib/catalog";
+import { NEEDS, SIZES, filterProducts, type ShopSearch, type SortKey } from "@/lib/catalog";
 import { FILTER_COLOR_IDS } from "@/lib/colors";
 import { activeSources } from "@/lib/sources";
 import type { Product } from "@/types/product";
@@ -14,9 +15,11 @@ interface Props {
 
 const toNumber = (value: string) => (value === "" ? undefined : Math.max(0, Number(value)));
 
+const pill = (on: boolean) => `cursor-pointer rounded-full border px-3 py-1 text-xs font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terra-500 ${on ? "border-forest-600 bg-forest-600 text-cream-50" : "border-forest-200 bg-white hover:bg-cream-100"}`;
+
 export function FilterBar({ products, search, onChange }: Props) {
   // ספירות המאפיינים מתייחסות לחיה, לקטגוריה ולשאר הסינון, בלי להיעלם אחרי בחירת מאפיין.
-  const scoped = filterProducts(products, { ...search, color: undefined, shape: undefined, material: undefined, sort: undefined });
+  const scoped = filterProducts(products, { ...search, color: undefined, shape: undefined, material: undefined, sort: undefined, size: undefined, need: undefined });
   // חנויות שיש בהן מוצרים בקטגוריה הנוכחית (בלי סינון החנות עצמו, כדי שהצ'יפים לא ייעלמו אחרי בחירה)
   const sources = activeSources(filterProducts(products, { ...search, source: undefined, color: undefined, shape: undefined, material: undefined, sort: undefined }));
   const colors = FILTER_COLOR_IDS.flatMap((id) => {
@@ -25,6 +28,8 @@ export function FilterBar({ products, search, onChange }: Props) {
   });
   const shapes = SHAPES.map((item) => ({ ...item, count: scoped.filter((p) => p.shapes.includes(item.id)).length }));
   const materials = MATERIALS.map((item) => ({ ...item, count: scoped.filter((p) => p.materials.includes(item.id)).length }));
+  const sizes = SIZES.map((item) => ({ ...item, count: scoped.filter((p) => p.petSize === item.id || p.petSize === "all").length }));
+  const needs = NEEDS.map((item) => ({ ...item, count: scoped.filter((p) => (p.useCases ?? []).includes(item.id)).length })).filter((n) => n.count > 0 || search.need === n.id);
   const hasSale = products.some((p) => p.price !== null && p.originalPrice !== null && p.originalPrice > p.price);
   const hasRating = products.some((p) => p.rating !== null);
 
@@ -45,8 +50,8 @@ export function FilterBar({ products, search, onChange }: Props) {
             ...(hasRating ? [{ id: "rating", label: "דירוג" }] : []),
           ],
         }}
-        hasActiveFilters={!!(search.q || search.min !== undefined || search.max !== undefined || search.color || search.shape || search.material || search.sale || search.source || search.sort)}
-        onReset={() => onChange({ q: undefined, min: undefined, max: undefined, color: undefined, shape: undefined, material: undefined, sale: undefined, source: undefined, sort: undefined })}
+        hasActiveFilters={!!(search.q || search.min !== undefined || search.max !== undefined || search.color || search.shape || search.material || search.sale || search.source || search.sort || search.size || search.need)}
+        onReset={() => onChange({ q: undefined, min: undefined, max: undefined, color: undefined, shape: undefined, material: undefined, sale: undefined, source: undefined, sort: undefined, size: undefined, need: undefined })}
       >
         <fieldset className="flex items-center gap-2 text-sm text-forest-700">
           <legend className="sr-only">טווח מחירים בשקלים</legend>
@@ -62,7 +67,30 @@ export function FilterBar({ products, search, onChange }: Props) {
         )}
       </CatalogToolbar>
 
-      <div className="glass-card rounded-2xl p-4 space-y-3">
+      <details open className="group glass-card rounded-2xl">
+      <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-sm font-semibold text-forest-800 [&::-webkit-details-marker]:hidden">
+        סינון מתקדם
+        <ChevronDown size={18} strokeWidth={1.5} aria-hidden className="transition-transform duration-200 group-open:rotate-180" />
+      </summary>
+      <div className="px-4 pb-4 space-y-3">
+      {sizes.some((s) => s.count > 0) && (
+        <div role="group" aria-label="סינון לפי גודל חיה" className="flex flex-wrap items-center gap-2 text-sm text-forest-700">
+          <span>גודל:</span>
+          <button aria-pressed={!search.size} onClick={() => onChange({ size: undefined })} className={pill(!search.size)}>הכל</button>
+          {sizes.map((s) => (
+            <button key={s.id} disabled={!s.count && search.size !== s.id} aria-pressed={search.size === s.id} onClick={() => onChange({ size: search.size === s.id ? undefined : s.id })} className={`${pill(search.size === s.id)} disabled:opacity-40 disabled:cursor-not-allowed`}>{s.label} ({s.count})</button>
+          ))}
+        </div>
+      )}
+      {needs.length > 0 && (
+        <div role="group" aria-label="סינון לפי צורך או בעיה" className="flex flex-wrap items-center gap-2 text-sm text-forest-700">
+          <span>צורך:</span>
+          <button aria-pressed={!search.need} onClick={() => onChange({ need: undefined })} className={pill(!search.need)}>הכל</button>
+          {needs.map((n) => (
+            <button key={n.id} aria-pressed={search.need === n.id} onClick={() => onChange({ need: search.need === n.id ? undefined : n.id })} className={pill(search.need === n.id)}>{n.label} ({n.count})</button>
+          ))}
+        </div>
+      )}
       {sources.length > 1 && (
         <div role="group" aria-label="סינון לפי חנות" className="flex flex-wrap items-center gap-2 text-sm text-forest-700">
           <span>חנות:</span>
@@ -128,6 +156,7 @@ export function FilterBar({ products, search, onChange }: Props) {
       )}
       <p className="text-[11px] text-forest-400">המאפיינים מבוססים על פרטי המוצר, עריכה ידנית וזיהוי AI; ייתכנו טעויות בזיהוי, במיוחד בחומרים.</p>
       </div>
+      </details>
     </div>
   );
 }

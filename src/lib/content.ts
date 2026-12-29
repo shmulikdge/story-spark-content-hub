@@ -32,6 +32,11 @@ export interface ArticleRecord {
   /** טקסט חלופי לתמונת הכיסוי (עמודה image_alt, מיגרציה 20261222110000). */
   image_alt?: string | null;
   updated_at?: string | null;
+  /** סלאג אנגלי לכתובת (עמודה slug, מיגרציה 20261228100000). */
+  slug?: string | null;
+  meta_description?: string | null;
+  tags?: string[] | null;
+  related_product_ids?: string[] | null;
 }
 
 export interface VideoRecord {
@@ -156,7 +161,11 @@ export function emptyArticle(): Omit<ArticleRecord, "id"> {
     category: "dogs",
     image: "",
     content: [{ heading: "", headingHe: "", body: "", bodyHe: "" }],
-    status: "published",
+    slug: "",
+    meta_description: "",
+    tags: [],
+    related_product_ids: [],
+    status: "draft",
     sort_order: 0,
   };
 }

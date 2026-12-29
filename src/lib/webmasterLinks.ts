@@ -77,7 +77,7 @@ export function siteTools(site = SITE_URL, gtmId = "") {
         { label: "AliExpress Affiliate (Portals)", href: "https://portals.aliexpress.com/" },
         { label: "Amazon Associates", href: "https://affiliate-program.amazon.com/" },
         { label: "eBay Partner Network", href: "https://partnernetwork.ebay.com/" },
-        { label: "Temu Affiliate", href: "https://affiliate.temu.com/" },
+        { label: "Temu Affiliate", href: "https://www.temu.com/affiliate_recruit.html" },
       ],
     },
   ];

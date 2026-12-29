@@ -20,13 +20,14 @@ const ldScript = (o: unknown) => ({ type: "application/ld+json", children: JSON.
 export function articleHead(article: Article | undefined) {
   if (!article) return { meta: [{ title: `מאמר — ${SITE_NAME}` }] };
   const title = `${article.titleHe} | ${SITE_NAME}`;
-  const description = article.excerptHe.length > 158 ? `${article.excerptHe.slice(0, 155)}...` : article.excerptHe;
+  const rawDesc = article.metaDescription?.trim() || article.excerptHe;
+  const description = rawDesc.length > 158 ? `${rawDesc.slice(0, 155)}...` : rawDesc;
   const image = article.cover ? undefined : article.image || undefined;
   const ld = {
     "@context": "https://schema.org",
     "@type": "Article",
     headline: article.titleHe,
-    description: article.excerptHe,
+    description,
     inLanguage: "he",
     datePublished: article.date,
     dateModified: article.updatedAt && article.updatedAt >= article.date ? article.updatedAt : article.date,
@@ -132,7 +133,7 @@ export function shopMeta(search: { pet?: string; category?: string; sub?: string
 
 /** סינון, חיפוש ומיון הם ממשק פנימי: לא מאנדקסים אותם (follow נשאר), וה-canonical מצביע לכתובת הנקייה. */
 export function isFilteredShop(search: Record<string, unknown>) {
-  return ["q", "min", "max", "color", "shape", "material", "source", "sale", "sort"].some((k) => search[k] !== undefined && search[k] !== "");
+  return ["q", "min", "max", "color", "shape", "material", "source", "sale", "sort", "size", "need"].some((k) => search[k] !== undefined && search[k] !== "");
 }
 
 export function shopHead(search: { pet?: string; category?: string; sub?: string }) {

@@ -3,6 +3,7 @@ import { saveProduct } from "@/lib/products";
 import { saveOffers } from "@/lib/offersApi";
 import { csvNum, csvBool, rowToOffer, type ImportPlanItem } from "@/lib/catalogIo";
 import type { StoreAffiliateSettings } from "@/lib/offers";
+import { autoTag, mergeAutoTags } from "@/lib/autoTagger";
 import type { PetId } from "@/data/taxonomy";
 import type { Product, ProductDraft } from "@/types/product";
 
@@ -60,7 +61,14 @@ export async function applyImportItem(item: ImportPlanItem, stores: StoreAffilia
     seoTitle: ex?.seoTitle ?? "",
     seoDescription: ex?.seoDescription ?? "",
     eanUpcSku: ex?.eanUpcSku || r.ean_upc_sku,
+    petSize: ex?.petSize ?? null,
+    useCases: ex?.useCases ?? [],
+    notFor: ex?.notFor ?? "",
+    tagsManual: ex?.tagsManual ?? false,
   };
+  // תיוג אוטומטי (לא דורס עריכה ידנית). חיה מפורשת בקובץ גוברת על ניחוש מהכותרת
+  const tagged = mergeAutoTags({ ...draft, petTypes: r.pet_types || ex?.petTypes?.length ? draft.petTypes : [] }, autoTag(draft.title, draft.description, draft.originalTitle));
+  Object.assign(draft, { ...tagged, petTypes: tagged.petTypes?.length ? tagged.petTypes : draft.petTypes });
   // קטגוריה בלי תת-קטגוריה: לוקחים את הראשונה של הקטגוריה
   if (!draft.subcategory) {
     const { CATEGORIES } = await import("@/data/taxonomy");

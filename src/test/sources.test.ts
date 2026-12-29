@@ -83,13 +83,24 @@ describe("domain, canonical, analytics", () => {
     expect(a.links?.[0]?.href).toBe("https://www.ourpetpath.com/articles/a1");
   });
   it("affiliate click tracking is safe without gtag and sends an event with it", () => {
-    (globalThis as unknown as { window: unknown }).window = {};
+    const g = globalThis as unknown as { window: unknown };
+    g.window = { location: { pathname: "/shop" } };
     expect(() => trackAffiliateClick({ productId: "1" })).not.toThrow();
     const calls: unknown[][] = [];
-    (globalThis as unknown as { window: { gtag: (...a: unknown[]) => void } }).window = { gtag: (...a) => { calls.push(a); } };
-    trackAffiliateClick({ productId: "1", productName: "n", source: "shein" });
+    g.window = { location: { pathname: "/product/1" }, gtag: (...a: unknown[]) => { calls.push(a); } };
+    trackAffiliateClick({ productId: "1", productName: "n", source: "shein", offerType: "best_price" });
     expect(calls[0]?.[0]).toBe("event");
     expect(calls[0]?.[1]).toBe("affiliate_click");
-    expect(calls[0]?.[2]).toMatchObject({ store: "shein", product_id: "1" });
+    expect(calls[0]?.[2]).toMatchObject({ store: "shein", product_id: "1", offer_type: "best_price" });
+  });
+
+  it("never tracks on /admin or /ADMIN pages", () => {
+    const g = globalThis as unknown as { window: unknown };
+    for (const path of ["/admin", "/ADMIN/products", "/Admin"]) {
+      const calls: unknown[][] = [];
+      g.window = { location: { pathname: path }, gtag: (...a: unknown[]) => { calls.push(a); } };
+      trackAffiliateClick({ productId: "1", source: "shein" });
+      expect(calls).toHaveLength(0);
+    }
   });
 });

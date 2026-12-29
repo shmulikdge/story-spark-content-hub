@@ -10,6 +10,8 @@ import { PETS, getPet } from '@/data/taxonomy';
 import { useState } from 'react';
 import { RecommendedProducts } from '@/components/site/RecommendedProducts';
 import { PersonalTip } from '@/components/site/PersonalTip';
+import { ArticleBody } from '@/components/site/ArticleBody';
+import { ArticleProducts } from '@/components/site/ArticleProducts';
 import { AffiliateDisclosure } from '@/components/site/AffiliateDisclosure';
 
 interface ArticlesPageProps {
@@ -158,7 +160,7 @@ export function ArticleDetailPage({ articleId, onBack, onNavigate }: ArticleDeta
                   </div>
                 )}
                 <h2 className="font-display text-xl md:text-2xl font-semibold text-forest-800 mb-3">{heading}</h2>
-                <p className="text-forest-700 leading-relaxed whitespace-pre-line">{body}</p>
+                <ArticleBody text={body} />
               </section>
             );
           })}
@@ -183,7 +185,8 @@ export function ArticleDetailPage({ articleId, onBack, onNavigate }: ArticleDeta
           </div>
         )}
 
-        <RecommendedProducts pet={article.category} text={`${article.titleHe} ${article.excerptHe} ${article.topic ?? ''}`} shopLinks={article.shopLinks} />
+        <ArticleProducts ids={article.relatedProductIds} />
+        {!article.relatedProductIds?.length && <RecommendedProducts pet={article.category} text={`${article.titleHe} ${article.excerptHe} ${article.topic ?? ''}`} shopLinks={article.shopLinks} />}
 
         {article.category === 'dogs' && (
           <div className="mt-10 rounded-2xl bg-forest-800 text-cream-50 p-6 text-center">

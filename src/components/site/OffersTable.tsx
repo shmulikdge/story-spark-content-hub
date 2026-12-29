@@ -4,6 +4,9 @@ import { bestOffer, offersOrFallback, priceDisplay, sortOffers, type Offer } fro
 import { formatPrice, safeHttpsUrl } from "@/lib/format";
 import { sourceLabel } from "@/lib/sources";
 import { trackAffiliateClick } from "@/lib/analytics";
+import { useStoreRules } from "@/hooks/useStoreRules";
+import { applyOfferCompliance, relFor } from "@/lib/compliance";
+import { AffiliateDisclosure } from "@/components/site/AffiliateDisclosure";
 import { useOffers } from "@/hooks/useOffers";
 import type { Product } from "@/types/product";
 
@@ -13,7 +16,8 @@ const dateFmt = new Intl.DateTimeFormat("he-IL", { day: "numeric", month: "short
 export function OffersTable({ product }: { product: Product }) {
   const { data = [] } = useOffers(product.id);
   const names = new Map((useAffiliateSources().data ?? []).map((s) => [s.slug, s.display_name]));
-  const offers = sortOffers(offersOrFallback(data, product));
+  const rules = useStoreRules().data;
+  const offers = sortOffers(applyOfferCompliance(offersOrFallback(data, product), rules));
   if (!offers.length) return null;
   const best = bestOffer(offers);
   const label = (o: Offer) => sourceLabel(o.store, names.get(o.store) ?? (o.store === product.source ? product.sourceLabel : null));
@@ -59,8 +63,8 @@ export function OffersTable({ product }: { product: Product }) {
                     <a
                       href={safeHttpsUrl(o.affiliateUrl)}
                       target="_blank"
-                      rel="sponsored noopener noreferrer"
-                      onClick={() => trackAffiliateClick({ productId: product.id, productName: product.title, source: o.store })}
+                      rel={relFor(rules, o.store)}
+                      onClick={() => trackAffiliateClick({ productId: product.id, productName: product.title, source: o.store, offerType: best?.store === o.store ? "best_price" : "alternative" })}
                       className="btn-accent text-sm whitespace-nowrap"
                     >
                       קנה ב-{name}
@@ -74,6 +78,7 @@ export function OffersTable({ product }: { product: Product }) {
         </table>
       </div>
       <p className="mt-2 text-xs text-forest-400">המחיר הקובע הוא זה שמופיע באתר החנות.</p>
+      <AffiliateDisclosure className="mt-1" />
     </section>
   );
 }

@@ -1,4 +1,5 @@
 import { normTitle } from "@/lib/catalogIo";
+import { autoTag, mergeAutoTags } from "@/lib/autoTagger";
 import type { Offer } from "@/lib/offers";
 import type { Product, ProductDraft } from "@/types/product";
 import type { PetId } from "@/data/taxonomy";
@@ -84,7 +85,7 @@ export function resultToOffer(r: StoreResult, now = new Date()): Offer {
 
 export function resultToDraft(r: StoreResult, opts: { title: string; category: string; subcategory: string; pet: PetId }): ProductDraft {
   const ils = r.currency === "ILS";
-  return {
+  const draft: ProductDraft = {
     aliexpressProductId: r.store === "aliexpress" ? r.external_product_id : null,
     title: opts.title.trim() || r.title,
     originalTitle: r.title,
@@ -104,6 +105,8 @@ export function resultToDraft(r: StoreResult, opts: { title: string; category: s
     sourceLabel: null,
     eanUpcSku: r.ean_upc_sku ?? "",
   };
+  // תיוג אוטומטי מהכותרת (אנגלית/עברית). החיה שנבחרה בטופס נשארת, והשאר מתמלא אוטומטית וניתן לעריכה.
+  return mergeAutoTags(draft, autoTag(r.title, opts.title));
 }
 
 export type PlanAction = { kind: "create"; result: StoreResult } | { kind: "attach"; result: StoreResult; match: Match } | { kind: "skip"; result: StoreResult };

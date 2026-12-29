@@ -17,6 +17,8 @@ import {
 import { useQueryClient } from "@tanstack/react-query";
 import { useAdminAuth } from "@/hooks/useAdminAuth";
 import { supabase } from "@/lib/supabase";
+import { markInternalTraffic } from "@/lib/analytics";
+import { useEffect } from "react";
 
 export const Route = createFileRoute("/admin")({
   ssr: false,
@@ -26,7 +28,7 @@ export const Route = createFileRoute("/admin")({
       { name: "description", content: "ניהול תוכן האתר: מאמרים, אקדמיה, שאלונים ושירותים." },
       { property: "og:title", content: "לוח ניהול — Our Pet Path" },
       { property: "og:description", content: "ניהול תוכן האתר: מאמרים, אקדמיה, שאלונים ושירותים." },
-      { name: "robots", content: "noindex" },
+      { name: "robots", content: "noindex, nofollow, noarchive" },
     ],
   }),
   component: AdminLayout,
@@ -49,6 +51,7 @@ function AdminLayout() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  useEffect(() => { markInternalTraffic(); }, []);
 
   if (loading) {
     return (

@@ -6,16 +6,19 @@ import type { ColorId } from "@/lib/colors";
 import { discountPercent, formatPrice, safeHttpsUrl } from "@/lib/format";
 import { ctaLabel, sourceLabel as storeName } from "@/lib/sources";
 import { trackAffiliateClick } from "@/lib/analytics";
+import { useStoreRules } from "@/hooks/useStoreRules";
+import { productPriceAllowed, relFor } from "@/lib/compliance";
 import type { Product } from "@/types/product";
 
 /** כפתור רכישה: נפתח בלשונית חדשה, מסומן כקישור שותפים, והטקסט נגזר מהחנות. הקישור לעולם לא משתנה. */
-export function BuyButton({ href, source = "aliexpress", sourceLabel, className = "", productId, productName }: { href: string; source?: string; sourceLabel?: string | null; className?: string; productId?: string; productName?: string }) {
+export function BuyButton({ href, source = "aliexpress", sourceLabel, className = "", productId, productName, offerType = "card" }: { href: string; source?: string; sourceLabel?: string | null; className?: string; productId?: string; productName?: string; offerType?: string }) {
+  const rules = useStoreRules().data;
   return (
     <a
       href={safeHttpsUrl(href)}
       target="_blank"
-      rel="sponsored noopener noreferrer"
-      onClick={() => trackAffiliateClick({ productId, productName, source })}
+      rel={relFor(rules, source)}
+      onClick={() => trackAffiliateClick({ productId, productName, source, offerType })}
       className={`btn-accent text-sm ${className}`}
     >
       {ctaLabel(source, sourceLabel)}
@@ -25,6 +28,10 @@ export function BuyButton({ href, source = "aliexpress", sourceLabel, className 
 }
 
 export function PriceTag({ product, large }: { product: Product; large?: boolean }) {
+  const rules = useStoreRules().data;
+  if (product.price !== null && !productPriceAllowed(rules, product.source)) {
+    return <span className="text-sm text-forest-500">בדוק מחיר עדכני ב-{storeName(product.source, product.sourceLabel)}</span>;
+  }
   if (product.price === null) {
     return <span className="text-sm text-forest-500">המחיר מופיע באתר החנות</span>;
   }

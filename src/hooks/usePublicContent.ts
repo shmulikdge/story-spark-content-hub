@@ -13,7 +13,7 @@ import type { Article, VideoCourse } from "@/types";
  */
 
 export function articleFromRow(row: ArticleRecord): Article {
-  const id = row.legacy_id || row.id;
+  const id = row.slug || row.legacy_id || row.id;
   const base = staticArticles.find((a) => a.id === id);
   return {
     id,
@@ -31,6 +31,9 @@ export function articleFromRow(row: ArticleRecord): Article {
     // שדות שאינם בטבלה (כיסוי מאויר, נושא וקישורי חנות) נשמרים מהקוד כשיש מאמר מקביל
     ...(row.personal_tip ? { personalTip: row.personal_tip } : base?.personalTip ? { personalTip: base.personalTip } : {}),
     ...(row.image_alt ? { imageAlt: row.image_alt } : {}),
+    ...(row.meta_description ? { metaDescription: row.meta_description } : {}),
+    ...(row.tags?.length ? { tags: row.tags } : {}),
+    ...(row.related_product_ids?.length ? { relatedProductIds: row.related_product_ids } : {}),
     // תמונה אמיתית שהמנהל הגדיר גוברת על הכיסוי המאויר של הקוד
     ...(base?.cover && !(row.image && row.image !== base.image) ? { cover: base.cover } : {}),
     ...(base?.topic ? { topic: base.topic } : {}),

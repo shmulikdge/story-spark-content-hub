@@ -20,8 +20,9 @@ export const Route = createFileRoute("/sitemap.xml")({
         } catch { /* אם המסד לא זמין, הסייטמאפ ממשיך בלי מוצרים */ }
         let articleUrls = articles.map((a) => `<url><loc>${origin}/articles/${a.id}</loc><lastmod>${a.date}</lastmod></url>`);
         try {
-          const { data } = await supabase.from("articles").select("id,legacy_id,published_date").eq("status", "published").limit(5000);
-          if (data?.length) articleUrls = data.map((a) => `<url><loc>${origin}/articles/${a.legacy_id || a.id}</loc>${a.published_date ? `<lastmod>${String(a.published_date).slice(0, 10)}</lastmod>` : ""}</url>`);
+          const res = await supabase.from("articles").select("*").eq("status", "published").limit(5000);
+          const data = res.data as unknown as { id: string; slug?: string | null; legacy_id?: string | null; published_date?: string | null }[] | null;
+          if (data?.length) articleUrls = data.map((a) => `<url><loc>${origin}/articles/${a.slug || a.legacy_id || a.id}</loc>${a.published_date ? `<lastmod>${String(a.published_date).slice(0, 10)}</lastmod>` : ""}</url>`);
         } catch { /* נשארים עם התוכן המובנה */ }
         let academyUrls = videoCourses.map((v) => `<url><loc>${origin}/academy/${v.slug}</loc></url>`);
         try {
