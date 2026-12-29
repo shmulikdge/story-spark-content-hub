@@ -3,6 +3,8 @@ import { useLang } from '@/i18n/LanguageContext';
 import { ArticleCover } from '@/components/site/ArticleCover';
 import { NavA } from '@/components/site/NavA';
 import { PetTabs } from '@/components/catalog/PetTabs';
+import { getPet } from '@/data/taxonomy';
+import { formatDuration } from '@/lib/format';
 import { useProducts } from '@/hooks/useProducts';
 import { usePublicArticles, usePublicVideos } from '@/hooks/usePublicContent';
 import { initialCommunityPosts } from '@/data/services';
@@ -65,8 +67,8 @@ export function HomePage({ onNavigate }: HomePageProps) {
       {/* Pets */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="text-center mb-8">
-          <h2 className="section-title">למי קונים היום?</h2>
-          <p className="section-subtitle">בחרו חיה ועברו ישר לקטגוריות שלה</p>
+          <h2 className="section-title">למי מחפשים היום?</h2>
+          <p className="section-subtitle">בחרו חיה ותגיעו ישר למוצרים שמתאימים לה</p>
         </div>
         <div className="flex justify-center [&>nav]:max-w-full">
           <PetTabs products={products} />
@@ -77,7 +79,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
       {products.length > 0 && (
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <div className="flex items-end justify-between mb-8">
-            <h2 className="section-title">חדשים בחנות</h2>
+            <h2 className="section-title">נכנסו עכשיו לחנות</h2>
             <NavA page={'shop'} onGo={onNavigate} className="btn-ghost text-sm">
               {t.home.viewAll} <Arrow size={16} />
             </NavA>
@@ -145,7 +147,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
                 <ArticleCover article={article} className="transition-transform duration-500 group-hover:scale-110" emojiSize="text-5xl" />
               </div>
               <div className="p-5">
-                <span className="tag-pill bg-forest-100 text-forest-700 mb-2">{article.category}</span>
+                <span className="tag-pill bg-forest-100 text-forest-700 mb-2">{getPet(article.category)?.label ?? article.category}</span>
                 <h3 className="font-display text-lg font-semibold text-forest-800 line-clamp-2 group-hover:text-forest-600 transition-colors">
                   {lang === 'he' ? article.titleHe : article.title}
                 </h3>
@@ -180,7 +182,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
                   <div className="absolute inset-0 bg-forest-950/40 flex items-center justify-center">
                     <PlayCircle className="text-cream-50 group-hover:scale-110 transition-transform" size={48} />
                   </div>
-                  <span className="absolute top-3 end-3 tag-pill bg-forest-950/80 text-cream-100">{course.duration}</span>
+                  <span className="absolute top-3 end-3 tag-pill bg-forest-950/80 text-cream-100">{formatDuration(course.duration)}</span>
                 </div>
                 <div className="p-4">
                   <h3 className="font-display text-base font-semibold text-cream-50 line-clamp-2">

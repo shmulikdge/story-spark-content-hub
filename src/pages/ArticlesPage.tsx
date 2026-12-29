@@ -123,7 +123,7 @@ export function ArticleDetailPage({ articleId, onBack, onNavigate }: ArticleDeta
         <div className="absolute inset-0 bg-gradient-to-t from-forest-950/90 via-forest-900/50 to-transparent" />
         <div className="absolute bottom-0 inset-x-0 p-6 md:p-10">
           <div className="max-w-3xl mx-auto">
-            <span className="tag-pill bg-terra-500 text-white mb-3">{getPet(article.category)?.label ?? article.category}</span>
+            <span className="tag-pill bg-terra-600 text-white mb-3">{getPet(article.category)?.label ?? article.category}</span>
             <h1 className="font-display text-2xl md:text-4xl font-700 text-cream-50 leading-tight">
               {lang === 'he' ? article.titleHe : article.title}
             </h1>
