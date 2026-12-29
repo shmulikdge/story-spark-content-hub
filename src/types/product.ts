@@ -43,6 +43,23 @@ export interface Product {
   notFor?: string;
   /** true = התגיות נערכו ידנית וה-auto-tagger לא דורס אותן. */
   tagsManual?: boolean;
+  /** העשרה (specs_json / pros_cons_json / faq_json / variants_json / facets). */
+  specs?: { label: string; value: string }[];
+  faq?: { q: string; a: string }[];
+  /** וריאנטים מאומתים בלבד. null/ריק = רק תגיות מידע, בלי בורר. */
+  variants?: ProductVariant[] | null;
+  facets?: import("@/lib/facets").Facets | null;
+  enrichedAt?: string | null;
+}
+
+/** וריאנט מאומת: חייב קישור שותפים (ומק"ט/מזהה) תואם. */
+export interface ProductVariant {
+  size?: string;
+  type?: string;
+  color?: string;
+  sku?: string;
+  affiliateUrl: string;
+  price?: number | null;
 }
 
 /** מוצר לפני שמירה (חדש או בעריכה). שדות הסנכרון (isActive, colorVariants) נכתבים רק מהשרת. */

@@ -1,7 +1,11 @@
 import { Link } from "@tanstack/react-router";
 import { ChevronLeft, Star } from "lucide-react";
-import { BuyButton, PriceTag, ProductGrid } from "@/components/site/ProductCard";
-import { COLORS, getCategory, getSubcategory } from "@/data/taxonomy";
+import { ProductGrid } from "@/components/site/ProductCard";
+import { ProductPurchase } from "@/components/site/ProductPurchase";
+import { ProductTabs } from "@/components/site/ProductTabs";
+import { useOffers } from "@/hooks/useOffers";
+import { offersOrFallback, sortOffers } from "@/lib/offers";
+import { getCategory, getSubcategory } from "@/data/taxonomy";
 import { AffiliateDisclosure } from "@/components/site/AffiliateDisclosure";
 import { sourceLabel } from "@/lib/sources";
 import { OffersTable } from "@/components/site/OffersTable";
@@ -15,7 +19,7 @@ export function ProductDetailPage({ product, related }: { product: Product; rela
   const sub = getSubcategory(product.category, product.subcategory);
   const guides = relatedArticles(product, usePublicArticles().articles);
   const lessons = relatedCourses(product, usePublicVideos().videos);
-  const colors = COLORS.filter((c) => product.colors.includes(c.id));
+  const offerRows = sortOffers(offersOrFallback(useOffers(product.id).data ?? [], product));
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-20 lg:pt-28 pb-10">
@@ -56,45 +60,14 @@ export function ProductDetailPage({ product, related }: { product: Product; rela
               {product.rating.toFixed(1)}
             </p>
           )}
-          <PriceTag product={product} large />
-          {product.description && (
-            <p className="text-forest-600 leading-relaxed whitespace-pre-line">{product.description}</p>
-          )}
-          {colors.length > 0 && (
-            <p className="text-sm text-forest-600">צבעים: {colors.map((c) => c.label).join(", ")}</p>
-          )}
-          <p className="text-sm text-forest-500">חנות: <span className="font-semibold text-forest-700">{sourceLabel(product.source, product.sourceLabel)}</span></p>
-          <BuyButton href={product.affiliateLink} source={product.source} sourceLabel={product.sourceLabel} productId={product.id} productName={product.title} className="w-full sm:w-auto !text-base" />
-          <p className="text-xs text-forest-400">המחיר הקובע הוא זה שמופיע באתר החנות.</p>
+          {product.summaryHe && <p className="text-forest-600 leading-relaxed">{product.summaryHe}</p>}
+          <ProductPurchase product={product} />
         </div>
       </div>
 
       <OffersTable product={product} />
 
-      {(product.summaryHe || product.bestFor || product.pros?.length || product.cons?.length) && (
-        <section className="mt-10 space-y-4" data-testid="product-editorial">
-          {product.summaryHe && <p className="text-forest-700 leading-relaxed max-w-3xl">{product.summaryHe}</p>}
-          {product.bestFor && (
-            <p className="rounded-2xl bg-cream-100 p-4 text-forest-700"><strong>למי זה מתאים: </strong>{product.bestFor}</p>
-          )}
-          {(product.pros?.length || product.cons?.length) ? (
-            <div className="grid gap-4 md:grid-cols-2">
-              {product.pros?.length ? (
-                <div className="rounded-2xl border border-success-200 p-4">
-                  <h2 className="font-semibold text-forest-800 mb-2">יתרונות</h2>
-                  <ul className="list-disc ps-5 space-y-1 text-forest-700">{product.pros.map((x) => <li key={x}>{x}</li>)}</ul>
-                </div>
-              ) : null}
-              {product.cons?.length ? (
-                <div className="rounded-2xl border border-cream-300 p-4">
-                  <h2 className="font-semibold text-forest-800 mb-2">חסרונות</h2>
-                  <ul className="list-disc ps-5 space-y-1 text-forest-700">{product.cons.map((x) => <li key={x}>{x}</li>)}</ul>
-                </div>
-              ) : null}
-            </div>
-          ) : null}
-        </section>
-      )}
+      <ProductTabs product={product} offers={offerRows} />
 
       {related.length > 0 && (
         <section className="mt-14">

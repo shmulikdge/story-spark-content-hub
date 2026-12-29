@@ -7,6 +7,7 @@ import { supabase as fn } from "@/integrations/supabase/client";
 import { useProducts } from "@/hooks/useProducts";
 import { fetchAllOffers, saveOffers } from "@/lib/offersApi";
 import { saveProduct } from "@/lib/products";
+import { applyEnrichment, enrichProduct } from "@/lib/enrichClient";
 import { bulkSetActive } from "@/lib/catalogBulk";
 import { useAffiliateSources } from "@/hooks/useAffiliate";
 import { isValidAffiliateParam, type Offer } from "@/lib/offers";
@@ -33,6 +34,7 @@ export function UnifiedSearch() {
   const [category, setCategory] = useState("accessories");
   const [subcategory, setSubcategory] = useState("");
   const [asDraft, setAsDraft] = useState(true);
+  const [aiEnrich, setAiEnrich] = useState(true);
 
   const offersByProduct = useMemo(() => {
     const m = new Map<string, Offer[]>();
@@ -64,7 +66,7 @@ export function UnifiedSearch() {
   const importSelected = async () => {
     const trackers = sources.filter((s) => s.affiliate_param && s.affiliate_tag && isValidAffiliateParam(s.affiliate_param)).map((s) => ({ slug: s.slug, affiliate_param: s.affiliate_param, affiliate_tag: s.affiliate_tag }));
     setBusy("import");
-    let created = 0, attached = 0, skipped = 0, failed = 0;
+    let created = 0, attached = 0, skipped = 0, failed = 0, enriched = 0, enrichOff = !aiEnrich;
     // תוצאות שיצרו מוצר חדש בהרצה הזו, כדי שתוצאה דומה בחנות אחרת תצורף אליו ולא תיצור כפילות
     const fresh: { product: Parameters<typeof matchResult>[1][number]; offers: Offer[] }[] = [];
     for (const a of plan) {
@@ -84,7 +86,11 @@ export function UnifiedSearch() {
           attached++;
           continue;
         }
-        const draft = resultToDraft(a.result, { title: selected[resultKey(a.result)] ?? a.result.title, category, subcategory: effectiveSub, pet });
+        let draft = resultToDraft(a.result, { title: selected[resultKey(a.result)] ?? a.result.title, category, subcategory: effectiveSub, pet });
+        if (!enrichOff) {
+          // העשרה אינה חוסמת: כשל (אין מפתח/מכסה) מכבה אותה להמשך ההרצה, והמוצר נשמר עם התיוג הדטרמיניסטי
+          try { draft = applyEnrichment(draft, await enrichProduct({ title: a.result.title, store: a.result.store }), a.result.title); enriched++; } catch { enrichOff = true; }
+        }
         const id = await saveProduct(draft);
         await saveOffers(id, [offer], trackers, false);
         if (asDraft) await bulkSetActive([id], false);
@@ -95,7 +101,7 @@ export function UnifiedSearch() {
     setBusy(""); setSelected({});
     void qc.invalidateQueries({ queryKey: ["products"] });
     void qc.invalidateQueries({ queryKey: ["offers"] });
-    (failed ? toast.error : toast.success)(`חדשים ${created}, צורפו כהצעה ${attached}, דולגו ${skipped}${failed ? `, נכשלו ${failed}` : ""}`);
+    (failed ? toast.error : toast.success)(`חדשים ${created}, צורפו כהצעה ${attached}, דולגו ${skipped}${failed ? `, נכשלו ${failed}` : ""}${aiEnrich ? `, הועשרו ב-AI ${enriched}${enriched < created ? " (השאר: AI לא זמין, תויגו אוטומטית)" : ""}` : ""}`);
   };
 
   return (
@@ -137,6 +143,7 @@ export function UnifiedSearch() {
             </select>
             <button type="button" className="btn-outline text-sm" onClick={() => setSelected(Object.fromEntries(results.map((r) => [resultKey(r), selected[resultKey(r)] ?? r.title])))}>בחירת הכל</button>
             <button type="button" className="btn-outline text-sm" onClick={() => setSelected({})}>ניקוי בחירה</button>
+            <label className="flex items-center gap-1.5 text-forest-700"><input type="checkbox" checked={aiEnrich} onChange={(e) => setAiEnrich(e.target.checked)} /> העשרה ב-AI (כותרת בעברית, קטגוריה, מפרט)</label>
             <label className="flex items-center gap-1.5 text-forest-700"><input type="checkbox" checked={asDraft} onChange={(e) => setAsDraft(e.target.checked)} /> ייבא כטיוטה (לפרסם אחרי בדיקה)</label>
             <button type="button" disabled={!chosen.length || busy !== ""} onClick={() => void importSelected()} className="btn-primary text-sm disabled:opacity-60 ms-auto">
               {busy === "import" && <Loader2 className="w-4 h-4 animate-spin" />} ייבא ואיחד נבחרים {chosen.length ? `(${chosen.length})` : ""}

@@ -8,6 +8,7 @@ import { useStoreRules } from "@/hooks/useStoreRules";
 import { applyOfferCompliance, relFor } from "@/lib/compliance";
 import { AffiliateDisclosure } from "@/components/site/AffiliateDisclosure";
 import { useOffers } from "@/hooks/useOffers";
+import { shippingView } from "@/lib/productView";
 import type { Product } from "@/types/product";
 
 const dateFmt = new Intl.DateTimeFormat("he-IL", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
@@ -32,6 +33,7 @@ export function OffersTable({ product }: { product: Product }) {
               <th scope="col" className="text-start p-3">חנות</th>
               <th scope="col" className="text-start p-3">מחיר</th>
               <th scope="col" className="text-start p-3">זמינות</th>
+              <th scope="col" className="text-start p-3">משלוח / אספקה</th>
               <th scope="col" className="p-3"><span className="sr-only">רכישה</span></th>
             </tr>
           </thead>
@@ -59,6 +61,9 @@ export function OffersTable({ product }: { product: Product }) {
                     )}
                   </td>
                   <td className="p-3 text-forest-600">{o.inStock ? "במלאי" : "אזל / לא זמין"}</td>
+                  <td className="p-3 text-forest-600" data-testid="offer-shipping">
+                    {(() => { const s = shippingView(o); return s.known ? <>{s.cost && <span className="block">{s.cost}</span>}{s.days && <span className="block">{s.days}</span>}{!s.cost && <span className="block text-xs text-forest-400">עלות בקופת החנות</span>}</> : <span className="text-xs text-forest-500">{s.label}</span>; })()}
+                  </td>
                   <td className="p-3 text-end">
                     <a
                       href={safeHttpsUrl(o.affiliateUrl)}

@@ -11,6 +11,8 @@ import { ImageUploader } from "@/components/admin/ImageUploader";
 import { autoTag, mergeAutoTags } from "@/lib/autoTagger";
 import { NEEDS, SIZES } from "@/lib/catalog";
 import { useStoreRules } from "@/hooks/useStoreRules";
+import { applyEnrichment, enrichProduct } from "@/lib/enrichClient";
+import { toast } from "sonner";
 import { ruleFor } from "@/lib/compliance";
 import { useOffers } from "@/hooks/useOffers";
 import { isValidAffiliateParam, type Offer, type PriceSource, type StoreAffiliateSettings } from "@/lib/offers";
@@ -260,6 +262,10 @@ export function ProductForm({ initial, saving, onSave, onClose }: Props) {
           <div className="rounded-xl border border-cream-200 p-3 space-y-3" data-testid="tag-editor">
             <div className="flex flex-wrap items-center gap-3">
               <h4 className="font-medium text-forest-800 me-auto">תיוג לסינון בחנות</h4>
+              <button type="button" className="btn-outline text-sm" onClick={async () => {
+                try { const e = await enrichProduct({ title: d.originalTitle || d.title, description: d.description, store: d.source }); setD((o) => applyEnrichment(o, e, o.originalTitle || o.title)); toast.success("הועשר ב-AI. בדקו ושמרו"); }
+                catch (err) { toast.error(err instanceof Error && err.message ? err.message : "העשרה לא זמינה"); }
+              }}>העשר ב-AI</button>
               <button type="button" className="btn-outline text-sm" onClick={() => setD((o) => mergeAutoTags({ ...o, tagsManual: false }, autoTag(o.title, o.originalTitle, o.summaryHe)))}>תייג אוטומטית</button>
               <label className="flex items-center gap-1 text-sm"><input type="checkbox" checked={!!d.tagsManual} onChange={(e) => set("tagsManual", e.target.checked)} /> תוייג ידנית (ייבוא לא ידרוס)</label>
             </div>

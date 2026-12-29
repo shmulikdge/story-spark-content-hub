@@ -17,6 +17,10 @@ export interface StoreResult {
   in_stock: boolean;
   affiliate_url: string;
   ean_upc_sku: string | null;
+  shipping_cost?: number | null;
+  shipping_days_min?: number | null;
+  shipping_days_max?: number | null;
+  ship_to_country?: string;
 }
 
 export type StoreStatus = "ok" | "not_configured" | "error" | "timeout";
@@ -80,6 +84,10 @@ export function resultToOffer(r: StoreResult, now = new Date()): Offer {
     inStock: r.in_stock,
     priceSource: synced ? "api_sync" : ils ? "manual" : "check_on_store",
     lastSyncedAt: synced ? now.toISOString() : null,
+    shippingCost: r.shipping_cost ?? null,
+    shippingDaysMin: r.shipping_days_min ?? null,
+    shippingDaysMax: r.shipping_days_max ?? null,
+    shipToCountry: r.ship_to_country ?? "IL",
   };
 }
 

@@ -2,7 +2,8 @@ import { ImageUploader } from "@/components/admin/ImageUploader";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Plus, Trash2, Wand2 } from "lucide-react";
+import { Plus, Trash2, Wand2, Sparkles, Loader2 } from "lucide-react";
+import { supabase as fn } from "@/integrations/supabase/client";
 import { useProducts } from "@/hooks/useProducts";
 import { ArticleBody } from "@/components/site/ArticleBody";
 import { isValidSlug, pasteToSections, slugify } from "@/lib/articleFormat";
@@ -93,6 +94,9 @@ function AdminArticles() {
   const [tab, setTab] = useState<"edit" | "preview">("edit");
   const [pasteText, setPasteText] = useState("");
   const [slugTouched, setSlugTouched] = useState(false);
+  const [aiTopic, setAiTopic] = useState("");
+  const [aiBusy, setAiBusy] = useState(false);
+  const { products: allProducts } = useProducts({ includeHidden: true });
 
   const seed = async () => {
     setSeeding(true);
@@ -116,6 +120,29 @@ function AdminArticles() {
         ? { ...d, content: d.content.map((s, idx) => (idx === i ? { ...s, ...patch } : s)) }
         : d,
     );
+
+  const generate = async () => {
+    if (!draft || aiTopic.trim().length < 3) return;
+    setAiBusy(true);
+    try {
+      const targets = (draft.related_product_ids ?? []).map((id) => allProducts.find((p) => p.id === id)?.title).filter((x): x is string => !!x);
+      const { data, error } = await fn.functions.invoke<{ title_he: string; title_en: string; slug: string; meta_description: string; excerpt_he: string; excerpt_en: string; tags: string; content_markdown: string; error?: string }>("generate-article", { body: { topic: aiTopic.trim(), language: "he", targetProducts: targets } });
+      if (error || !data || data.error) throw new Error(data?.error ?? "מחולל המאמרים לא זמין (בדקו GEMINI_API_KEY ב-Supabase Secrets)");
+      const r = pasteToSections(data.content_markdown);
+      setSlugTouched(true);
+      setDraft((d) => d ? {
+        ...d,
+        title_he: data.title_he, title: data.title_en, slug: data.slug || slugify(data.title_en),
+        meta_description: data.meta_description, excerpt_he: data.excerpt_he, excerpt: data.excerpt_en,
+        tags: data.tags.split(",").map((x) => x.trim()).filter(Boolean),
+        content: r.sections.length ? r.sections : d.content,
+        status: "draft",
+      } : d);
+      toast.success("נוצרה טיוטה. עברו עליה, ערכו ושמרו (לא פורסם)");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "היצירה נכשלה");
+    } finally { setAiBusy(false); }
+  };
 
   const applyPaste = (mode: "replace" | "append") => {
     const r = pasteToSections(pasteText);
@@ -231,6 +258,12 @@ function AdminArticles() {
           </div>
           {tab === "preview" && <Preview d={draft} />}
           <div className={tab === "preview" ? "hidden" : "space-y-4"}>
+          <div className="rounded-2xl border border-forest-200 bg-white p-3 flex flex-wrap items-center gap-2" data-testid="ai-article-bar">
+            <span className="flex items-center gap-1 font-semibold text-forest-800 text-sm"><Sparkles className="w-4 h-4" /> מחולל מאמרים (AI)</span>
+            <input className="input-field flex-1 min-w-56" value={aiTopic} onChange={(e) => setAiTopic(e.target.value)} placeholder="נושא, למשל: רתמה נגד משיכה לכלב גדול" aria-label="נושא המאמר" maxLength={200} />
+            <button type="button" className="btn-primary text-sm" disabled={aiBusy || aiTopic.trim().length < 3} onClick={() => void generate()}>{aiBusy && <Loader2 className="w-4 h-4 animate-spin" />} צור מאמר</button>
+            <p className="w-full text-xs text-forest-400">ממלא את כל השדות כטיוטה בלבד. יש לבדוק עובדות לפני פרסום. אם קישרתם מוצרים, הם יוזכרו כאפשרויות.</p>
+          </div>
           <div className="rounded-2xl border border-terra-200 bg-cream-50 p-4 space-y-2">
             <div className="flex items-center gap-2 font-semibold text-forest-800"><Wand2 className="w-4 h-4" /> הדבקה חכמה (Paste &amp; Format)</div>
             <p className="text-xs text-forest-500">הדביקו Markdown או טקסט מעוצב: כותרות (#, ##), רשימות (- או 1.) וטבלאות (| a | b |) יהפכו לפסקאות מובנות.</p>

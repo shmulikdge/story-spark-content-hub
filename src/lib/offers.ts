@@ -16,6 +16,11 @@ export interface Offer {
   inStock: boolean;
   priceSource: PriceSource;
   lastSyncedAt: string | null;
+  /** משלוח: null = לא ידוע ("משלוח וזמן אספקה סופיים בקופת החנות"). 0 = חינם בפועל. */
+  shippingCost?: number | null;
+  shippingDaysMin?: number | null;
+  shippingDaysMax?: number | null;
+  shipToCountry?: string;
 }
 
 /** הגדרות שותפים לחנות (מתוך affiliate_sources). */

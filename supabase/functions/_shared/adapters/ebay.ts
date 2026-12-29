@@ -1,7 +1,23 @@
 import { finalize, toNumber, type NormalizedProduct, type StoreSearchAdapter } from "./types.ts";
 
+const DAY = 86_400_000;
+/**
+ * משלוח מ-shippingOptions. תקף רק כשהבקשה נשלחה עם contextualLocation (country=IL), ולכן האפשרויות מחושבות ליעד.
+ * עלות נשמרת רק במטבע התצוגה (ILS): eBay מחזיר USD ב-EBAY_US, ולכן העלות תישאר null ולא תומר בניחוש.
+ * ימים: מתאריכי min/maxEstimatedDeliveryDate. בלי אפשרות משלוח מפורשת: הכול null.
+ */
+export function parseEbayShipping(i: Record<string, unknown>, now = Date.now()) {
+  const opts = Array.isArray(i["shippingOptions"]) ? (i["shippingOptions"] as Record<string, unknown>[]) : [];
+  const o = opts[0];
+  if (!o) return {};
+  const cost = o["shippingCost"] as Record<string, unknown> | undefined;
+  const shipping_cost = cost && String(cost["currency"]).toUpperCase() === "ILS" ? toNumber(cost["value"]) : null;
+  const toDays = (v: unknown) => { const t = typeof v === "string" ? Date.parse(v) : NaN; return Number.isFinite(t) ? Math.max(0, Math.ceil((t - now) / DAY)) : null; };
+  return { shipping_cost, shipping_days_min: toDays(o["minEstimatedDeliveryDate"]), shipping_days_max: toDays(o["maxEstimatedDeliveryDate"]), ship_to_country: "IL" };
+}
+
 /** eBay Browse API. itemAffiliateWebUrl מוחזר רק כשנשלח affiliateCampaignId (EPN). */
-export function parseEbay(json: Record<string, unknown>): NormalizedProduct[] {
+export function parseEbay(json: Record<string, unknown>, now = Date.now()): NormalizedProduct[] {
   const items = Array.isArray(json["itemSummaries"]) ? (json["itemSummaries"] as Record<string, unknown>[]) : [];
   return finalize(items.map((i): NormalizedProduct => {
     const price = i["price"] as Record<string, unknown> | undefined;
@@ -20,6 +36,7 @@ export function parseEbay(json: Record<string, unknown>): NormalizedProduct[] {
       in_stock: true,
       // בלי קישור שותפים (affiliate) לא מחזירים תוצאה: קישור רגיל לא מרוויח עמלה
       affiliate_url: String(i["itemAffiliateWebUrl"] ?? ""),
+      ...parseEbayShipping(i, now),
       ean_upc_sku: (Array.isArray(i["gtin"]) ? String((i["gtin"] as unknown[])[0] ?? "") : String(i["gtin"] ?? i["epid"] ?? "")) || null,
     };
   }));
@@ -48,7 +65,7 @@ export const ebayAdapter: StoreSearchAdapter = {
       headers: {
         Authorization: `Bearer ${cached.token}`,
         "X-EBAY-C-MARKETPLACE-ID": "EBAY_US",
-        "X-EBAY-C-ENDUSERCTX": `affiliateCampaignId=${ctx.env("EBAY_CAMPAIGN_ID")!}`,
+        "X-EBAY-C-ENDUSERCTX": `affiliateCampaignId=${ctx.env("EBAY_CAMPAIGN_ID")!},contextualLocation=${encodeURIComponent("country=IL")}`,
       },
       signal: ctx.signal,
     });

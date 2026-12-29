@@ -133,7 +133,7 @@ export function shopMeta(search: { pet?: string; category?: string; sub?: string
 
 /** סינון, חיפוש ומיון הם ממשק פנימי: לא מאנדקסים אותם (follow נשאר), וה-canonical מצביע לכתובת הנקייה. */
 export function isFilteredShop(search: Record<string, unknown>) {
-  return ["q", "min", "max", "color", "shape", "material", "source", "sale", "sort", "size", "need"].some((k) => search[k] !== undefined && search[k] !== "");
+  return ["q", "min", "max", "color", "shape", "material", "source", "sale", "sort", "size", "need", "feature", "instock"].some((k) => search[k] !== undefined && search[k] !== "");
 }
 
 export function shopHead(search: { pet?: string; category?: string; sub?: string }) {

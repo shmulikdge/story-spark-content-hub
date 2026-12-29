@@ -17,6 +17,10 @@ export function offerFromRow(r: Row): Offer {
     inStock: r["in_stock"] !== false,
     priceSource: (source === "api_sync" || source === "manual" ? source : "check_on_store") as PriceSource,
     lastSyncedAt: (r["last_synced_at"] as string | null) ?? null,
+    shippingCost: r["shipping_cost"] == null ? null : Number(r["shipping_cost"]),
+    shippingDaysMin: r["shipping_days_min"] == null ? null : Number(r["shipping_days_min"]),
+    shippingDaysMax: r["shipping_days_max"] == null ? null : Number(r["shipping_days_max"]),
+    shipToCountry: (r["ship_to_country"] as string | null) ?? "IL",
   };
 }
 
@@ -50,6 +54,10 @@ export async function saveOffers(productId: string, offers: Offer[], stores: Sto
       in_stock: o.inStock,
       price_source: o.priceSource,
       last_synced_at: stamped,
+      shipping_cost: o.shippingCost ?? null,
+      shipping_days_min: o.shippingDaysMin ?? null,
+      shipping_days_max: o.shippingDaysMax ?? null,
+      ship_to_country: o.shipToCountry || "IL",
     };
   });
   if (rows.length) {

@@ -37,6 +37,10 @@ export interface ShopSearch {
   sale?: boolean;
   size?: string;
   need?: string;
+  /** תכונה מ-facets.features (gps, waterproof...). */
+  feature?: string;
+  /** רק מוצרים שיש להם הצעה במלאי. */
+  instock?: boolean;
   /** slug של החנות/מקור (aliexpress, shein...). */
   source?: string;
   sort?: SortKey;
@@ -66,6 +70,8 @@ export function parseShopSearch(raw: Record<string, unknown>): ShopSearch {
     source: (() => { const v = text(raw["source"])?.toLowerCase(); return v && isValidSourceSlug(v) ? v : undefined; })(),
     size: SIZES.find((s) => s.id === raw["size"])?.id,
     need: NEEDS.find((n) => n.id === raw["need"])?.id,
+    feature: (() => { const v = text(raw["feature"])?.toLowerCase(); return v && /^[a-z0-9_-]{1,24}$/.test(v) ? v : undefined; })(),
+    instock: raw["instock"] === true || raw["instock"] === "true" ? true : undefined,
     sale: raw["sale"] === true || raw["sale"] === "true" ? true : undefined,
     sort: SORTS.find((s) => s === raw["sort"]),
   };
@@ -91,7 +97,12 @@ export function categoryTree(products: Product[], pet?: PetId) {
     .filter((c) => c.count > 0);
 }
 
-export function filterProducts(products: Product[], s: ShopSearch): Product[] {
+/** מזהי מוצרים שכל הצעותיהם אזלו. מוצר בלי הצעות נחשב זמין (ההצעה הראשית היא הקישור שלו). */
+export type StockContext = { outOfStock?: ReadonlySet<string> };
+
+export const productFeatures = (p: Product): string[] => p.facets?.features ?? [];
+
+export function filterProducts(products: Product[], s: ShopSearch, ctx: StockContext = {}): Product[] {
   const words = (s.q ?? "").toLowerCase().split(/\s+/).filter(Boolean);
   const result = forPet(products, s.pet).filter((p) => {
     if (s.source && p.source !== s.source) return false;
@@ -101,6 +112,8 @@ export function filterProducts(products: Product[], s: ShopSearch): Product[] {
     if (s.shape && !p.shapes.includes(s.shape)) return false;
     if (s.material && !p.materials.includes(s.material)) return false;
     if (s.size && p.petSize !== s.size && p.petSize !== "all") return false;
+    if (s.feature && !productFeatures(p).includes(s.feature)) return false;
+    if (s.instock && ctx.outOfStock?.has(p.id)) return false;
     if (s.need && !(p.useCases ?? []).includes(s.need)) return false;
     if (s.sale && !(p.originalPrice !== null && p.price !== null && p.originalPrice > p.price)) return false;
     if (s.min !== undefined && (p.price === null || p.price < s.min)) return false;

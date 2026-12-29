@@ -3,7 +3,8 @@ import type { Tables } from "@/integrations/supabase/types";
 import type { PetId } from "@/data/taxonomy";
 import { colorFromName, mergeColors, type ColorVariant } from "@/lib/colors";
 import { inferAttributes, mergeAttributeIds } from "@/lib/attributes";
-import type { Product, ProductDraft } from "@/types/product";
+import type { Product, ProductDraft, ProductVariant } from "@/types/product";
+import { buildFacets, type Facets } from "@/lib/facets";
 
 const PAGE_SIZE = 1000; // המגבלה של Supabase לבקשה אחת
 
@@ -18,7 +19,8 @@ function parseVariants(value: unknown): ColorVariant[] {
   });
 }
 
-function fromRow(row: Tables<"products"> & { is_active?: boolean; color_variants?: unknown; source?: string; source_label?: string | null; best_for?: string | null; pros?: string[] | null; cons?: string[] | null; summary_he?: string | null; seo_title?: string | null; seo_description?: string | null; ean_upc_sku?: string | null; pet_size?: string | null; use_cases?: string[] | null; not_for?: string | null; tags_manual?: boolean | null }): Product {
+function fromRow(row: Tables<"products"> & { is_active?: boolean; color_variants?: unknown; source?: string; source_label?: string | null; best_for?: string | null; pros?: string[] | null; cons?: string[] | null; summary_he?: string | null; seo_title?: string | null; seo_description?: string | null; ean_upc_sku?: string | null; pet_size?: string | null; use_cases?: string[] | null; not_for?: string | null; tags_manual?: boolean | null; specs_json?: unknown; faq_json?: unknown; pros_cons_json?: unknown; variants_json?: unknown; facets?: unknown; enriched_at?: string | null }): Product {
+  const pc = (row.pros_cons_json ?? {}) as { pros?: string[]; cons?: string[] };
   const variants = parseVariants(row.color_variants);
   const inferred = inferAttributes(row.original_title, row.title, row.description);
   return {
@@ -45,8 +47,8 @@ function fromRow(row: Tables<"products"> & { is_active?: boolean; color_variants
     isActive: row.is_active ?? true,
     colorVariants: variants,
     bestFor: row.best_for ?? "",
-    pros: row.pros ?? [],
-    cons: row.cons ?? [],
+    pros: row.pros?.length ? row.pros : pc.pros ?? [],
+    cons: row.cons?.length ? row.cons : pc.cons ?? [],
     summaryHe: row.summary_he ?? "",
     seoTitle: row.seo_title ?? "",
     seoDescription: row.seo_description ?? "",
@@ -55,6 +57,11 @@ function fromRow(row: Tables<"products"> & { is_active?: boolean; color_variants
     useCases: row.use_cases ?? [],
     notFor: row.not_for ?? "",
     tagsManual: row.tags_manual ?? false,
+    specs: Array.isArray(row.specs_json) ? (row.specs_json as { label: string; value: string }[]) : [],
+    faq: Array.isArray(row.faq_json) ? (row.faq_json as { q: string; a: string }[]) : [],
+    variants: Array.isArray(row.variants_json) && row.variants_json.length ? (row.variants_json as ProductVariant[]) : null,
+    facets: row.facets && typeof row.facets === "object" && Object.keys(row.facets as object).length ? (row.facets as unknown as Facets) : null,
+    enrichedAt: row.enriched_at ?? null,
   };
 }
 
@@ -104,6 +111,12 @@ export async function saveProduct(draft: ProductDraft): Promise<string> {
     ...(draft.useCases?.length ? { use_cases: draft.useCases } : {}),
     ...(draft.notFor?.trim() ? { not_for: draft.notFor.trim() } : {}),
     ...(draft.tagsManual !== undefined ? { tags_manual: draft.tagsManual } : {}),
+    specs_json: draft.specs ?? [],
+    faq_json: draft.faq ?? [],
+    pros_cons_json: { pros: draft.pros ?? [], cons: draft.cons ?? [] },
+    variants_json: draft.variants?.length ? draft.variants : null,
+    facets: buildFacets(draft),
+    ...(draft.enrichedAt ? { enriched_at: draft.enrichedAt } : {}),
     ...(draft.seoTitle?.trim() ? { seo_title: draft.seoTitle.trim() } : {}),
     ...(draft.seoDescription?.trim() ? { seo_description: draft.seoDescription.trim() } : {}),
   };

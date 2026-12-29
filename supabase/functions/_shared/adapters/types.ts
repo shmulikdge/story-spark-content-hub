@@ -14,7 +14,17 @@ export interface NormalizedProduct {
   in_stock: boolean;
   affiliate_url: string;
   ean_upc_sku: string | null;
+  /** משלוח: רק כשה-API מחזיר נתון אמין ליעד ship_to_country. אחרת null/חסר. לעולם לא מנחשים ולא מסמנים "משלוח חינם". */
+  shipping_cost?: number | null;
+  shipping_days_min?: number | null;
+  shipping_days_max?: number | null;
+  ship_to_country?: string;
 }
+
+/** ההצעה של חנות (החלק שלא תלוי בתוכן המוצר). מתאם חדש מחזיר NormalizedProduct שמכיל גם הצעה. */
+export type NormalizedOffer = Pick<NormalizedProduct,
+  "store" | "external_product_id" | "price" | "currency" | "original_price" | "in_stock" | "affiliate_url" |
+  "shipping_cost" | "shipping_days_min" | "shipping_days_max" | "ship_to_country">;
 
 export interface SearchContext {
   env: (name: string) => string | undefined;
@@ -60,7 +70,18 @@ export function finalize(items: NormalizedProduct[]): NormalizedProduct[] {
       currency: /^[A-Z]{3}$/.test(p.currency) ? p.currency : "ILS",
       commission_rate: p.commission_rate !== null && p.commission_rate >= 0 && p.commission_rate <= 100 ? p.commission_rate : null,
       ean_upc_sku: p.ean_upc_sku ? String(p.ean_upc_sku).trim().slice(0, 64) || null : null,
+      ...cleanShipping(p),
     }))
     .filter((p) => p.title && p.external_product_id && p.affiliate_url)
     .slice(0, MAX_RESULTS);
+}
+
+/** שדות משלוח: מספרים לא שליליים בלבד, טווח ימים הגיוני. מחסיר שדות לא תקינים (null), ולא ממציא ערכים. */
+export function cleanShipping(p: Pick<NormalizedProduct, "shipping_cost" | "shipping_days_min" | "shipping_days_max" | "ship_to_country">) {
+  const days = (v: unknown) => (typeof v === "number" && Number.isInteger(v) && v >= 0 && v <= 120 ? v : null);
+  let min = days(p.shipping_days_min), max = days(p.shipping_days_max);
+  if (min !== null && max !== null && min > max) { min = null; max = null; }
+  const cost = typeof p.shipping_cost === "number" && Number.isFinite(p.shipping_cost) && p.shipping_cost >= 0 ? p.shipping_cost : null;
+  const any = cost !== null || min !== null || max !== null;
+  return { shipping_cost: cost, shipping_days_min: min, shipping_days_max: max, ...(any ? { ship_to_country: /^[A-Z]{2}$/.test(p.ship_to_country ?? "") ? p.ship_to_country : "IL" } : {}) };
 }
