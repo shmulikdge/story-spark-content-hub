@@ -9,10 +9,26 @@ export const TAXONOMY = CATEGORIES.map((c) => ({ slug: c.id, subs: c.subcategori
 
 export class EnrichUnavailable extends Error {}
 
-/** קורא ל-enrich-product (Gemini). זורק EnrichUnavailable כשאין מפתח/מכסה, כדי שהייבוא ימשיך בלי העשרה. */
+/** מחלץ הודעת שגיאה קריאה מתשובת פונקציית Edge (supabase-js מחביא את גוף ה-4xx/5xx ב-error.context). */
+export async function functionErrorMessage(error: unknown, data: unknown, fallback: string): Promise<string> {
+  const fromBody = (b: unknown) => (b && typeof b === "object" && typeof (b as { error?: unknown }).error === "string" ? (b as { error: string }).error : null);
+  const direct = fromBody(data);
+  if (direct) return direct;
+  const ctx = (error as { context?: unknown } | null)?.context;
+  if (ctx && typeof (ctx as Response).clone === "function") {
+    try { const m = fromBody(await (ctx as Response).clone().json()); if (m) return m; } catch { /* not json */ }
+    const st = (ctx as Response).status;
+    if (st === 401 || st === 403) return "אין הרשאה: התחברו מחדש כמנהל";
+    if (st === 404) return "הפונקציה לא פרוסה בשרת";
+  }
+  const msg = (error as { message?: string } | null)?.message;
+  return msg ? `${fallback}: ${msg}` : fallback;
+}
+
+/** קורא ל-enrich-product (Gemini). זורק EnrichUnavailable עם הסיבה המדויקת (מפתח, מודל, מכסה, הרשאה). */
 export async function enrichProduct(input: { title: string; description?: string; store?: string }): Promise<Enrichment> {
   const { data, error } = await fn.functions.invoke<Enrichment & { error?: string }>("enrich-product", { body: { ...input, taxonomy: TAXONOMY } });
-  if (error || !data || (data as { error?: string }).error) throw new EnrichUnavailable((data as { error?: string } | null)?.error ?? "העשרה לא זמינה");
+  if (error || !data || (data as { error?: string }).error) throw new EnrichUnavailable(await functionErrorMessage(error, data, "העשרה לא זמינה"));
   return data;
 }
 

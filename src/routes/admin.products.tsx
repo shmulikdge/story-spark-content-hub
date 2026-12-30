@@ -15,6 +15,7 @@ import type { Product, ProductDraft } from "@/types/product";
 import { useQueryClient } from "@tanstack/react-query";
 import { CatalogCsv } from "@/components/admin/CatalogCsv";
 import { BulkBar } from "@/components/admin/BulkBar";
+import { BulkEnrichAll } from "@/components/admin/BulkEnrichAll";
 import { saveOffers } from "@/lib/offersApi";
 import type { Offer, StoreAffiliateSettings } from "@/lib/offers";
 
@@ -103,7 +104,8 @@ function AdminProducts() {
         </select>
       </div>
 
-      <BulkBar ids={[...picked]} onDone={() => setPicked(new Set())} />
+      <BulkEnrichAll products={products} />
+      <BulkBar ids={[...picked]} products={products} onDone={() => setPicked(new Set())} />
       <AdminCard>
         {isLoading ? (
           <LoadingState />

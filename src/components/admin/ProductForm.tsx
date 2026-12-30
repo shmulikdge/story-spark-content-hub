@@ -264,7 +264,7 @@ export function ProductForm({ initial, saving, onSave, onClose }: Props) {
               <h4 className="font-medium text-forest-800 me-auto">תיוג לסינון בחנות</h4>
               <button type="button" className="btn-outline text-sm" onClick={async () => {
                 try { const e = await enrichProduct({ title: d.originalTitle || d.title, description: d.description, store: d.source }); setD((o) => applyEnrichment(o, e, o.originalTitle || o.title)); toast.success("הועשר ב-AI. בדקו ושמרו"); }
-                catch (err) { toast.error(err instanceof Error && err.message ? err.message : "העשרה לא זמינה"); }
+                catch (err) { toast.error(err instanceof Error && err.message ? err.message : "העשרה לא זמינה", { duration: 10000 }); }
               }}>העשר ב-AI</button>
               <button type="button" className="btn-outline text-sm" onClick={() => setD((o) => mergeAutoTags({ ...o, tagsManual: false }, autoTag(o.title, o.originalTitle, o.summaryHe)))}>תייג אוטומטית</button>
               <label className="flex items-center gap-1 text-sm"><input type="checkbox" checked={!!d.tagsManual} onChange={(e) => set("tagsManual", e.target.checked)} /> תוייג ידנית (ייבוא לא ידרוס)</label>

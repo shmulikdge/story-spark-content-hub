@@ -128,7 +128,12 @@ export async function callGemini(prompt: string, schema: unknown, d: GeminiDeps)
     }),
     ...(d.signal ? { signal: d.signal } : {}),
   });
-  if (!res.ok) throw new Error(res.status === 429 ? "AI_RATE_LIMITED" : "AI_PROVIDER_ERROR");
+  if (!res.ok) {
+    // רק קוד סטטוס וסטטוס ספק (למשל PERMISSION_DENIED); לעולם לא גוף הבקשה או המפתח.
+    let status = "";
+    try { status = String(((await res.json()) as { error?: { status?: string } })?.error?.status ?? "").replace(/[^A-Z_]/g, "").slice(0, 40); } catch { /* ignore */ }
+    throw new Error(res.status === 429 ? "AI_RATE_LIMITED" : `AI_HTTP_${res.status}${status ? `:${status}` : ""}:${model}`);
+  }
   const j = (await res.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[] };
   const text = j.candidates?.[0]?.content?.parts?.map((p) => p.text ?? "").join("") ?? "";
   if (!text) throw new Error("INVALID_AI_RESPONSE");

@@ -42,7 +42,7 @@ export function createAdminAiHandler(deps: AdminAiDeps, run: (body: Record<strin
       if (!ok) return reply(401, { error: "נדרשת התחברות כמנהל" });
       if (rateLimited(auth!.slice(-24), (deps.now ?? Date.now)())) return reply(429, { error: "יותר מדי בקשות. נסו שוב בעוד דקה" });
       const apiKey = deps.env("GEMINI_API_KEY");
-      if (!apiKey) return reply(503, { error: "GEMINI_API_KEY לא הוגדר ב-Supabase Secrets", code: "not_configured" });
+      if (!apiKey) return reply(503, { error: "GEMINI_API_KEY לא מוגדר בפונקציה. הוסיפו אותו ב-Supabase Secrets ופרסו מחדש", code: "not_configured" });
       let body: Record<string, unknown>;
       try {
         const text = await req.text();
@@ -56,7 +56,18 @@ export function createAdminAiHandler(deps: AdminAiDeps, run: (body: Record<strin
       } catch (e) {
         const m = e instanceof Error ? e.message : "";
         if (m === "BAD_INPUT") return reply(400, { error: "קלט לא תקין" });
-        if (m === "AI_RATE_LIMITED") return reply(429, { error: "מכסת Gemini הוגבלה זמנית. נסו שוב בעוד דקה" });
+        if (m === "AI_RATE_LIMITED") return reply(429, { error: "מכסת Gemini (Free tier) הוגבלה זמנית (429). נסו שוב בעוד דקה, או הקטינו את קצב ההעשרה", code: "ai_quota" });
+        const h = /^AI_HTTP_(\d{3})(?::([A-Z_]+))?:([a-z0-9.-]+)$/.exec(m);
+        if (h) {
+          const [, code, status, model] = h;
+          const reason = code === "404" ? `המודל "${model}" לא נמצא. הגדירו GEMINI_MODEL תקין (למשל gemini-2.5-flash)`
+            : code === "400" ? "המפתח או הבקשה נדחו על ידי Gemini (400). בדקו ש-GEMINI_API_KEY תקין"
+            : code === "401" || code === "403" ? "Gemini דחה את המפתח (403). בדקו הגבלות על המפתח ושה-Generative Language API מופעל בפרויקט"
+            : `שגיאת Gemini ${code}`;
+          console.error("ai failed", m);
+          return reply(502, { error: reason, code: "ai_provider", http: Number(code), providerStatus: status ?? null, model });
+        }
+        if (m === "INVALID_AI_RESPONSE") return reply(502, { error: "Gemini החזיר תשובה לא תקינה. נסו שוב", code: "ai_invalid" });
         console.error("ai failed", m);
         return reply(502, { error: "יצירת התוכן נכשלה. נסו שוב" });
       }
