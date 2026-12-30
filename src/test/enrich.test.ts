@@ -84,3 +84,16 @@ describe("admin AI handlers", () => {
     expect((await createEnrichHandler({ ...deps(true), env: () => undefined })(req({ title: "abc" }))).status).toBe(503);
   });
 });
+
+import { extractGallery } from "../../supabase/functions/fetch-aliexpress-product/aliexpress";
+describe("gallery + description", () => {
+  it("extractGallery keeps https only, dedupes, caps at 12", () => {
+    const g = extractGallery({ product_small_image_urls: { string: ["https://a/1.jpg", "http://bad/2.jpg", "https://a/1.jpg", "https://a/3.jpg"] } }, "https://a/main.jpg");
+    expect(g).toEqual(["https://a/main.jpg", "https://a/1.jpg", "https://a/3.jpg"]);
+    expect(extractGallery({}, "")).toEqual([]);
+  });
+  it("description_he is clipped", () => {
+    const e = parseEnrichment(JSON.stringify({ title_he: "כותרת", category_slug: "travel", sub_category_slug: "gps", description_he: "א".repeat(2000), specs: [], pros: [], cons: [], faq: [], facets: {} }), [{ slug: "travel", subs: ["gps"] }], "r");
+    expect(e.description_he.length).toBe(900);
+  });
+});

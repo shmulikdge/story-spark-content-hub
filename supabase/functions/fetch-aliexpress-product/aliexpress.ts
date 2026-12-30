@@ -135,6 +135,9 @@ export interface ImportedProduct {
   /** מספר הזמנות אחרון כפי ש-AliExpress מדווח (lastest_volume). */
   orders: number | null;
   colorVariants: ColorVariant[];
+  /** תמונות נוספות של המוצר (product_small_image_urls), https בלבד, ללא כפילויות. */
+  galleryImages: string[];
+  videoUrl: string;
 }
 
 const num = (v: unknown): number | null => {
@@ -185,6 +188,14 @@ export function extractColorVariants(product: Record<string, unknown>): ColorVar
   return buildColorVariants(entries);
 }
 
+/** תמונות גלריה: מבנה AliExpress הוא {string: [...]} או מערך. מחזיר רק כתובות https, עד 12. */
+export function extractGallery(product: Record<string, unknown>, main = ""): string[] {
+  const raw = product["product_small_image_urls"];
+  const list = Array.isArray(raw) ? raw : (raw && typeof raw === "object" ? (raw as Record<string, unknown>)["string"] : undefined);
+  const urls = (Array.isArray(list) ? list : typeof list === "string" ? [list] : []).map(httpsUrl).filter(Boolean);
+  return [...new Set([main, ...urls].filter(Boolean))].slice(0, 12);
+}
+
 function parseProduct(product: Record<string, unknown>): Omit<ImportedProduct, "affiliateLink"> & { detailUrl: string } {
   const price = num(product["target_sale_price"]);
   const original = num(product["target_original_price"]);
@@ -198,6 +209,8 @@ function parseProduct(product: Record<string, unknown>): Omit<ImportedProduct, "
     sourceCategory: (product["second_level_category_name"] ?? product["first_level_category_name"] ?? null) as string | null,
     orders: num(product["lastest_volume"]),
     colorVariants: extractColorVariants(product),
+    galleryImages: extractGallery(product, httpsUrl(product["product_main_image_url"])),
+    videoUrl: httpsUrl(product["product_video_url"]),
     detailUrl: `https://www.aliexpress.com/item/${String(product["product_id"])}.html`,
   };
 }

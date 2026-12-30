@@ -1,6 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { ChevronLeft, Star } from "lucide-react";
 import { ProductGrid } from "@/components/site/ProductCard";
+import { ProductGallery } from "@/components/site/ProductGallery";
+import { ProductFacts } from "@/components/site/ProductFacts";
 import { ProductPurchase } from "@/components/site/ProductPurchase";
 import { ProductTabs } from "@/components/site/ProductTabs";
 import { useOffers } from "@/hooks/useOffers";
@@ -46,11 +48,7 @@ export function ProductDetailPage({ product, related }: { product: Product; rela
       </nav>
 
       <div className="grid md:grid-cols-2 gap-8">
-        <div className="aspect-square rounded-3xl overflow-hidden bg-cream-100">
-          {product.imageUrl && (
-            <img src={product.imageUrl} alt={product.title} width={800} height={800} fetchPriority="high" className="w-full h-full object-cover" />
-          )}
-        </div>
+        <ProductGallery product={product} />
 
         <div className="space-y-5">
           <h1 className="font-display text-2xl md:text-3xl font-bold text-forest-800">{product.title}</h1>
@@ -62,6 +60,7 @@ export function ProductDetailPage({ product, related }: { product: Product; rela
           )}
           {product.summaryHe && <p className="text-forest-600 leading-relaxed">{product.summaryHe}</p>}
           <ProductPurchase product={product} />
+          <ProductFacts product={product} />
         </div>
       </div>
 

@@ -20,6 +20,8 @@ export interface Enrichment {
   faq: { q: string; a: string }[];
   facets: { species: Species[]; category_slug: string; sub_category_slug: string; features: string[]; size: "small" | "medium" | "large" | null };
   summary_he: string;
+  /** תיאור מפורט בעברית (2-3 פסקאות קצרות) רק ממה שנאמר בקלט. */
+  description_he: string;
 }
 
 const FEATURE_RE = /^[a-z0-9][a-z0-9_-]{0,23}$/;
@@ -41,6 +43,7 @@ export function buildEnrichPrompt(input: { title: string; description?: string; 
     "- Use ONLY information present in the input. Never invent specs, materials, dimensions, certifications, ratings or reviews. If unknown, omit the item.",
     "- category_slug and sub_category_slug MUST come from the list below. If nothing fits, use category 'accessories' with sub 'accessories' and set suggested_category to a short Hebrew name.",
     "- facets.species: subset of dog, cat, bird, rodent, fish. facets.features: lowercase English tokens like gps, 4g, waterproof, led, usb, adjustable (only if stated). facets.size: small|medium|large or null (only if stated).",
+    "- description_he: 2-3 short Hebrew paragraphs (max 900 chars) describing what the product is, what it is for and what to check before buying (size, color, compatibility), using ONLY the input. No claims that are not in the input.",
     "- pros/cons: factual, derived from the input only, max 4 each. faq: max 4 Q/A pairs answerable from the input, in Hebrew. specs: label/value pairs in Hebrew.",
     "Allowed categories (slug: subs):",
     tax,
@@ -60,6 +63,7 @@ export const ENRICH_SCHEMA = {
     sub_category_slug: { type: "STRING" },
     suggested_category: { type: "STRING" },
     summary_he: { type: "STRING" },
+    description_he: { type: "STRING" },
     specs: { type: "ARRAY", items: { type: "OBJECT", required: ["label", "value"], properties: { label: { type: "STRING" }, value: { type: "STRING" } } } },
     pros: { type: "ARRAY", items: { type: "STRING" } },
     cons: { type: "ARRAY", items: { type: "STRING" } },
@@ -106,6 +110,7 @@ export function parseEnrichment(text: string, taxonomy: TaxonomyCategory[], rawT
     faq: arr(r["faq"]).map((s) => ({ q: clip((s as Record<string, unknown>)?.["q"], 160), a: clip((s as Record<string, unknown>)?.["a"], 400) })).filter((s) => s.q && s.a).slice(0, 4),
     facets: { species, category_slug: chosen.slug, sub_category_slug: sub, features, size },
     summary_he: clip(r["summary_he"], 300),
+    description_he: typeof r["description_he"] === "string" ? r["description_he"].replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim().slice(0, 900) : "",
   };
 }
 

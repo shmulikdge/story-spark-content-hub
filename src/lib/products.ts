@@ -19,7 +19,7 @@ function parseVariants(value: unknown): ColorVariant[] {
   });
 }
 
-function fromRow(row: Tables<"products"> & { is_active?: boolean; color_variants?: unknown; source?: string; source_label?: string | null; best_for?: string | null; pros?: string[] | null; cons?: string[] | null; summary_he?: string | null; seo_title?: string | null; seo_description?: string | null; ean_upc_sku?: string | null; pet_size?: string | null; use_cases?: string[] | null; not_for?: string | null; tags_manual?: boolean | null; specs_json?: unknown; faq_json?: unknown; pros_cons_json?: unknown; variants_json?: unknown; facets?: unknown; enriched_at?: string | null }): Product {
+function fromRow(row: Tables<"products"> & { is_active?: boolean; color_variants?: unknown; source?: string; source_label?: string | null; best_for?: string | null; pros?: string[] | null; cons?: string[] | null; summary_he?: string | null; seo_title?: string | null; seo_description?: string | null; ean_upc_sku?: string | null; pet_size?: string | null; use_cases?: string[] | null; not_for?: string | null; tags_manual?: boolean | null; specs_json?: unknown; faq_json?: unknown; pros_cons_json?: unknown; variants_json?: unknown; facets?: unknown; enriched_at?: string | null; gallery_images?: string[] | null; extra_details?: unknown; brand?: string | null; model?: string | null }): Product {
   const pc = (row.pros_cons_json ?? {}) as { pros?: string[]; cons?: string[] };
   const variants = parseVariants(row.color_variants);
   const inferred = inferAttributes(row.original_title, row.title, row.description);
@@ -62,6 +62,10 @@ function fromRow(row: Tables<"products"> & { is_active?: boolean; color_variants
     variants: Array.isArray(row.variants_json) && row.variants_json.length ? (row.variants_json as ProductVariant[]) : null,
     facets: row.facets && typeof row.facets === "object" && Object.keys(row.facets as object).length ? (row.facets as unknown as Facets) : null,
     enrichedAt: row.enriched_at ?? null,
+    galleryImages: (row.gallery_images ?? []).filter((u) => /^https:\/\//i.test(u)),
+    extraDetails: row.extra_details && typeof row.extra_details === "object" && Object.keys(row.extra_details as object).length ? (row.extra_details as Product["extraDetails"]) : null,
+    brand: row.brand ?? null,
+    model: row.model ?? null,
   };
 }
 

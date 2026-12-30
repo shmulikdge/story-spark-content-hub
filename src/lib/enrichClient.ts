@@ -36,6 +36,7 @@ export function applyEnrichment(d: ProductDraft, e: Enrichment, rawTitle?: strin
     pros: e.pros.length ? e.pros : d.pros ?? [],
     cons: e.cons.length ? e.cons : d.cons ?? [],
     summaryHe: d.summaryHe || e.summary_he,
+    description: d.description?.trim() ? d.description : e.description_he || d.description,
     enrichedAt: new Date().toISOString(),
   };
   out.facets = buildFacets({ ...out, facets: { features: e.facets.features, suggested_category: e.suggested_category } });

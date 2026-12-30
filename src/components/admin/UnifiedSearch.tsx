@@ -7,6 +7,7 @@ import { supabase as fn } from "@/integrations/supabase/client";
 import { useProducts } from "@/hooks/useProducts";
 import { fetchAllOffers, saveOffers } from "@/lib/offersApi";
 import { saveProduct } from "@/lib/products";
+import { refreshProductDetails } from "@/lib/refreshDetails";
 import { applyEnrichment, enrichProduct } from "@/lib/enrichClient";
 import { bulkSetActive } from "@/lib/catalogBulk";
 import { useAffiliateSources } from "@/hooks/useAffiliate";
@@ -94,6 +95,7 @@ export function UnifiedSearch() {
         const id = await saveProduct(draft);
         await saveOffers(id, [offer], trackers, false);
         if (asDraft) await bulkSetActive([id], false);
+        if (a.result.store === "aliexpress") void refreshProductDetails([id]).catch(() => undefined);
         fresh.push({ product: { ...draft, id } as never, offers: [offer] });
         created++;
       } catch { failed++; }

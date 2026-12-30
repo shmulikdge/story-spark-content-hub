@@ -50,6 +50,11 @@ export interface Product {
   variants?: ProductVariant[] | null;
   facets?: import("@/lib/facets").Facets | null;
   enrichedAt?: string | null;
+  /** תמונות נוספות מהחנות (נטענות מ-API, https בלבד). */
+  galleryImages?: string[];
+  extraDetails?: { orders?: number | null; videoUrl?: string | null; sourceCategory?: string | null; refreshedAt?: string } | null;
+  brand?: string | null;
+  model?: string | null;
 }
 
 /** וריאנט מאומת: חייב קישור שותפים (ומק"ט/מזהה) תואם. */

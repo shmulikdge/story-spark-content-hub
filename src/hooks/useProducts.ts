@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { refreshProductDetails } from "@/lib/refreshDetails";
 import { deleteProduct, fetchProducts, saveProduct } from "@/lib/products";
 import type { Product } from "@/types/product";
 
@@ -27,7 +28,17 @@ export function useProductMutations() {
     return queryClient.invalidateQueries({ queryKey: KEY });
   };
   return {
-    save: useMutation({ mutationFn: saveProduct, onSuccess }),
+    save: useMutation({
+      mutationFn: async (d: Parameters<typeof saveProduct>[0]) => {
+        const id = await saveProduct(d);
+        // מוצר AliExpress בלי גלריה: מושכים תמונות ופרטים ברקע (כשל לא חוסם את השמירה)
+        if (d.source === "aliexpress" && d.aliexpressProductId && !d.galleryImages?.length) {
+          void refreshProductDetails([id]).then(() => queryClient.invalidateQueries({ queryKey: KEY })).catch(() => undefined);
+        }
+        return id;
+      },
+      onSuccess,
+    }),
     remove: useMutation({ mutationFn: deleteProduct, onSuccess }),
   };
 }
