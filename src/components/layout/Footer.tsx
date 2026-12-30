@@ -2,6 +2,7 @@ import { useLang } from '@/i18n/LanguageContext';
 import { PETS } from '@/data/taxonomy';
 import { NavA } from '@/components/site/NavA';
 import { PetIcon } from '@/components/site/PetIcon';
+import { UI } from '@/data/legal';
 
 interface FooterProps {
   onNavigate: (page: string) => void;
@@ -13,7 +14,7 @@ export function Footer({ onNavigate }: FooterProps) {
   return (
     <footer className="bg-forest-950 text-cream-100 mt-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
           {/* Brand */}
           <div>
             <div className="flex items-center gap-2 mb-4">
@@ -58,6 +59,25 @@ export function Footer({ onNavigate }: FooterProps) {
             </ul>
           </div>
 
+          {/* Info & Support / Legal */}
+          <div className="grid grid-cols-2 gap-6 sm:col-span-2 lg:col-span-1 lg:grid-cols-1">
+            {[
+              { title: UI.he.footer.support, links: [['about', UI.he.footer.about], ['faq', UI.he.footer.faq], ['contact', UI.he.footer.contact]] },
+              { title: UI.he.footer.legal, links: [['disclosure', UI.he.footer.disclosure], ['privacy', UI.he.footer.privacy], ['terms', UI.he.footer.terms]] },
+            ].map((col) => (
+              <div key={col.title}>
+                <h4 className="font-display font-semibold mb-3">{col.title}</h4>
+                <ul className="space-y-2">
+                  {col.links.map(([id, label]) => (
+                    <li key={id}>
+                      <NavA page={id!} onGo={onNavigate} className="text-sm text-cream-300 hover:text-terra-400 transition-colors">{label}</NavA>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+
         </div>
 
         <div className="mt-10 pt-8 border-t border-forest-800 flex flex-col sm:flex-row items-center justify-between gap-4">
@@ -65,7 +85,8 @@ export function Footer({ onNavigate }: FooterProps) {
             © {new Date().getFullYear()} Our Pet Path. {t.footer.rights}
           </p>
           <p className="text-xs text-cream-400" data-testid="footer-disclosure">
-            גילוי נאות: חלק מהקישורים באתר הם קישורי שותפים. אם תרכשו דרכם ייתכן שנקבל עמלה, ללא עלות נוספת עבורכם.
+            {UI.he.footerLine}{' '}
+            <NavA page="disclosure" onGo={onNavigate} className="underline hover:text-terra-400">{UI.he.footer.disclosure}</NavA>
           </p>
         </div>
       </div>
