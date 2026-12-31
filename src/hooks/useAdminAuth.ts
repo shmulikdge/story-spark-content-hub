@@ -9,7 +9,7 @@ export interface AdminAuthState {
   refresh: () => Promise<void>;
 }
 
-/** Session + admin-role state, verified server-side through the has_role function. */
+/** Session + admin-role state, verified server-side through is_admin() (role + second factor). */
 export function useAdminAuth(): AdminAuthState {
   const [session, setSession] = useState<Session | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
@@ -22,10 +22,8 @@ export function useAdminAuth(): AdminAuthState {
       setLoading(false);
       return;
     }
-    const { data } = await supabase.rpc("has_role", {
-      _user_id: next.user.id,
-      _role: "admin",
-    });
+    // is_admin() בודקת גם את אימות הדו-שלבי (סשן מנהל) כשהאכיפה פעילה
+    const { data } = await supabase.rpc("is_admin");
     setIsAdmin(Boolean(data));
     setLoading(false);
   }, []);
