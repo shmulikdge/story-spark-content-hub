@@ -3,9 +3,9 @@ export type PageLang = "he" | "en";
 export const CONTACT_EMAIL = "contact@ourpetpath.com";
 export const LEGAL_UPDATED = "2026-12-30";
 
-export type LegalKey = "disclosure" | "privacy" | "terms" | "about" | "contact" | "faq";
+export type LegalKey = "disclosure" | "privacy" | "terms" | "about" | "contact" | "faq" | "accessibility";
 export const LEGAL_PATHS: Record<LegalKey, string> = {
-  disclosure: "/disclosure", privacy: "/privacy", terms: "/terms", about: "/about", contact: "/contact", faq: "/faq",
+  disclosure: "/disclosure", privacy: "/privacy", terms: "/terms", about: "/about", contact: "/contact", faq: "/faq", accessibility: "/accessibility",
 };
 
 export interface Section { h: string; p?: string[]; ul?: string[] }
@@ -25,7 +25,7 @@ export const UI = {
     contactEmail: "אימייל", name: "שם", email: "האימייל שלכם", message: "הודעה", send: "פתיחת הודעה במייל",
     formNote: "הטופס פותח את תוכנת המייל שלכם עם הודעה מוכנה. איננו שומרים את הפרטים באתר.",
     mailHint: "אפשר גם לכתוב לנו ישירות:", reply: "נשתדל לענות תוך כמה ימי עסקים.",
-    footer: { support: "מידע ותמיכה", legal: "משפטי", about: "אודות", contact: "צור קשר", faq: "שאלות נפוצות", disclosure: "גילוי נאות", privacy: "מדיניות פרטיות", terms: "תנאי שימוש" },
+    footer: { support: "מידע ותמיכה", legal: "משפטי", about: "אודות", contact: "צור קשר", faq: "שאלות נפוצות", disclosure: "גילוי נאות", privacy: "מדיניות פרטיות", terms: "תנאי שימוש", accessibility: "הצהרת נגישות", cookies: "הגדרות עוגיות" },
     footerLine: "גילוי נאות: חלק מהקישורים באתר הם קישורי שותפים. אם תרכשו דרכם ייתכן שנקבל עמלה, ללא עלות נוספת עבורכם.",
   },
   en: {
@@ -33,12 +33,12 @@ export const UI = {
     contactEmail: "Email", name: "Your name", email: "Your email", message: "Message", send: "Open email draft",
     formNote: "The form opens your email app with a ready message. We do not store these details on the site.",
     mailHint: "You can also write to us directly:", reply: "We aim to reply within a few business days.",
-    footer: { support: "Info & Support", legal: "Legal", about: "About", contact: "Contact", faq: "FAQ", disclosure: "Affiliate Disclosure", privacy: "Privacy Policy", terms: "Terms of Service" },
+    footer: { support: "Info & Support", legal: "Legal", about: "About", contact: "Contact", faq: "FAQ", disclosure: "Affiliate Disclosure", privacy: "Privacy Policy", terms: "Terms of Service", accessibility: "Accessibility Statement", cookies: "Cookie Settings" },
     footerLine: "Affiliate disclosure: some links are affiliate links. If you buy through them we may earn a commission at no extra cost to you.",
   },
 } as const;
 
-export const PAGES: Record<"disclosure" | "privacy" | "terms" | "about", Record<PageLang, PageContent>> = {
+export const PAGES: Record<"disclosure" | "privacy" | "terms" | "about" | "accessibility", Record<PageLang, PageContent>> = {
   disclosure: {
     he: {
       title: "גילוי נאות על קישורי שותפים",
@@ -72,7 +72,7 @@ export const PAGES: Record<"disclosure" | "privacy" | "terms" | "about", Record<
       intro: "אנחנו אוספים כמה שפחות מידע. אין באתר הרשמה או חשבון משתמש, ואי אפשר לקנות בו ישירות.",
       sections: [
         { h: "מה אנחנו לא עושים", ul: ["האתר אינו מעבד תשלומים ואינו שומר פרטי כרטיס אשראי.", "האתר אינו אוסף כתובות למשלוח ואינו מטפל במשלוחים.", "אין באתר חשבונות משתמשים, ואיננו מבקשים סיסמה או פרטים מזהים כדי לגלוש."] },
-        { h: "עוגיות ואנליטיקס בסיסי", p: ["אנחנו משתמשים ב-Google Tag Manager וב-Google Analytics כדי להבין באופן מצטבר אילו עמודים וקטגוריות שימושיים, ואילו קישורים נלחצים. המידע נאסף בדרך כלל באמצעות עוגיות ומזהים טכניים, ועשוי לכלול כתובת IP מקוצרת, סוג דפדפן ומכשיר, ועמוד מפנה.", "אפשר לחסום או למחוק עוגיות בהגדרות הדפדפן, והאתר ימשיך לעבוד."] },
+        { h: "עוגיות ואנליטיקס בסיסי", p: ["אנחנו משתמשים ב-Google Tag Manager וב-Google Analytics כדי להבין באופן מצטבר אילו עמודים וקטגוריות שימושיים, ואילו קישורים נלחצים. המידע נאסף בדרך כלל באמצעות עוגיות ומזהים טכניים, ועשוי לכלול כתובת IP מקוצרת, סוג דפדפן ומכשיר, ועמוד מפנה.", "האנליטיקס נטען רק אחרי שאישרתם \"אישור הכל\" בבאנר העוגיות. בחרתם \"הכרחיות בלבד\"? לא נטען שום אנליטיקס. אפשר לשנות בחירה בכל עת דרך \"הגדרות עוגיות\" בתחתית האתר, ואפשר גם לחסום או למחוק עוגיות בהגדרות הדפדפן.", "בנוסף אנחנו רושמים אצלנו, ללא מזהה אישי, שנלחץ קישור יוצא לחנות מסוימת, כדי לחשב הכנסות ולהבין אילו מוצרים מעניינים."] },
         { h: "העדפות שנשמרות בדפדפן שלכם", p: ["העדפות תצוגה, כמו שפה ומטבע, וכן פרטים טכניים קטנים כמו הצבעה בסקר, נשמרים בדפדפן שלכם (localStorage) ולא נשלחים אלינו. מחיקת נתוני האתר בדפדפן מסירה אותם."] },
         { h: "מעבר לחנויות חיצוניות", p: ["כשאתם לוחצים על \"קנה\" אתם עוברים לאתר של החנות (למשל eBay, AliExpress או Amazon). שם חלה מדיניות הפרטיות של אותה חנות, והיא אחראית לעוגיות, לתשלום ולמשלוח. קישורי שותפים כוללים מזהה שמאפשר לחנות לשייך את הרכישה אלינו."] },
         { h: "שיתוף מידע", p: ["איננו מוכרים מידע אישי. מידע אנליטי מצטבר מעובד על ידי ספקי השירות שציינו לעיל, בהתאם למדיניות שלהם."] },
@@ -85,7 +85,7 @@ export const PAGES: Record<"disclosure" | "privacy" | "terms" | "about", Record<
       intro: "We collect as little data as possible. There is no sign-up or user account on this site, and you cannot buy anything on it directly.",
       sections: [
         { h: "What we do not do", ul: ["ourpetpath.com does not process payments and does not store credit card details.", "It does not collect shipping addresses and does not handle shipping.", "There are no user accounts, and we do not ask for a password or identifying details to browse."] },
-        { h: "Cookies and basic analytics", p: ["We use Google Tag Manager and Google Analytics to understand, in aggregate, which pages and categories are useful and which links are clicked. This data is typically collected through cookies and technical identifiers, and may include a shortened IP address, browser and device type, and referring page.", "You can block or delete cookies in your browser settings and the site will keep working."] },
+        { h: "Cookies and basic analytics", p: ["We use Google Tag Manager and Google Analytics to understand, in aggregate, which pages and categories are useful and which links are clicked. This data is typically collected through cookies and technical identifiers, and may include a shortened IP address, browser and device type, and referring page.", "Analytics loads only after you choose \"Accept All\" in the cookie banner. If you choose \"Essential Only\", no analytics is loaded. You can change your choice at any time via \"Cookie Settings\" in the footer, and you can also block or delete cookies in your browser settings.", "We also keep our own record, without personal identifiers, that an outbound link to a given store was clicked, to calculate revenue and see which products are of interest."] },
         { h: "Preferences stored in your browser", p: ["Display preferences such as language and currency, and small technical items such as a poll vote, are stored in your browser (localStorage) and are not sent to us. Clearing the site's data in your browser removes them."] },
         { h: "Redirection to third-party stores", p: ["When you click \"Buy\" you leave this site for the store's own website (for example eBay, AliExpress or Amazon). That store's privacy policy applies there, and it is responsible for its cookies, payment and shipping. Affiliate links carry an identifier that lets the store credit the purchase to us."] },
         { h: "Sharing", p: ["We do not sell personal data. Aggregated analytics data is processed by the service providers named above under their own policies."] },
@@ -144,6 +144,34 @@ export const PAGES: Record<"disclosure" | "privacy" | "terms" | "about", Record<
         { h: "How the site earns money", p: ["The site participates in affiliate programs. If you buy through our links we may earn a small commission at no extra cost to you. Full details are on the Affiliate Disclosure page."] },
         { h: "What we are not", p: ["We are not a store. You complete the purchase on the store's own website. Nor are we a substitute for a veterinarian."] },
         { h: "We would love to hear from you", p: [`Product suggestions, corrections or questions: ${CONTACT_EMAIL}`] },
+      ],
+    },
+  },
+  accessibility: {
+    he: {
+      title: "הצהרת נגישות",
+      description: "המחויבות שלנו לנגישות האתר, מה כבר נעשה, מגבלות ידועות ואיך לפנות אלינו.",
+      intro: "אנחנו רוצים שכל אחד ואחת יוכלו להשתמש ב-Our Pet Path, כולל אנשים עם מוגבלות.",
+      sections: [
+        { h: "המחויבות שלנו", p: ["אנחנו שואפים להתאים את האתר להנחיות הנגישות WCAG 2.1 ברמה AA ולתקן הישראלי ת\"י 5568. הנגישות היא תהליך מתמשך ואנחנו משפרים אותה כל הזמן."] },
+        { h: "פטור מהתאמות", p: ["ייתכן שהאתר פטור מחובת התאמות נגישות מסוימות לפי תקנות הנגישות בישראל, בהתאם למאפייני הפעילות והיקפה. גם במקרה כזה אנחנו עושים מאמץ לספק חוויה נגישה, ולא נסתמך על הפטור כדי להימנע מתיקון בעיה שדווחה לנו."] },
+        { h: "מה כבר קיים", ul: ["מבנה כותרות ברור וניווט במקלדת.", "טקסט חלופי (alt) לתמונות מוצרים ותמונות תוכן.", "תוויות נגישות (aria-label) לכפתורים וללחצנים שמציגים אייקון בלבד.", "תמיכה בכיוון כתיבה מימין לשמאל ובעברית, וגם באנגלית בדפי המידע.", "גודל טקסט שמתאים להגדלה בדפדפן, ופריסה שמתאימה למכשירים ניידים."] },
+        { h: "מגבלות ידועות", p: ["ייתכן שחלק מהתוכן, כמו תמונות ותיאורי מוצרים שמגיעים מחנויות חיצוניות, אינו נגיש במלואו. אנחנו לא שולטים באתרי החנויות שאליהם עוברים לרכישה. ייתכן גם שחלק מהדפים עוד לא נבדקו באופן מלא עם קוראי מסך."] },
+        { h: "פנייה בנושא נגישות", p: [`נתקלתם בבעיה, או צריכים את המידע בדרך אחרת? כתבו לנו: ${CONTACT_EMAIL}. נשמח אם תציינו את כתובת הדף ואת הבעיה, ונשתדל לענות תוך כמה ימי עסקים.`] },
+        { h: "עדכון אחרון", p: [`הצהרה זו עודכנה לאחרונה ב-${LEGAL_UPDATED}.`] },
+      ],
+    },
+    en: {
+      title: "Accessibility Statement",
+      description: "Our commitment to website accessibility, what we have done, known limitations and how to contact us.",
+      intro: "We want everyone, including people with disabilities, to be able to use Our Pet Path.",
+      sections: [
+        { h: "Our commitment", p: ["We aim to align the site with the WCAG 2.1 Level AA guidelines and the Israeli Standard 5568. Accessibility is an ongoing effort and we keep improving it."] },
+        { h: "Exemption note", p: ["The site may be exempt from certain accessibility adjustment duties under Israeli accessibility regulations, depending on the nature and scale of the activity. Even so, we work to provide an accessible experience and will not rely on an exemption to avoid fixing a problem reported to us."] },
+        { h: "What is already in place", ul: ["A clear heading structure and keyboard navigation.", "Alternative text (alt) for product and content images.", "Accessible labels (aria-label) for icon-only buttons and controls.", "Right-to-left layout and Hebrew, plus English on the information pages.", "Text that scales with browser zoom and a layout that fits mobile devices."] },
+        { h: "Known limitations", p: ["Some content, such as images and product descriptions that come from third-party stores, may not be fully accessible. We do not control the store websites you are sent to when buying. Some pages may also not yet have been fully tested with screen readers."] },
+        { h: "Contact us about accessibility", p: [`Found a problem, or need the information in another way? Write to us at ${CONTACT_EMAIL}. Please include the page address and the problem, and we will try to reply within a few business days.`] },
+        { h: "Last updated", p: [`This statement was last updated on ${LEGAL_UPDATED}.`] },
       ],
     },
   },

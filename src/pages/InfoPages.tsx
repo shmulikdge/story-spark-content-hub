@@ -4,7 +4,7 @@ import { ChevronDown, Mail } from "lucide-react";
 import { CONTACT, CONTACT_EMAIL, FAQ, LEGAL_UPDATED, PAGES, UI, type LegalKey, type PageLang } from "@/data/legal";
 
 type PageKey = LegalKey;
-const PATH = { disclosure: "/disclosure", privacy: "/privacy", terms: "/terms", about: "/about", contact: "/contact", faq: "/faq" } as const;
+const PATH = { disclosure: "/disclosure", privacy: "/privacy", terms: "/terms", about: "/about", contact: "/contact", faq: "/faq", accessibility: "/accessibility" } as const;
 
 function Shell({ k, lang, title, intro, children, showDate }: { k: PageKey; lang: PageLang; title: string; intro: string; children: React.ReactNode; showDate?: boolean }) {
   const ui = UI[lang];
@@ -30,7 +30,7 @@ function Shell({ k, lang, title, intro, children, showDate }: { k: PageKey; lang
   );
 }
 
-export function LegalPage({ k, lang }: { k: "disclosure" | "privacy" | "terms" | "about"; lang: PageLang }) {
+export function LegalPage({ k, lang }: { k: "disclosure" | "privacy" | "terms" | "about" | "accessibility"; lang: PageLang }) {
   const c = PAGES[k][lang];
   return (
     <Shell k={k} lang={lang} title={c.title} intro={c.intro} showDate={k !== "about"}>

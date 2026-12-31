@@ -6,7 +6,7 @@ import { articles } from "@/data/articles";
 import { CATEGORIES, PETS } from "@/data/taxonomy";
 
 // /community הוא noindex (תוכן דמו), ולכן לא נכלל. רק כתובות קנוניות שניתנות לאינדוקס.
-const PAGES = ["/", "/shop", "/articles", "/academy", "/services", "/quiz", "/about", "/faq", "/contact", "/disclosure", "/privacy", "/terms"];
+const PAGES = ["/", "/shop", "/articles", "/academy", "/services", "/quiz", "/about", "/faq", "/contact", "/disclosure", "/privacy", "/terms", "/accessibility"];
 
 export const Route = createFileRoute("/sitemap.xml")({
   server: {

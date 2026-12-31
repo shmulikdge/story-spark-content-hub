@@ -3,6 +3,7 @@ import { PETS } from '@/data/taxonomy';
 import { NavA } from '@/components/site/NavA';
 import { PetIcon } from '@/components/site/PetIcon';
 import { UI } from '@/data/legal';
+import { openConsentSettings } from '@/lib/consent';
 
 interface FooterProps {
   onNavigate: (page: string) => void;
@@ -63,7 +64,7 @@ export function Footer({ onNavigate }: FooterProps) {
           <div className="grid grid-cols-2 gap-6 sm:col-span-2 lg:col-span-1 lg:grid-cols-1">
             {[
               { title: UI.he.footer.support, links: [['about', UI.he.footer.about], ['faq', UI.he.footer.faq], ['contact', UI.he.footer.contact]] },
-              { title: UI.he.footer.legal, links: [['disclosure', UI.he.footer.disclosure], ['privacy', UI.he.footer.privacy], ['terms', UI.he.footer.terms]] },
+              { title: UI.he.footer.legal, links: [['disclosure', UI.he.footer.disclosure], ['privacy', UI.he.footer.privacy], ['terms', UI.he.footer.terms], ['accessibility', UI.he.footer.accessibility]] },
             ].map((col) => (
               <div key={col.title}>
                 <h4 className="font-display font-semibold mb-3">{col.title}</h4>
@@ -73,6 +74,11 @@ export function Footer({ onNavigate }: FooterProps) {
                       <NavA page={id!} onGo={onNavigate} className="text-sm text-cream-300 hover:text-terra-400 transition-colors">{label}</NavA>
                     </li>
                   ))}
+                  {col.title === UI.he.footer.legal && (
+                    <li>
+                      <button type="button" onClick={openConsentSettings} className="text-sm text-cream-300 hover:text-terra-400 transition-colors underline-offset-2 hover:underline">{UI.he.footer.cookies}</button>
+                    </li>
+                  )}
                 </ul>
               </div>
             ))}

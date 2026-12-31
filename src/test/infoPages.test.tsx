@@ -49,3 +49,40 @@ describe("footer", () => {
     expect(html).toContain("ללא עלות נוספת");
   });
 });
+
+import { CONSENT_KEY, readConsent, saveConsent } from "@/lib/consent";
+import { analyticsHead } from "@/lib/analytics";
+
+describe("accessibility page and consent", () => {
+  it("accessibility statement is bilingual and has the exemption note and contact", () => {
+    for (const l of ["he", "en"] as const) {
+      const c = PAGES.accessibility[l];
+      expect(c.sections.length).toBeGreaterThan(3);
+      expect(JSON.stringify(c)).toContain(CONTACT_EMAIL);
+    }
+    expect(JSON.stringify(PAGES.accessibility.en)).toMatch(/exempt/);
+    expect(hrefFor("accessibility")).toBe("/accessibility");
+  });
+  it("reads only valid stored choices", () => {
+    const store = (v: string | null) => ({ getItem: () => v });
+    expect(readConsent(store(JSON.stringify({ choice: "all" })))).toBe("all");
+    expect(readConsent(store(JSON.stringify({ choice: "essential" })))).toBe("essential");
+    expect(readConsent(store(JSON.stringify({ choice: "x" })))).toBeNull();
+    expect(readConsent(store("garbage"))).toBeNull();
+    expect(readConsent(store(null))).toBeNull();
+    expect(CONSENT_KEY).toBe("opp_consent");
+  });
+  it("head script gates GTM behind consent (no unconditional gtm.js load)", () => {
+    const s = analyticsHead().scripts.map((x) => ("children" in x ? x.children : "")).join("\n");
+    expect(s).toContain("oppLoadAnalytics");
+    expect(s).toContain("choice==='all'");
+    // gtm.js מופיע רק בתוך הפונקציה שמופעלת בהסכמה
+    expect(s.indexOf("gtm.js")).toBeGreaterThan(s.indexOf("oppLoadAnalytics=function"));
+  });
+  it("footer exposes cookie settings and accessibility", () => {
+    const html = renderToString(<Footer onNavigate={() => {}} />);
+    expect(html).toContain("הגדרות עוגיות");
+    expect(html).toContain('href="/accessibility"');
+  });
+  void saveConsent;
+});

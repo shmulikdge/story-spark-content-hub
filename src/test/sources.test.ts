@@ -87,7 +87,11 @@ describe("domain, canonical, analytics", () => {
     g.window = { location: { pathname: "/shop" } };
     expect(() => trackAffiliateClick({ productId: "1" })).not.toThrow();
     const calls: unknown[][] = [];
-    g.window = { location: { pathname: "/product/1" }, gtag: (...a: unknown[]) => { calls.push(a); } };
+    const consent = (choice: string) => ({ getItem: (k: string) => (k === "opp_consent" ? JSON.stringify({ choice }) : null) });
+    g.window = { location: { pathname: "/product/1" }, localStorage: consent("essential"), gtag: (...a: unknown[]) => { calls.push(a); } };
+    trackAffiliateClick({ productId: "1", source: "shein" });
+    expect(calls).toHaveLength(0); // ללא הסכמה לאנליטיקס לא נשלח אירוע
+    g.window = { location: { pathname: "/product/1" }, localStorage: consent("all"), gtag: (...a: unknown[]) => { calls.push(a); } };
     trackAffiliateClick({ productId: "1", productName: "n", source: "shein", offerType: "best_price" });
     expect(calls[0]?.[0]).toBe("event");
     expect(calls[0]?.[1]).toBe("affiliate_click");
@@ -98,7 +102,7 @@ describe("domain, canonical, analytics", () => {
     const g = globalThis as unknown as { window: unknown };
     for (const path of ["/admin", "/ADMIN/products", "/Admin"]) {
       const calls: unknown[][] = [];
-      g.window = { location: { pathname: path }, gtag: (...a: unknown[]) => { calls.push(a); } };
+      g.window = { location: { pathname: path }, localStorage: { getItem: () => JSON.stringify({ choice: "all" }) }, gtag: (...a: unknown[]) => { calls.push(a); } };
       trackAffiliateClick({ productId: "1", source: "shein" });
       expect(calls).toHaveLength(0);
     }

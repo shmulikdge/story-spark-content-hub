@@ -23,7 +23,7 @@ export function useSiteNav() {
       community: "/community",
       quiz: "/quiz",
       admin: "/admin",
-      about: "/about", faq: "/faq", contact: "/contact", disclosure: "/disclosure", privacy: "/privacy", terms: "/terms",
+      about: "/about", faq: "/faq", contact: "/contact", disclosure: "/disclosure", privacy: "/privacy", terms: "/terms", accessibility: "/accessibility",
     };
     void navigate({ to: map[page] ?? "/" });
   };
@@ -34,7 +34,7 @@ export function useSiteNav() {
 const PAGE_PATHS: Record<string, string> = {
   home: "/", articles: "/articles", academy: "/academy", services: "/services",
   community: "/community", quiz: "/quiz", shop: "/shop",
-  about: "/about", faq: "/faq", contact: "/contact", disclosure: "/disclosure", privacy: "/privacy", terms: "/terms",
+  about: "/about", faq: "/faq", contact: "/contact", disclosure: "/disclosure", privacy: "/privacy", terms: "/terms", accessibility: "/accessibility",
 };
 
 /** כתובת אמיתית (href) לכל מפתח ניווט, כדי שהקישורים יהיו ניתנים לזחילה. */

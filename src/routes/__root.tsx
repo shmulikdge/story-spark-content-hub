@@ -1,5 +1,5 @@
 import { absUrl } from "@/lib/site";
-import { GTM_ID, analyticsHead } from "@/lib/analytics";
+import { analyticsHead } from "@/lib/analytics";
 import type { ErrorComponentProps } from "@tanstack/react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
@@ -19,6 +19,7 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { useSiteNav } from "@/lib/site-nav";
 import { Toaster } from "@/components/ui/sonner";
+import { CookieConsent } from "@/components/site/CookieConsent";
 
 function NotFoundComponent() {
   return (
@@ -130,11 +131,6 @@ function RootShell({ children }: { children: ReactNode }) {
         <HeadContent />
       </head>
       <body>
-        {GTM_ID && (
-          <noscript>
-            <iframe src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`} height="0" width="0" style={{ display: "none", visibility: "hidden" }} title="gtm" />
-          </noscript>
-        )}
         {children}
         <Scripts />
       </body>
@@ -164,6 +160,7 @@ function SiteChrome() {
         <Outlet />
       </main>
       <Footer onNavigate={onNavigate} />
+      <CookieConsent />
     </div>
   );
 }
