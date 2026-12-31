@@ -14,16 +14,19 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as AccessibilityRouteImport } from './routes/accessibility'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as BundlesRouteImport } from './routes/bundles'
 import { Route as CommunityRouteImport } from './routes/community'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as DisclosureRouteImport } from './routes/disclosure'
 import { Route as FaqRouteImport } from './routes/faq'
+import { Route as PinterestFeedDotxmlRouteImport } from './routes/pinterest-feed[.]xml'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as QuizRouteImport } from './routes/quiz'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as ServicesRouteImport } from './routes/services'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TermsRouteImport } from './routes/terms'
+import { Route as ToolsRouteImport } from './routes/tools'
 import { Route as AcademyIndexRouteImport } from './routes/academy.index'
 import { Route as AcademySlugRouteImport } from './routes/academy.$slug'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
@@ -31,12 +34,14 @@ import { Route as AdminAcademyRouteImport } from './routes/admin.academy'
 import { Route as AdminArticlesRouteImport } from './routes/admin.articles'
 import { Route as AdminProductsRouteImport } from './routes/admin.products'
 import { Route as AdminQuizzesRouteImport } from './routes/admin.quizzes'
+import { Route as AdminReportsRouteImport } from './routes/admin.reports'
 import { Route as AdminRevenueRouteImport } from './routes/admin.revenue'
 import { Route as AdminServicesRouteImport } from './routes/admin.services'
 import { Route as AdminStoresRouteImport } from './routes/admin.stores'
 import { Route as AdminToolsRouteImport } from './routes/admin.tools'
 import { Route as ArticlesIndexRouteImport } from './routes/articles.index'
 import { Route as ArticlesArticleIdRouteImport } from './routes/articles.$articleId'
+import { Route as BestSlugRouteImport } from './routes/best.$slug'
 import { Route as ProductProductIdRouteImport } from './routes/product.$productId'
 import { Route as ShopIndexRouteImport } from './routes/shop.index'
 import { Route as ShopCategoryRouteImport } from './routes/shop.$category'
@@ -66,6 +71,11 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BundlesRoute = BundlesRouteImport.update({
+  id: '/bundles',
+  path: '/bundles',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CommunityRoute = CommunityRouteImport.update({
   id: '/community',
   path: '/community',
@@ -84,6 +94,11 @@ const DisclosureRoute = DisclosureRouteImport.update({
 const FaqRoute = FaqRouteImport.update({
   id: '/faq',
   path: '/faq',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PinterestFeedDotxmlRoute = PinterestFeedDotxmlRouteImport.update({
+  id: '/pinterest-feed.xml',
+  path: '/pinterest-feed.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyRoute = PrivacyRouteImport.update({
@@ -114,6 +129,11 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
   path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ToolsRoute = ToolsRouteImport.update({
+  id: '/tools',
+  path: '/tools',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AcademyIndexRoute = AcademyIndexRouteImport.update({
@@ -151,6 +171,11 @@ const AdminQuizzesRoute = AdminQuizzesRouteImport.update({
   path: '/quizzes',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminReportsRoute = AdminReportsRouteImport.update({
+  id: '/reports',
+  path: '/reports',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminRevenueRoute = AdminRevenueRouteImport.update({
   id: '/revenue',
   path: '/revenue',
@@ -181,6 +206,11 @@ const ArticlesArticleIdRoute = ArticlesArticleIdRouteImport.update({
   path: '/articles/$articleId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BestSlugRoute = BestSlugRouteImport.update({
+  id: '/best/$slug',
+  path: '/best/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProductProductIdRoute = ProductProductIdRouteImport.update({
   id: '/product/$productId',
   path: '/product/$productId',
@@ -203,26 +233,31 @@ export interface FileRoutesByFullPath {
   '/accessibility': typeof AccessibilityRoute
   '/admin': typeof AdminRouteWithChildren
   '/auth': typeof AuthRoute
+  '/bundles': typeof BundlesRoute
   '/community': typeof CommunityRoute
   '/contact': typeof ContactRoute
   '/disclosure': typeof DisclosureRoute
   '/faq': typeof FaqRoute
+  '/pinterest-feed.xml': typeof PinterestFeedDotxmlRoute
   '/privacy': typeof PrivacyRoute
   '/quiz': typeof QuizRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/services': typeof ServicesRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
+  '/tools': typeof ToolsRoute
   '/academy/$slug': typeof AcademySlugRoute
   '/admin/academy': typeof AdminAcademyRoute
   '/admin/articles': typeof AdminArticlesRoute
   '/admin/products': typeof AdminProductsRoute
   '/admin/quizzes': typeof AdminQuizzesRoute
+  '/admin/reports': typeof AdminReportsRoute
   '/admin/revenue': typeof AdminRevenueRoute
   '/admin/services': typeof AdminServicesRoute
   '/admin/stores': typeof AdminStoresRoute
   '/admin/tools': typeof AdminToolsRoute
   '/articles/$articleId': typeof ArticlesArticleIdRoute
+  '/best/$slug': typeof BestSlugRoute
   '/product/$productId': typeof ProductProductIdRoute
   '/shop/$category': typeof ShopCategoryRoute
   '/academy/': typeof AcademyIndexRoute
@@ -235,26 +270,31 @@ export interface FileRoutesByTo {
   '/about': typeof AboutRoute
   '/accessibility': typeof AccessibilityRoute
   '/auth': typeof AuthRoute
+  '/bundles': typeof BundlesRoute
   '/community': typeof CommunityRoute
   '/contact': typeof ContactRoute
   '/disclosure': typeof DisclosureRoute
   '/faq': typeof FaqRoute
+  '/pinterest-feed.xml': typeof PinterestFeedDotxmlRoute
   '/privacy': typeof PrivacyRoute
   '/quiz': typeof QuizRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/services': typeof ServicesRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
+  '/tools': typeof ToolsRoute
   '/academy/$slug': typeof AcademySlugRoute
   '/admin/academy': typeof AdminAcademyRoute
   '/admin/articles': typeof AdminArticlesRoute
   '/admin/products': typeof AdminProductsRoute
   '/admin/quizzes': typeof AdminQuizzesRoute
+  '/admin/reports': typeof AdminReportsRoute
   '/admin/revenue': typeof AdminRevenueRoute
   '/admin/services': typeof AdminServicesRoute
   '/admin/stores': typeof AdminStoresRoute
   '/admin/tools': typeof AdminToolsRoute
   '/articles/$articleId': typeof ArticlesArticleIdRoute
+  '/best/$slug': typeof BestSlugRoute
   '/product/$productId': typeof ProductProductIdRoute
   '/shop/$category': typeof ShopCategoryRoute
   '/academy': typeof AcademyIndexRoute
@@ -269,26 +309,31 @@ export interface FileRoutesById {
   '/accessibility': typeof AccessibilityRoute
   '/admin': typeof AdminRouteWithChildren
   '/auth': typeof AuthRoute
+  '/bundles': typeof BundlesRoute
   '/community': typeof CommunityRoute
   '/contact': typeof ContactRoute
   '/disclosure': typeof DisclosureRoute
   '/faq': typeof FaqRoute
+  '/pinterest-feed.xml': typeof PinterestFeedDotxmlRoute
   '/privacy': typeof PrivacyRoute
   '/quiz': typeof QuizRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/services': typeof ServicesRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
+  '/tools': typeof ToolsRoute
   '/academy/$slug': typeof AcademySlugRoute
   '/admin/academy': typeof AdminAcademyRoute
   '/admin/articles': typeof AdminArticlesRoute
   '/admin/products': typeof AdminProductsRoute
   '/admin/quizzes': typeof AdminQuizzesRoute
+  '/admin/reports': typeof AdminReportsRoute
   '/admin/revenue': typeof AdminRevenueRoute
   '/admin/services': typeof AdminServicesRoute
   '/admin/stores': typeof AdminStoresRoute
   '/admin/tools': typeof AdminToolsRoute
   '/articles/$articleId': typeof ArticlesArticleIdRoute
+  '/best/$slug': typeof BestSlugRoute
   '/product/$productId': typeof ProductProductIdRoute
   '/shop/$category': typeof ShopCategoryRoute
   '/academy/': typeof AcademyIndexRoute
@@ -304,26 +349,31 @@ export interface FileRouteTypes {
     | '/accessibility'
     | '/admin'
     | '/auth'
+    | '/bundles'
     | '/community'
     | '/contact'
     | '/disclosure'
     | '/faq'
+    | '/pinterest-feed.xml'
     | '/privacy'
     | '/quiz'
     | '/robots.txt'
     | '/services'
     | '/sitemap.xml'
     | '/terms'
+    | '/tools'
     | '/academy/$slug'
     | '/admin/academy'
     | '/admin/articles'
     | '/admin/products'
     | '/admin/quizzes'
+    | '/admin/reports'
     | '/admin/revenue'
     | '/admin/services'
     | '/admin/stores'
     | '/admin/tools'
     | '/articles/$articleId'
+    | '/best/$slug'
     | '/product/$productId'
     | '/shop/$category'
     | '/academy/'
@@ -336,26 +386,31 @@ export interface FileRouteTypes {
     | '/about'
     | '/accessibility'
     | '/auth'
+    | '/bundles'
     | '/community'
     | '/contact'
     | '/disclosure'
     | '/faq'
+    | '/pinterest-feed.xml'
     | '/privacy'
     | '/quiz'
     | '/robots.txt'
     | '/services'
     | '/sitemap.xml'
     | '/terms'
+    | '/tools'
     | '/academy/$slug'
     | '/admin/academy'
     | '/admin/articles'
     | '/admin/products'
     | '/admin/quizzes'
+    | '/admin/reports'
     | '/admin/revenue'
     | '/admin/services'
     | '/admin/stores'
     | '/admin/tools'
     | '/articles/$articleId'
+    | '/best/$slug'
     | '/product/$productId'
     | '/shop/$category'
     | '/academy'
@@ -369,26 +424,31 @@ export interface FileRouteTypes {
     | '/accessibility'
     | '/admin'
     | '/auth'
+    | '/bundles'
     | '/community'
     | '/contact'
     | '/disclosure'
     | '/faq'
+    | '/pinterest-feed.xml'
     | '/privacy'
     | '/quiz'
     | '/robots.txt'
     | '/services'
     | '/sitemap.xml'
     | '/terms'
+    | '/tools'
     | '/academy/$slug'
     | '/admin/academy'
     | '/admin/articles'
     | '/admin/products'
     | '/admin/quizzes'
+    | '/admin/reports'
     | '/admin/revenue'
     | '/admin/services'
     | '/admin/stores'
     | '/admin/tools'
     | '/articles/$articleId'
+    | '/best/$slug'
     | '/product/$productId'
     | '/shop/$category'
     | '/academy/'
@@ -403,18 +463,22 @@ export interface RootRouteChildren {
   AccessibilityRoute: typeof AccessibilityRoute
   AdminRoute: typeof AdminRouteWithChildren
   AuthRoute: typeof AuthRoute
+  BundlesRoute: typeof BundlesRoute
   CommunityRoute: typeof CommunityRoute
   ContactRoute: typeof ContactRoute
   DisclosureRoute: typeof DisclosureRoute
   FaqRoute: typeof FaqRoute
+  PinterestFeedDotxmlRoute: typeof PinterestFeedDotxmlRoute
   PrivacyRoute: typeof PrivacyRoute
   QuizRoute: typeof QuizRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   ServicesRoute: typeof ServicesRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermsRoute: typeof TermsRoute
+  ToolsRoute: typeof ToolsRoute
   AcademySlugRoute: typeof AcademySlugRoute
   ArticlesArticleIdRoute: typeof ArticlesArticleIdRoute
+  BestSlugRoute: typeof BestSlugRoute
   ProductProductIdRoute: typeof ProductProductIdRoute
   ShopCategoryRoute: typeof ShopCategoryRoute
   AcademyIndexRoute: typeof AcademyIndexRoute
@@ -459,6 +523,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/bundles': {
+      id: '/bundles'
+      path: '/bundles'
+      fullPath: '/bundles'
+      preLoaderRoute: typeof BundlesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/community': {
       id: '/community'
       path: '/community'
@@ -485,6 +556,13 @@ declare module '@tanstack/react-router' {
       path: '/faq'
       fullPath: '/faq'
       preLoaderRoute: typeof FaqRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pinterest-feed.xml': {
+      id: '/pinterest-feed.xml'
+      path: '/pinterest-feed.xml'
+      fullPath: '/pinterest-feed.xml'
+      preLoaderRoute: typeof PinterestFeedDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy': {
@@ -527,6 +605,13 @@ declare module '@tanstack/react-router' {
       path: '/terms'
       fullPath: '/terms'
       preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tools': {
+      id: '/tools'
+      path: '/tools'
+      fullPath: '/tools'
+      preLoaderRoute: typeof ToolsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/academy/': {
@@ -578,6 +663,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminQuizzesRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/reports': {
+      id: '/admin/reports'
+      path: '/reports'
+      fullPath: '/admin/reports'
+      preLoaderRoute: typeof AdminReportsRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/revenue': {
       id: '/admin/revenue'
       path: '/revenue'
@@ -620,6 +712,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ArticlesArticleIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/best/$slug': {
+      id: '/best/$slug'
+      path: '/best/$slug'
+      fullPath: '/best/$slug'
+      preLoaderRoute: typeof BestSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/product/$productId': {
       id: '/product/$productId'
       path: '/product/$productId'
@@ -649,6 +748,7 @@ interface AdminRouteChildren {
   AdminArticlesRoute: typeof AdminArticlesRoute
   AdminProductsRoute: typeof AdminProductsRoute
   AdminQuizzesRoute: typeof AdminQuizzesRoute
+  AdminReportsRoute: typeof AdminReportsRoute
   AdminRevenueRoute: typeof AdminRevenueRoute
   AdminServicesRoute: typeof AdminServicesRoute
   AdminStoresRoute: typeof AdminStoresRoute
@@ -661,6 +761,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminArticlesRoute: AdminArticlesRoute,
   AdminProductsRoute: AdminProductsRoute,
   AdminQuizzesRoute: AdminQuizzesRoute,
+  AdminReportsRoute: AdminReportsRoute,
   AdminRevenueRoute: AdminRevenueRoute,
   AdminServicesRoute: AdminServicesRoute,
   AdminStoresRoute: AdminStoresRoute,
@@ -676,18 +777,22 @@ const rootRouteChildren: RootRouteChildren = {
   AccessibilityRoute: AccessibilityRoute,
   AdminRoute: AdminRouteWithChildren,
   AuthRoute: AuthRoute,
+  BundlesRoute: BundlesRoute,
   CommunityRoute: CommunityRoute,
   ContactRoute: ContactRoute,
   DisclosureRoute: DisclosureRoute,
   FaqRoute: FaqRoute,
+  PinterestFeedDotxmlRoute: PinterestFeedDotxmlRoute,
   PrivacyRoute: PrivacyRoute,
   QuizRoute: QuizRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   ServicesRoute: ServicesRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermsRoute: TermsRoute,
+  ToolsRoute: ToolsRoute,
   AcademySlugRoute: AcademySlugRoute,
   ArticlesArticleIdRoute: ArticlesArticleIdRoute,
+  BestSlugRoute: BestSlugRoute,
   ProductProductIdRoute: ProductProductIdRoute,
   ShopCategoryRoute: ShopCategoryRoute,
   AcademyIndexRoute: AcademyIndexRoute,

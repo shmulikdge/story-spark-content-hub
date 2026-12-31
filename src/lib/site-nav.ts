@@ -11,6 +11,10 @@ export function useSiteNav() {
       void navigate({ to: "/shop", search: pet ? { pet } : {} });
       return;
     }
+    if (page.startsWith("best:")) {
+      void navigate({ to: "/best/$slug", params: { slug: page.slice(5) } });
+      return;
+    }
     if (page.startsWith("article:")) {
       void navigate({ to: "/articles/$articleId", params: { articleId: page.slice(8) } });
       return;
@@ -23,7 +27,7 @@ export function useSiteNav() {
       community: "/community",
       quiz: "/quiz",
       admin: "/admin",
-      about: "/about", faq: "/faq", contact: "/contact", disclosure: "/disclosure", privacy: "/privacy", terms: "/terms", accessibility: "/accessibility",
+      tools: "/tools", bundles: "/bundles", about: "/about", faq: "/faq", contact: "/contact", disclosure: "/disclosure", privacy: "/privacy", terms: "/terms", accessibility: "/accessibility",
     };
     void navigate({ to: map[page] ?? "/" });
   };
@@ -34,7 +38,7 @@ export function useSiteNav() {
 const PAGE_PATHS: Record<string, string> = {
   home: "/", articles: "/articles", academy: "/academy", services: "/services",
   community: "/community", quiz: "/quiz", shop: "/shop",
-  about: "/about", faq: "/faq", contact: "/contact", disclosure: "/disclosure", privacy: "/privacy", terms: "/terms", accessibility: "/accessibility",
+  tools: "/tools", bundles: "/bundles", about: "/about", faq: "/faq", contact: "/contact", disclosure: "/disclosure", privacy: "/privacy", terms: "/terms", accessibility: "/accessibility",
 };
 
 /** כתובת אמיתית (href) לכל מפתח ניווט, כדי שהקישורים יהיו ניתנים לזחילה. */
@@ -43,6 +47,7 @@ export function hrefFor(page: string): string {
     const pet = PETS.find((p) => p.id === page.slice(5))?.id;
     return pet ? `/shop?pet=${pet}` : "/shop";
   }
+  if (page.startsWith("best:")) return `/best/${encodeURIComponent(page.slice(5))}`;
   if (page.startsWith("article:")) return `/articles/${encodeURIComponent(page.slice(8))}`;
   return PAGE_PATHS[page] ?? "/";
 }

@@ -1,3 +1,4 @@
+import { BEST_OF } from '@/data/bestOf';
 import { useLang } from '@/i18n/LanguageContext';
 import { PETS } from '@/data/taxonomy';
 import { NavA } from '@/components/site/NavA';
@@ -63,6 +64,7 @@ export function Footer({ onNavigate }: FooterProps) {
           {/* Info & Support / Legal */}
           <div className="grid grid-cols-2 gap-6 sm:col-span-2 lg:col-span-1 lg:grid-cols-1">
             {[
+              { title: 'כלים ומדריכי קנייה', links: [['tools', 'מחשבוני חיות מחמד'], ['bundles', 'ערכות מוכנות'], ...BEST_OF.map((b) => [`best:${b.slug}`, b.he.title] as [string, string])] },
               { title: UI.he.footer.support, links: [['about', UI.he.footer.about], ['faq', UI.he.footer.faq], ['contact', UI.he.footer.contact]] },
               { title: UI.he.footer.legal, links: [['disclosure', UI.he.footer.disclosure], ['privacy', UI.he.footer.privacy], ['terms', UI.he.footer.terms], ['accessibility', UI.he.footer.accessibility]] },
             ].map((col) => (

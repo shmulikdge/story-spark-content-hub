@@ -143,6 +143,7 @@ export function aggregateOfferLd(offers: Offer[], now = Date.now()): Record<stri
     availability: "https://schema.org/InStock",
     offers: shown.map((o) => ({
       "@type": "Offer",
+      ...(/^https:\/\//i.test(o.affiliateUrl) ? { url: o.affiliateUrl } : {}),
       price: o.price,
       priceCurrency: o.currency || "ILS",
       availability: "https://schema.org/InStock",

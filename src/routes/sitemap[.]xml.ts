@@ -4,9 +4,12 @@ import { supabase } from "@/integrations/supabase/client";
 import { videoCourses } from "@/data/videos";
 import { articles } from "@/data/articles";
 import { CATEGORIES, PETS } from "@/data/taxonomy";
+import { BEST_OF } from "@/data/bestOf";
+import { bestProducts } from "@/pages/BestPage";
+import { fetchProducts } from "@/lib/products";
 
 // /community הוא noindex (תוכן דמו), ולכן לא נכלל. רק כתובות קנוניות שניתנות לאינדוקס.
-const PAGES = ["/", "/shop", "/articles", "/academy", "/services", "/quiz", "/about", "/faq", "/contact", "/disclosure", "/privacy", "/terms", "/accessibility"];
+const PAGES = ["/", "/shop", "/articles", "/academy", "/services", "/quiz", "/about", "/faq", "/tools", "/bundles", "/contact", "/disclosure", "/privacy", "/terms", "/accessibility"];
 
 export const Route = createFileRoute("/sitemap.xml")({
   server: {
@@ -34,7 +37,14 @@ export const Route = createFileRoute("/sitemap.xml")({
           ...PETS.map((p) => `/shop?pet=${p.id}`),
           ...CATEGORIES.map((c) => `/shop?category=${c.id}`),
         ].map((u) => `<url><loc>${origin}${u}</loc></url>`);
+        // דפי "הכי טוב ל..." נכנסים רק כשיש להם מוצרים (דף ריק הוא noindex)
+        let bestUrls: string[] = [];
+        try {
+          const all = (await fetchProducts()).filter((p) => p.isActive);
+          bestUrls = BEST_OF.filter((b) => bestProducts(all, b, 1).length > 0).map((b) => `<url><loc>${origin}/best/${b.slug}</loc></url>`);
+        } catch { /* בלי דפי best אם המסד לא זמין */ }
         const urls = [
+          ...bestUrls,
           ...shopUrls,
           ...productUrls,
           ...PAGES.map((p) => `<url><loc>${origin}${p}</loc></url>`),

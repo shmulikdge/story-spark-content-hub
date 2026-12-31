@@ -13,6 +13,7 @@ import {
   Loader2,
   ArrowRight,
   Wrench,
+  Flag,
 } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAdminAuth } from "@/hooks/useAdminAuth";
@@ -41,6 +42,7 @@ const navItems: { to: string; label: string; icon: typeof Package; exact?: boole
   { to: "/admin/quizzes", label: "שאלונים", icon: ListChecks },
   { to: "/admin/services", label: "שירותים", icon: Handshake },
   { to: "/admin/products", label: "מוצרים", icon: Package },
+  { to: "/admin/reports", label: "דיווחי גולשים", icon: Flag },
   { to: "/admin/stores", label: "חנויות וסנכרון", icon: Store },
   { to: "/admin/revenue", label: "הכנסות ותשלומים", icon: Wallet },
   { to: "/admin/tools", label: "כלים וקישורים", icon: Wrench },

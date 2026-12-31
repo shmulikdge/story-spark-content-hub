@@ -11,6 +11,7 @@ import { getCategory, getSubcategory } from "@/data/taxonomy";
 import { AffiliateDisclosure } from "@/components/site/AffiliateDisclosure";
 import { sourceLabel } from "@/lib/sources";
 import { OffersTable } from "@/components/site/OffersTable";
+import { ReportProduct } from "@/components/site/ReportProduct";
 import { usePublicArticles } from "@/hooks/usePublicContent";
 import { relatedArticles, relatedCourses } from "@/lib/related";
 import { usePublicVideos } from "@/hooks/usePublicContent";
@@ -61,6 +62,7 @@ export function ProductDetailPage({ product, related }: { product: Product; rela
           {product.summaryHe && <p className="text-forest-600 leading-relaxed">{product.summaryHe}</p>}
           <ProductPurchase product={product} />
           <ProductFacts product={product} />
+          <ReportProduct productId={product.id} store={product.source} />
         </div>
       </div>
 
