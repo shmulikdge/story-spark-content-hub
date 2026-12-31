@@ -39,7 +39,7 @@ begin
   h := md5(trim(ip) || ':' || current_date::text || ':opp');
   if (select count(*) from public.product_reports where ip_hash = h and created_at > now() - interval '1 hour') >= 5 then return 'rate_limited'; end if;
   if exists (select 1 from public.product_reports where ip_hash = h and product_id = p_product and created_at > now() - interval '1 day') then return 'duplicate'; end if;
-  n := nullif(left(regexp_replace(coalesce(p_note,''), '[\u0000-\u001f]', ' ', 'g'), 300), '');
+  n := nullif(left(regexp_replace(coalesce(p_note,''), '[[:cntrl:]]', ' ', 'g'), 300), '');
   insert into public.product_reports (product_id, store, note, ip_hash) values (p_product, left(nullif(p_store,''), 40), n, h);
   return 'ok';
 end $$;
