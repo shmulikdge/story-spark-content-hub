@@ -97,3 +97,21 @@ describe("gallery + description", () => {
     expect(e.description_he.length).toBe(900);
   });
 });
+
+describe("callGemini 404 fallback", () => {
+  it("lists models on 404 and retries with an available flash model", async () => {
+    const calls: string[] = [];
+    const f = (async (u: string) => {
+      calls.push(String(u));
+      if (String(u).includes("gemini-2.5-flash:generateContent")) return new Response(JSON.stringify({ error: { status: "NOT_FOUND" } }), { status: 404 });
+      if (String(u).includes("/models?")) return new Response(JSON.stringify({ models: [{ name: "models/gemini-flash-latest", supportedGenerationMethods: ["generateContent"] }, { name: "models/embedding-001", supportedGenerationMethods: ["embedContent"] }] }));
+      return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: "{}" }] } }] }));
+    }) as unknown as typeof fetch;
+    expect(await callGemini("p", {}, { apiKey: "K", fetchImpl: f })).toBe("{}");
+    expect(calls.some((c) => c.includes("gemini-flash-latest:generateContent"))).toBe(true);
+  });
+  it("still reports 404 with the model when nothing is available", async () => {
+    const f = (async (u: string) => (String(u).includes("/models?") ? new Response("{}", { status: 403 }) : new Response("{}", { status: 404 }))) as unknown as typeof fetch;
+    await expect(callGemini("p", {}, { apiKey: "K", model: "gemini-9", fetchImpl: f })).rejects.toThrow("AI_HTTP_404:gemini-9");
+  });
+});

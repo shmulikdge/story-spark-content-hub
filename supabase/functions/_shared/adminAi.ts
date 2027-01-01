@@ -60,7 +60,7 @@ export function createAdminAiHandler(deps: AdminAiDeps, run: (body: Record<strin
         const h = /^AI_HTTP_(\d{3})(?::([A-Z_]+))?:([a-z0-9.-]+)$/.exec(m);
         if (h) {
           const [, code, status, model] = h;
-          const reason = code === "404" ? `המודל "${model}" לא נמצא. הגדירו GEMINI_MODEL תקין (למשל gemini-2.5-flash)`
+          const reason = code === "404" ? `המודל "${model}" לא נמצא, ולא נמצא מודל Flash זמין במפתח הזה. הפעילו את Generative Language API או הגדירו GEMINI_MODEL תקין`
             : code === "400" ? "המפתח או הבקשה נדחו על ידי Gemini (400). בדקו ש-GEMINI_API_KEY תקין"
             : code === "401" || code === "403" ? "Gemini דחה את המפתח (403). בדקו הגבלות על המפתח ושה-Generative Language API מופעל בפרויקט"
             : `שגיאת Gemini ${code}`;

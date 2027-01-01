@@ -116,10 +116,27 @@ export function parseEnrichment(text: string, taxonomy: TaxonomyCategory[], rawT
 
 export interface GeminiDeps { apiKey: string; model?: string; fetchImpl?: typeof fetch; signal?: AbortSignal }
 
-/** קריאה ל-Gemini (Google AI Studio). מחזיר את טקסט ה-JSON. שגיאות ספק לא מודלפות. */
-export async function callGemini(prompt: string, schema: unknown, d: GeminiDeps): Promise<string> {
-  const model = d.model && /^[a-z0-9.-]{3,40}$/.test(d.model) ? d.model : "gemini-2.5-flash";
-  const res = await (d.fetchImpl ?? fetch)(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+const GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta";
+const DEFAULT_MODEL = "gemini-2.5-flash";
+/** סדר עדיפות כשהמודל המבוקש לא נמצא (404). */
+const FALLBACK_MODELS = ["gemini-2.5-flash", "gemini-flash-latest", "gemini-2.5-flash-lite", "gemini-2.0-flash", "gemini-flash-lite-latest"];
+let resolvedModel: string | null = null;
+
+/** בוחר מודל Flash זמין לפי ListModels של אותו מפתח. null אם אין, או אם הרשימה לא נגישה. */
+export async function pickAvailableModel(apiKey: string, preferred: string, fetchImpl: typeof fetch = fetch): Promise<string | null> {
+  try {
+    const res = await fetchImpl(`${GEMINI_BASE}/models?pageSize=200`, { headers: { "x-goog-api-key": apiKey } });
+    if (!res.ok) return null;
+    const j = (await res.json()) as { models?: { name?: string; supportedGenerationMethods?: string[] }[] };
+    const ok = new Set((j.models ?? []).filter((m) => m.supportedGenerationMethods?.includes("generateContent") && m.name).map((m) => String(m.name).replace(/^models\//, "")));
+    for (const m of [preferred, ...FALLBACK_MODELS]) if (ok.has(m)) return m;
+    // כל מודל flash יציב (לא preview/exp/tts/image) כמוצא אחרון
+    return [...ok].find((m) => /^gemini-[\d.]+-flash(-lite)?$/.test(m)) ?? null;
+  } catch { return null; }
+}
+
+async function geminiOnce(prompt: string, schema: unknown, d: GeminiDeps, model: string): Promise<Response> {
+  return (d.fetchImpl ?? fetch)(`${GEMINI_BASE}/models/${model}:generateContent`, {
     method: "POST",
     headers: { "Content-Type": "application/json", "x-goog-api-key": d.apiKey },
     body: JSON.stringify({
@@ -128,6 +145,21 @@ export async function callGemini(prompt: string, schema: unknown, d: GeminiDeps)
     }),
     ...(d.signal ? { signal: d.signal } : {}),
   });
+}
+
+/** קריאה ל-Gemini (Google AI Studio). מחזיר את טקסט ה-JSON. ב-404 של מודל: ListModels ובחירת מודל זמין אוטומטית. */
+export async function callGemini(prompt: string, schema: unknown, d: GeminiDeps): Promise<string> {
+  const requested = d.model && /^[a-z0-9.-]{3,40}$/.test(d.model) ? d.model : DEFAULT_MODEL;
+  let model = resolvedModel && requested === DEFAULT_MODEL ? resolvedModel : requested;
+  let res = await geminiOnce(prompt, schema, d, model);
+  if (res.status === 404) {
+    const alt = await pickAvailableModel(d.apiKey, requested, d.fetchImpl ?? fetch);
+    if (alt && alt !== model) {
+      model = alt;
+      res = await geminiOnce(prompt, schema, d, model);
+      if (res.ok && requested === DEFAULT_MODEL) resolvedModel = alt;
+    }
+  }
   if (!res.ok) {
     // רק קוד סטטוס וסטטוס ספק (למשל PERMISSION_DENIED); לעולם לא גוף הבקשה או המפתח.
     let status = "";
