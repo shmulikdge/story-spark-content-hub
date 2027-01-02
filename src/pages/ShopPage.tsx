@@ -103,8 +103,15 @@ export function ShopPage({ search, onSearchChange, initialProducts }: Props) {
           <p className="text-forest-700">
             {pet && forPet(products, pet.id).length === 0
               ? `מוצרים ל${pet.label} יתווספו בקרוב.`
-              : "לא נמצאו מוצרים שמתאימים לסינון."}
+              : pet && category
+                ? `אין כרגע ${sub?.label ?? category.label} ל${pet.label}.`
+                : "לא נמצאו מוצרים שמתאימים לסינון."}
           </p>
+          {pet && category && (
+            <button onClick={() => onChange({ pet: undefined })} className="btn-outline text-sm">
+              הצגת {sub?.label ?? category.label} לכל החיות
+            </button>
+          )}
           {(filtered || category) && (
             <button onClick={() => onChange({ category: undefined, sub: undefined, q: undefined, min: undefined, max: undefined, color: undefined, shape: undefined, material: undefined, sale: undefined, size: undefined, need: undefined, feature: undefined, instock: undefined })} className="btn-outline text-sm">
               ניקוי הסינון

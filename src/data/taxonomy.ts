@@ -49,7 +49,7 @@ export const CATEGORIES: Category[] = [
     subcategories: [
       sub("indoor", "בתים ומערות", "dogs", "cats", "rodents"),
       sub("outdoor", "מלונות ואוהלים", "dogs", "cats"),
-      sub("cages", "כלובים", "rodents", "birds"),
+      sub("cages", "כלובים ומתחמים", "dogs", "cats", "rodents", "birds"),
       sub("cage-accessories", "אביזרים לכלוב", "rodents", "birds"),
       sub("perches", "מעמדים", "birds"),
     ],
@@ -92,6 +92,7 @@ export const CATEGORIES: Category[] = [
     label: "טיולים ונסיעות",
     emoji: "🚗",
     subcategories: [
+      sub("collars", "קולרים ומעקב", "dogs", "cats"),
       sub("walking", "רצועות ורתמות", "dogs", "cats"),
       sub("car-seats", "מושבים לרכב", "dogs", "cats"),
       sub("seat-covers", "כיסויים לרכב", "dogs", "cats"),

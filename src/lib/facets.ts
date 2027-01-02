@@ -1,3 +1,4 @@
+import { verifiedFeatures } from "../../supabase/functions/_shared/classify";
 import { PET_TO_SPECIES, type Species } from "../../supabase/functions/_shared/enrich";
 
 /** facets: ערכים מנורמלים לסינון מהיר (GIN). אותו מבנה לכל חנות. */
@@ -32,12 +33,13 @@ export const detectFeatures = (...texts: (string | null | undefined)[]): string[
 
 interface FacetSource {
   petTypes?: string[]; category?: string; subcategory?: string; petSize?: string | null;
-  title?: string; originalTitle?: string | null; facets?: Partial<Facets> | null;
+  title?: string; originalTitle?: string | null; description?: string | null; facets?: Partial<Facets> | null;
 }
 /** בונה facets מהעמודות הסמכותיות (חיה/קטגוריה/גודל), ומאחד תכונות: קיימות (AI/ידני) + זיהוי מהטקסט. */
 export function buildFacets(p: FacetSource): Facets {
   const species = [...new Set((p.petTypes ?? []).map((x) => PET_TO_SPECIES[x]).filter((x): x is Species => !!x))];
-  const features = [...new Set([...(p.facets?.features ?? []), ...detectFeatures(p.title, p.originalTitle)])].slice(0, 12);
+  // רק תכונות עם הוכחה בטקסט. תגיות ישנות או שנוספו ע"י AI בלי ראיה נמחקות.
+  const features = verifiedFeatures(p.title, p.originalTitle, p.description).slice(0, 12);
   const size = p.petSize === "small" || p.petSize === "medium" || p.petSize === "large" ? p.petSize : null;
   return {
     species, category_slug: p.category ?? "", sub_category_slug: p.subcategory ?? "", features, size,
