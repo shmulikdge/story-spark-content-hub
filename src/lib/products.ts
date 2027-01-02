@@ -5,6 +5,8 @@ import { colorFromName, mergeColors, type ColorVariant } from "@/lib/colors";
 import { inferAttributes, mergeAttributeIds } from "@/lib/attributes";
 import type { Product, ProductDraft, ProductVariant } from "@/types/product";
 import { buildFacets, type Facets } from "@/lib/facets";
+import { assertNoExactDuplicate } from "@/lib/dedupeApi";
+import { buildImportAlert } from "@/lib/importAlert";
 
 const PAGE_SIZE = 1000; // המגבלה של Supabase לבקשה אחת
 
@@ -19,7 +21,7 @@ function parseVariants(value: unknown): ColorVariant[] {
   });
 }
 
-function fromRow(row: Tables<"products"> & { is_active?: boolean; color_variants?: unknown; source?: string; source_label?: string | null; best_for?: string | null; pros?: string[] | null; cons?: string[] | null; summary_he?: string | null; seo_title?: string | null; seo_description?: string | null; ean_upc_sku?: string | null; pet_size?: string | null; use_cases?: string[] | null; not_for?: string | null; tags_manual?: boolean | null; specs_json?: unknown; faq_json?: unknown; pros_cons_json?: unknown; variants_json?: unknown; facets?: unknown; enriched_at?: string | null; gallery_images?: string[] | null; extra_details?: unknown; brand?: string | null; model?: string | null }): Product {
+function fromRow(row: Tables<"products"> & { is_active?: boolean; color_variants?: unknown; source?: string; source_label?: string | null; best_for?: string | null; pros?: string[] | null; cons?: string[] | null; summary_he?: string | null; seo_title?: string | null; seo_description?: string | null; ean_upc_sku?: string | null; pet_size?: string | null; use_cases?: string[] | null; not_for?: string | null; tags_manual?: boolean | null; specs_json?: unknown; faq_json?: unknown; pros_cons_json?: unknown; variants_json?: unknown; facets?: unknown; enriched_at?: string | null; gallery_images?: string[] | null; extra_details?: unknown; brand?: string | null; model?: string | null; shipping_cost_ils?: number | null; shipping_estimate_days_min?: number | null; shipping_estimate_days_max?: number | null; shipping_note?: string | null; import_alert?: string | null; last_synced_at?: string | null }): Product {
   const pc = (row.pros_cons_json ?? {}) as { pros?: string[]; cons?: string[] };
   const variants = parseVariants(row.color_variants);
   const inferred = inferAttributes(row.original_title, row.title, row.description);
@@ -66,6 +68,12 @@ function fromRow(row: Tables<"products"> & { is_active?: boolean; color_variants
     extraDetails: row.extra_details && typeof row.extra_details === "object" && Object.keys(row.extra_details as object).length ? (row.extra_details as Product["extraDetails"]) : null,
     brand: row.brand ?? null,
     model: row.model ?? null,
+    shippingCostIls: row.shipping_cost_ils == null ? null : Number(row.shipping_cost_ils),
+    shippingDaysMin: row.shipping_estimate_days_min ?? null,
+    shippingDaysMax: row.shipping_estimate_days_max ?? null,
+    shippingNote: row.shipping_note ?? null,
+    importAlert: row.import_alert ?? null,
+    lastSyncedAt: row.last_synced_at ?? null,
   };
 }
 
@@ -85,7 +93,12 @@ export async function fetchProducts(): Promise<Product[]> {
 }
 
 export async function saveProduct(draft: ProductDraft): Promise<string> {
+  // חסימת כפילות מדויקת לפני כתיבה (מזהה חנות, קישור קנוני או כותרת מנורמלת)
+  await assertNoExactDuplicate({ id: draft.id, title: draft.title, source: draft.source || "aliexpress", aliexpressProductId: draft.aliexpressProductId, affiliateLink: draft.affiliateLink });
+  const importAlert = buildImportAlert(draft.title, draft.originalTitle, draft.description);
   const row = {
+    // התראת יבוא תמיד מחושבת מחדש מהטקסט (דטרמיניסטי), כך שהיא לא נשארת אחרי עריכת כותרת
+    import_alert: importAlert,
     aliexpress_product_id: draft.aliexpressProductId || null,
     title: draft.title.trim(),
     description: draft.description.trim() || null,

@@ -3,6 +3,7 @@ import { getMaterial, getShape } from "@/lib/attributes";
 import { SIZES } from "@/lib/catalog";
 import { featureLabel } from "@/lib/facets";
 import { sourceLabel } from "@/lib/sources";
+import { imageKey } from "@/lib/images";
 import type { Product } from "@/types/product";
 
 export interface Fact { label: string; value: string }
@@ -34,16 +35,19 @@ export function hasOptions(p: Product): boolean {
   return (p.colorVariants?.length ?? 0) > 1 || (p.variants?.length ?? 0) > 0;
 }
 
-/** תמונות לגלריה: ראשית, גלריה מה-API, ותמונות צבעים. ייחודיות, https בלבד. */
+/** תמונות לגלריה: ראשית, גלריה מה-API, תמונות צבעים ותמונות וריאנטים. ייחודיות (גם אם אותה תמונה בגדלים שונים), https בלבד. */
 export function galleryItems(p: Product): { url: string; label?: string; color?: string }[] {
   const seen = new Set<string>();
   const items: { url: string; label?: string; color?: string }[] = [];
   const push = (url: string | undefined, label?: string, color?: string) => {
-    if (!url || !/^https:\/\//i.test(url) || seen.has(url)) return;
-    seen.add(url); items.push({ url, ...(label ? { label } : {}), ...(color ? { color } : {}) });
+    if (!url || !/^https:\/\//i.test(url)) return;
+    const k = imageKey(url);
+    if (seen.has(k)) return;
+    seen.add(k); items.push({ url, ...(label ? { label } : {}), ...(color ? { color } : {}) });
   };
   push(p.imageUrl);
   for (const u of p.galleryImages ?? []) push(u);
   for (const v of p.colorVariants ?? []) push(v.imageUrl, v.label, v.color);
+  for (const v of p.variants ?? []) push(v.imageUrl, [v.color, v.size, v.type].filter(Boolean).join(" · ") || undefined);
   return items;
 }

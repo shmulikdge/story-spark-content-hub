@@ -16,6 +16,15 @@ const num = (v: unknown): number | null => {
   return Number.isFinite(n) && n > 0 ? n : null;
 };
 
+/** ימי משלוח מהשדה ship_to_days (מספר או "7-12"). ערך לא הגיוני = אין נתון. */
+export function shipDays(v: unknown): { min: number | null; max: number } | null {
+  const m = String(v ?? "").match(/^\s*(\d{1,3})(?:\s*[-–]\s*(\d{1,3}))?\s*(?:days?)?\s*$/i);
+  if (!m) return null;
+  const a = Number(m[1]), b = m[2] ? Number(m[2]) : null;
+  const min = b !== null ? Math.min(a, b) : null, max = b !== null ? Math.max(a, b) : a;
+  return max >= 1 && max <= 120 ? { min, max } : null;
+}
+
 /** מפרש תשובת productdetail.get. מוצר שחזר ללא מחיר תקין נחשב לא זמין. */
 export function parseDetails(json: Record<string, unknown>): Map<string, LiveOffer> {
   const dig = (o: unknown, ...p: string[]) => p.reduce<unknown>((x, k) => (x && typeof x === "object" ? (x as Record<string, unknown>)[k] : undefined), o);
@@ -28,7 +37,8 @@ export function parseDetails(json: Record<string, unknown>): Map<string, LiveOff
     const price = num(p["target_sale_price"]);
     if (price === null) continue;
     const original = num(p["target_original_price"]);
-    out.set(id, { price, originalPrice: original !== null && original > price ? original : null, inStock: true });
+    const days = shipDays(p["ship_to_days"]);
+    out.set(id, { price, originalPrice: original !== null && original > price ? original : null, inStock: true, ...(days ? { shipping: { cost: null, daysMin: days.min, daysMax: days.max } } : {}) });
   }
   return out;
 }

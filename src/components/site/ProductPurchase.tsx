@@ -1,10 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Minus, Plus } from "lucide-react";
 import { BuyButton, PriceTag } from "@/components/site/ProductCard";
 import { useStoreRules } from "@/hooks/useStoreRules";
 import { productPriceAllowed } from "@/lib/compliance";
 import { formatPrice } from "@/lib/format";
-import { clampQty, estimatedTotal, matchVariant, variantOptions, type VariantChoice } from "@/lib/productView";
+import { clampQty, estimatedTotal, matchVariant, previewVariant, variantOptions, type VariantChoice } from "@/lib/productView";
 import { COLORS } from "@/data/taxonomy";
 import { sourceLabel } from "@/lib/sources";
 import { SIZES } from "@/lib/catalog";
@@ -14,15 +14,21 @@ import type { Product } from "@/types/product";
  * בלוק בחירה לפני רכישה. בוררי גודל/סוג/צבע פעילים רק כשיש וריאנטים מאומתים ב-variants_json
  * (כל אחד עם קישור שותפים משלו). בלי וריאנטים: תגיות מידע בלבד, כדי לא להטעות. כמות היא מקומית ומשפיעה רק על הערכת הסכום.
  */
-export function ProductPurchase({ product }: { product: Product }) {
+export interface PurchasePreview { imageUrl?: string; price: number | null }
+
+export function ProductPurchase({ product, onPreview }: { product: Product; onPreview?: (p: PurchasePreview) => void }) {
   const rules = useStoreRules().data;
   const { variants, size, type, color } = variantOptions(product.variants);
   const [choice, setChoice] = useState<VariantChoice>({});
   const [qty, setQty] = useState(1);
   const selectable = variants.length > 0;
   const picked = selectable ? matchVariant(variants, choice) : undefined;
+  // תצוגה מקדימה כבר אחרי בחירה חלקית (תמונה, מחיר, מלאי). הקישור משתנה רק בבחירה מלאה
+  const shownVariant = picked ?? (selectable ? previewVariant(variants, choice) : undefined);
+  const soldOut = shownVariant?.inStock === false || shownVariant?.stock === 0;
   const href = picked?.affiliateUrl ?? product.affiliateLink;
-  const basePrice = picked?.price ?? product.price;
+  const basePrice = shownVariant?.price ?? product.price;
+  useEffect(() => { onPreview?.({ imageUrl: shownVariant?.imageUrl, price: basePrice }); }, [shownVariant?.imageUrl, basePrice, onPreview]);
   const priceShown = basePrice !== null && productPriceAllowed(rules, product.source);
   const total = priceShown ? estimatedTotal(basePrice, qty) : null;
   const needsChoice = selectable && !picked;
@@ -32,16 +38,24 @@ export function ProductPurchase({ product }: { product: Product }) {
   const group = (label: string, key: keyof VariantChoice, values: string[]) => values.length > 0 && (
     <div role="radiogroup" aria-label={label} className="flex flex-wrap items-center gap-2 text-sm">
       <span className="text-forest-600">{label}:</span>
-      {values.map((v) => (
-        <button key={v} type="button" role="radio" aria-checked={choice[key] === v} onClick={() => setChoice((c) => ({ ...c, [key]: c[key] === v ? undefined : v }))}
-          className={`rounded-full border px-3 py-1 text-xs font-semibold ${choice[key] === v ? "border-forest-600 bg-forest-600 text-cream-50" : "border-forest-200 bg-white hover:bg-cream-100"}`}>{v}</button>
-      ))}
+      {values.map((v) => {
+        const swatch = key === "color" ? variants.find((x) => x.color === v && x.imageUrl)?.imageUrl : undefined;
+        return (
+          <button key={v} type="button" role="radio" aria-checked={choice[key] === v} onClick={() => setChoice((c) => ({ ...c, [key]: c[key] === v ? undefined : v }))}
+            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${choice[key] === v ? "border-forest-600 bg-forest-600 text-cream-50" : "border-forest-200 bg-white hover:bg-cream-100"}`}>
+            {swatch && <img src={swatch} alt="" width={20} height={20} loading="lazy" className="h-5 w-5 rounded-full object-cover" />}{v}
+          </button>
+        );
+      })}
     </div>
   );
 
   return (
     <div className="space-y-4" data-testid="product-purchase">
-      {picked && picked.price != null && productPriceAllowed(rules, product.source) ? <p className="text-2xl font-bold text-forest-800">{formatPrice(picked.price)}</p> : <PriceTag product={product} large />}
+      {shownVariant && shownVariant.price != null && productPriceAllowed(rules, product.source) ? <p className="text-2xl font-bold text-forest-800" data-testid="variant-price">{formatPrice(shownVariant.price)}</p> : <PriceTag product={product} large />}
+      {shownVariant && (soldOut || (typeof shownVariant.stock === "number" && shownVariant.stock > 0 && shownVariant.stock <= 5)) && (
+        <p role="status" className={`text-sm font-semibold ${soldOut ? "text-error-600" : "text-warning-700"}`} data-testid="variant-stock">{soldOut ? "הווריאנט שבחרתם אזל מהמלאי" : `נותרו ${shownVariant.stock} יחידות בלבד`}</p>
+      )}
 
       {selectable ? (
         <div className="space-y-2" data-testid="variant-selectors">
@@ -70,7 +84,9 @@ export function ProductPurchase({ product }: { product: Product }) {
       </div>
 
       <p className="text-sm text-forest-500">חנות: <span className="font-semibold text-forest-700">{sourceLabel(product.source, product.sourceLabel)}</span></p>
-      <BuyButton href={href} source={product.source} sourceLabel={product.sourceLabel} productId={product.id} productName={product.title} className="w-full sm:w-auto !text-base" />
+      {soldOut
+        ? <button type="button" disabled className="btn-outline w-full sm:w-auto !text-base opacity-60">אזל מהמלאי בווריאנט זה</button>
+        : <BuyButton href={href} source={product.source} sourceLabel={product.sourceLabel} productId={product.id} productName={product.title} className="w-full sm:w-auto !text-base" />}
       <p className="text-xs text-forest-400" data-testid="checkout-note">המלאי, הווריאנט והמשלוח הסופיים מאושרים בקופת החנות. המחיר הקובע הוא זה שמופיע באתר החנות. הכמות כאן להערכה בלבד ואינה מועברת לחנות.</p>
     </div>
   );

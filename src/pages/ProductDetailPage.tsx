@@ -1,9 +1,11 @@
+import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ChevronLeft, Star } from "lucide-react";
 import { ProductGrid } from "@/components/site/ProductCard";
 import { ProductGallery } from "@/components/site/ProductGallery";
 import { ProductFacts } from "@/components/site/ProductFacts";
-import { ProductPurchase } from "@/components/site/ProductPurchase";
+import { ProductPurchase, type PurchasePreview } from "@/components/site/ProductPurchase";
+import { BuyerClarity } from "@/components/site/BuyerClarity";
 import { ProductTabs } from "@/components/site/ProductTabs";
 import { useOffers } from "@/hooks/useOffers";
 import { offersOrFallback, sortOffers } from "@/lib/offers";
@@ -22,6 +24,7 @@ export function ProductDetailPage({ product, related }: { product: Product; rela
   const sub = getSubcategory(product.category, product.subcategory);
   const guides = relatedArticles(product, usePublicArticles().articles);
   const lessons = relatedCourses(product, usePublicVideos().videos);
+  const [preview, setPreview] = useState<PurchasePreview>({ price: product.price });
   const offerRows = sortOffers(offersOrFallback(useOffers(product.id).data ?? [], product));
 
   return (
@@ -49,7 +52,7 @@ export function ProductDetailPage({ product, related }: { product: Product; rela
       </nav>
 
       <div className="grid md:grid-cols-2 gap-8">
-        <ProductGallery product={product} />
+        <ProductGallery product={product} selectedUrl={preview.imageUrl} />
 
         <div className="space-y-5">
           <h1 className="font-display text-2xl md:text-3xl font-bold text-forest-800">{product.title}</h1>
@@ -60,7 +63,8 @@ export function ProductDetailPage({ product, related }: { product: Product; rela
             </p>
           )}
           {product.summaryHe && <p className="text-forest-600 leading-relaxed">{product.summaryHe}</p>}
-          <ProductPurchase product={product} />
+          <ProductPurchase product={product} onPreview={setPreview} />
+          <BuyerClarity product={product} price={preview.price} />
           <ProductFacts product={product} />
           <ReportProduct productId={product.id} store={product.source} />
         </div>

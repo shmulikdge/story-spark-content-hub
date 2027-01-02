@@ -13,6 +13,7 @@ import { useProductMutations, useProducts } from "@/hooks/useProducts";
 import { formatPrice } from "@/lib/format";
 import type { Product, ProductDraft } from "@/types/product";
 import { useQueryClient } from "@tanstack/react-query";
+import { CatalogMaintenance } from "@/components/admin/CatalogMaintenance";
 import { CatalogCsv } from "@/components/admin/CatalogCsv";
 import { BulkBar } from "@/components/admin/BulkBar";
 import { BulkEnrichAll } from "@/components/admin/BulkEnrichAll";
@@ -82,6 +83,7 @@ function AdminProducts() {
         <div className="mt-3"><ProductSearchImport /></div>
       </details>
       <ImportPanel onImported={setDraft} />
+      <CatalogMaintenance />
       <CatalogTools />
       <CatalogCsv products={products} />
 

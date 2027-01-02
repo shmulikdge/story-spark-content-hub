@@ -10,6 +10,10 @@ export interface LiveOffer {
   price: number | null;
   originalPrice: number | null;
   inStock: boolean;
+  /** מטבע המחיר כפי שהחנות החזירה. חסר = ILS (יעד הבקשה). */
+  currency?: string;
+  /** משלוח ליעד IL, רק כשה-API מחזיר נתון אמיתי. לא מנחשים. */
+  shipping?: { cost: number | null; daysMin: number | null; daysMax: number | null };
 }
 
 /** תוצאה לכל externalId: נתונים חיים, או "missing" כשהחנות לא מחזירה את המוצר (לא זמין). */

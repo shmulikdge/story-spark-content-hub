@@ -1,4 +1,5 @@
 import { createAdminAiHandler, type AdminAiDeps } from "../_shared/adminAi.ts";
+import { buildImportAlert } from "../_shared/importAlert.ts";
 import { buildEnrichPrompt, callGemini, ENRICH_SCHEMA, parseEnrichment, type TaxonomyCategory } from "../_shared/enrich.ts";
 
 const SLUG = /^[a-z0-9_-]{1,40}$/;
@@ -16,6 +17,7 @@ export function createEnrichHandler(deps: AdminAiDeps) {
     if (!taxonomy.length) throw new Error("BAD_INPUT");
     const input = { title, description: typeof body["description"] === "string" ? body["description"] : "", store: typeof body["store"] === "string" ? body["store"] : "" };
     const text = await callGemini(buildEnrichPrompt(input, taxonomy), ENRICH_SCHEMA, { apiKey, ...(model ? { model } : {}), ...(deps.fetchImpl ? { fetchImpl: deps.fetchImpl } : {}) });
-    return parseEnrichment(text, taxonomy, title);
+    const enrichment = parseEnrichment(text, taxonomy, title);
+    return { ...enrichment, import_alert: buildImportAlert(title, input.description) };
   });
 }

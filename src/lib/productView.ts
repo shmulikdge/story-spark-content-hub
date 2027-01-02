@@ -46,3 +46,19 @@ export function matchVariant(variants: ProductVariant[], choice: VariantChoice):
   if (present.some((d) => !choice[d])) return undefined;
   return variants.find((v) => present.every((d) => v[d] === choice[d]));
 }
+
+/** וריאנט לתצוגה מקדימה כבר אחרי בחירה חלקית (למשל צבע בלבד): הראשון שמתאים לכל מה שנבחר. לא משמש לקישור. */
+export function previewVariant(variants: ProductVariant[], choice: VariantChoice): ProductVariant | undefined {
+  const chosen = dims.filter((d) => choice[d]);
+  if (!chosen.length) return undefined;
+  return variants.find((v) => chosen.every((d) => v[d] === choice[d]));
+}
+
+/** משלוח להצגה: קודם ההצעה, ואז הנתון ברמת המוצר (מה-API). בלי נתון: null (הממשק מציג "נקבע בעמוד החנות"). */
+export function productShipping(product: { shippingCostIls?: number | null; shippingDaysMin?: number | null; shippingDaysMax?: number | null }, offer?: Pick<Offer, "shippingCost" | "shippingDaysMin" | "shippingDaysMax"> | null) {
+  const src = offer && (offer.shippingCost != null || offer.shippingDaysMin != null || offer.shippingDaysMax != null)
+    ? { shippingCost: offer.shippingCost ?? null, shippingDaysMin: offer.shippingDaysMin ?? null, shippingDaysMax: offer.shippingDaysMax ?? null }
+    : { shippingCost: product.shippingCostIls ?? null, shippingDaysMin: product.shippingDaysMin ?? null, shippingDaysMax: product.shippingDaysMax ?? null };
+  const v = shippingView(src);
+  return { view: v, costIls: src.shippingCost };
+}

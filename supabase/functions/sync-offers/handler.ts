@@ -1,4 +1,5 @@
 import type { AdapterContext, StoreAdapter } from "./adapters/types.ts";
+import { runScanBatch, type ScanDb } from "./scan.ts";
 import { classifyStatus, groupByStore, isSafeHttpsUrl, patchFor, toRefs, type LinkVerdict, type OfferRow } from "./logic.ts";
 
 /** גישה למסד בהרשאות שירות. מופשט כדי שאפשר יהיה לבדוק בלי רשת. */
@@ -9,6 +10,8 @@ export interface SyncDb {
   patchOffer(id: string, patch: Record<string, unknown>): Promise<void>;
   /** מעדכן גם את מחיר המוצר הקנוני כשההצעה היא של חנות המקור שלו, כדי שכרטיס הקטלוג יהיה עדכני. */
   syncProductPrice(productId: string, store: string, price: number | null, originalPrice: number | null): Promise<void>;
+  /** סריקת קטלוג (mode "scan"). אופציונלי כדי שמצבים אחרים ובדיקות קיימות לא יושפעו. */
+  scan?: ScanDb;
 }
 
 export interface SyncDeps {
@@ -69,8 +72,15 @@ export function createSyncHandler(deps: SyncDeps) {
       } catch { return reply(400, { error: "גוף הבקשה אינו JSON תקין" }); }
       const productIds = Array.isArray(body["productIds"]) ? (body["productIds"] as unknown[]).filter((x): x is string => typeof x === "string" && /^[0-9a-f-]{36}$/i.test(x)).slice(0, 1000) : undefined;
       const store = typeof body["store"] === "string" && /^[a-z0-9-]{1,40}$/.test(body["store"]) ? body["store"] : undefined;
-      const mode = body["mode"] === "links" ? "links" : "sync";
+      const mode = body["mode"] === "links" ? "links" : body["mode"] === "scan" ? "scan" : "sync";
       const db = deps.db();
+      if (mode === "scan") {
+        if (!db.scan) return reply(501, { error: "הסריקה אינה זמינה" });
+        const runId = typeof body["runId"] === "string" && /^[0-9a-f-]{36}$/i.test(body["runId"]) ? body["runId"] : undefined;
+        const startedAt = typeof body["startedAt"] === "string" && !Number.isNaN(Date.parse(body["startedAt"])) ? body["startedAt"] : undefined;
+        const limit = typeof body["limit"] === "number" ? Math.min(40, Math.max(1, Math.floor(body["limit"]))) : 30;
+        return reply(200, await runScanBatch({ db: db.scan, adapters: deps.adapters, env: deps.env, fetchImpl, now, apiStores: new Set(await db.apiStores()) }, { runId, startedAt, limit }));
+      }
       const rows = await db.offers({ productIds, store, limit: MAX_OFFERS });
       const stamp = now().toISOString();
 
@@ -109,7 +119,7 @@ export function createSyncHandler(deps: SyncDeps) {
               const res = live.get(r.external_product_id!);
               if (!res) { s.failed++; failed++; continue; }
               await db.patchOffer(r.id, patchFor(res, stamp));
-              if (res !== "missing") await db.syncProductPrice(r.product_id, name, res.price, res.originalPrice);
+              if (res !== "missing" && (!res.currency || res.currency === "ILS")) await db.syncProductPrice(r.product_id, name, res.price, res.originalPrice);
               s.updated++; updated++;
             }
           } catch {

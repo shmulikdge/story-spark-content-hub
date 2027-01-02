@@ -29,6 +29,8 @@ export function patchFor(live: LiveOffer | "missing", nowIso: string) {
   return {
     price: live.price,
     original_price: live.originalPrice,
+    ...(live.currency ? { currency: live.currency } : {}),
+    ...(live.shipping ? { shipping_cost: live.shipping.cost, shipping_days_min: live.shipping.daysMin, shipping_days_max: live.shipping.daysMax, ship_to_country: "IL" } : {}),
     in_stock: live.inStock,
     price_source: "api_sync" as const,
     last_synced_at: nowIso,

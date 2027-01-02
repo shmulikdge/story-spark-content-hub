@@ -55,6 +55,15 @@ export interface Product {
   extraDetails?: { orders?: number | null; videoUrl?: string | null; sourceCategory?: string | null; refreshedAt?: string } | null;
   brand?: string | null;
   model?: string | null;
+  /** משלוח אמיתי מה-API של החנות (ILS). null = לא ידוע: מציגים "נקבע בעמוד החנות" ולא ממציאים מחיר. */
+  shippingCostIls?: number | null;
+  shippingDaysMin?: number | null;
+  shippingDaysMax?: number | null;
+  shippingNote?: string | null;
+  /** התראת יבוא (אלחוט/תקשורת), דטרמיניסטית. */
+  importAlert?: string | null;
+  /** מתי נסרקו מחיר וזמינות לאחרונה. */
+  lastSyncedAt?: string | null;
 }
 
 /** וריאנט מאומת: חייב קישור שותפים (ומק"ט/מזהה) תואם. */
@@ -65,6 +74,10 @@ export interface ProductVariant {
   sku?: string;
   affiliateUrl: string;
   price?: number | null;
+  /** תמונת הווריאנט (https), מחליפה את התמונה הראשית בבחירה. */
+  imageUrl?: string;
+  stock?: number | null;
+  inStock?: boolean;
 }
 
 /** מוצר לפני שמירה (חדש או בעריכה). שדות הסנכרון (isActive, colorVariants) נכתבים רק מהשרת. */

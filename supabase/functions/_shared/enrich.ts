@@ -22,6 +22,8 @@ export interface Enrichment {
   summary_he: string;
   /** תיאור מפורט בעברית (2-3 פסקאות קצרות) רק ממה שנאמר בקלט. */
   description_he: string;
+  /** התראת יבוא (דטרמיניסטית, לא מה-AI): רק כשזוהה רכיב אלחוט/תקשורת. */
+  import_alert?: string | null;
 }
 
 const FEATURE_RE = /^[a-z0-9][a-z0-9_-]{0,23}$/;
